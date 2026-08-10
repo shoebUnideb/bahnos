@@ -1,0 +1,7 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(//Users/I770121/Documents/GILE org/packages/gile-accounts/accounts/**)"
+    ]
+  }
+}

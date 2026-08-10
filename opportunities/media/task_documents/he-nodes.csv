@@ -1,0 +1,19 @@
+ID,Title,Path,Type,Status,Priority,Assignee,Due Date,Effort (pts),Parent ID,Linked Task,Created At
+10,"i tryddecc","Analysis > i tryddecc",task,blocked,medium,Mohammad Shoeb,2026-07-21,13,23,,2026-07-18
+14,"Expense of independent activity based on cost ratios","Analysis > i tryddecc > Expense of independent activity based on cost ratios",task,todo,medium,Mohammad Shoeb,2026-07-30,2,10,,2026-07-18
+15,"haha","Analysis > i tryddecc > Expense of independent activity based on cost ratios > haha",task,in_progress,medium,,,,14,,2026-07-18
+16,"second","Analysis > i tryddecc > Expense of independent activity based on cost ratios > second",task,todo,medium,,,,14,,2026-07-19
+17,"hh","Analysis > i tryddecc > Expense of independent activity based on cost ratios > hh",task,blocked,medium,,,,14,,2026-07-19
+18,"yes sure","Analysis > i tryddecc > Expense of independent activity based on cost ratios > second > yes sure",task,todo,medium,,,,16,,2026-07-19
+19,"Experiment","Analysis > i tryddecc > Expense of independent activity based on cost ratios > haha > New Node > Experiment",experiment,done,medium,,,,33,,2026-07-19
+23,"Analysis","Analysis",task,done,medium,,,,,,2026-07-19
+24,"Report","Analysis > i tryddecc > Expense of independent activity based on cost ratios > second > yes sure > Report",deliverable,in_progress,medium,,,,18,,2026-07-19
+33,"New Node","Analysis > i tryddecc > Expense of independent activity based on cost ratios > haha > New Node",task,blocked,medium,Mohammad Shoeb,2026-07-29,2,15,,2026-07-19
+51,"ihiuhiuhiuhjiu","Analysis > ihiuhiuhiuhjiu",task,done,medium,,,,23,,2026-07-19
+52,"huec bufbeufe","Analysis > ihiuhiuhiuhjiu > jungarhare juuu > huec bufbeufe",task,blocked,medium,,,,56,,2026-07-19
+53,"hudeud deudbe","Analysis > i tryddecc > Expense of independent activity based on cost ratios > haha > hudeud deudbe",task,done,medium,,,,15,,2026-07-19
+54,"fe","Analysis > ihiuhiuhiuhjiu > fe",task,in_progress,medium,,,,51,,2026-07-19
+55,"hunsss","Analysis > ihiuhiuhiuhjiu > hunsss",task,in_progress,medium,,,,51,,2026-07-19
+56,"jungarhare juuu","Analysis > ihiuhiuhiuhjiu > jungarhare juuu",task,todo,medium,Mohammad Shoeb,2026-07-24,3,51,,2026-07-19
+57,"haha","haha",task,todo,medium,,2026-07-21,,,haha,2026-07-20
+58,"not","not",task,todo,medium,,2026-07-24,,,not,2026-07-20
