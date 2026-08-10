@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next';
+
 interface ConfirmDialogProps {
   title: string;
   message: string;
@@ -11,12 +13,14 @@ interface ConfirmDialogProps {
 export default function ConfirmDialog({
   title,
   message,
-  confirmLabel = 'Confirm',
+  confirmLabel,
   danger = false,
   loading = false,
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
+  const { t } = useTranslation();
+  const label = confirmLabel ?? t('confirm_dialog.confirm');
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
       <div className="bg-white rounded-2xl shadow-2xl border border-gray-100 w-full max-w-sm p-6">
@@ -28,7 +32,7 @@ export default function ConfirmDialog({
             disabled={loading}
             className="px-4 py-2 text-[13px] font-semibold text-gray-600 hover:bg-gray-100 rounded-xl disabled:opacity-60 transition-colors"
           >
-            Cancel
+            {t('confirm_dialog.cancel')}
           </button>
           <button
             onClick={onConfirm}
@@ -39,7 +43,7 @@ export default function ConfirmDialog({
                 : 'bg-teal-500 hover:bg-teal-600'
             }`}
           >
-            {loading ? 'Please wait…' : confirmLabel}
+            {loading ? t('common.loading') : label}
           </button>
         </div>
       </div>

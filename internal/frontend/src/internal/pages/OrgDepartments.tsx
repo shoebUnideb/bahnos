@@ -7,58 +7,10 @@ import {
   UserCog, Archive, RotateCcw,
 } from 'lucide-react';
 import { PieChart, Pie, Cell } from 'recharts';
+import { useTranslation } from 'react-i18next';
 import { useOrg } from '../context/OrgContext';
 import { orgApi, type Department, type DeptStats, type OrgMember } from '../api/orgApi';
 import PageHelp, { type PageHelpSection } from '../components/PageHelp';
-
-const DEPARTMENTS_HELP: PageHelpSection[] = [
-  {
-    eyebrow: '1 · What is a Department?',
-    bullets: [
-      'A **department** is a team or business unit within your organisation — Engineering, Marketing, Software Part, etc.',
-      'Every member belongs to **one department** (or none for cross-team contributors).',
-      'Departments roll up reporting, filtering, and permissions across the platform.',
-    ],
-  },
-  {
-    eyebrow: '2 · Add a Department',
-    bullets: [
-      'Click **+ Add Department** to create a new team.',
-      'Give it a **name**, optional **description**, and a **department head** (a user from your org).',
-      'Departments can be **nested** — set a **parent** to create sub-departments (e.g., Software Part > Backend).',
-      'New departments default to **Active** — toggle to Inactive if archiving.',
-    ],
-  },
-  {
-    eyebrow: '3 · Assign Members & Heads',
-    bullets: [
-      'Click the **employee count** in a row to view all members of that department.',
-      'Use **Assign Head** in Quick Actions to set or change a department head — they get manager-level visibility for that team.',
-      'Add members to a department from the **Users & Roles** page (edit user → department field).',
-    ],
-  },
-  {
-    eyebrow: '4 · Hierarchy View',
-    bullets: [
-      'The right-side **Department Hierarchy** card shows the parent-child structure at a glance.',
-      'Click any node to expand or collapse its sub-departments.',
-      'Use this to verify reporting lines and team structure quickly.',
-    ],
-  },
-  {
-    eyebrow: '5 · Sort, Filter, Archive',
-    bullets: [
-      'Sort by **name, head, employee count, sub-departments, status, or created date** — click any column header.',
-      'Tabs at the top filter by **All / Active / Inactive**.',
-      'Use **Archive Active Depts** to bulk-archive teams that are no longer in use — members stay but lose department affiliation.',
-      'The row 3-dot menu has per-department actions: edit, archive, restore, delete.',
-    ],
-  },
-  {
-    eyebrow: 'Tip',
-    body: 'Departments power filters across **Onboarding, Forms, Events, Training, and Reports** — keep them clean and current so dashboards stay meaningful.',
-  },
-];
 
 const PAGE_SIZE = 8;
 const CHART_COLORS = ['#111827', '#E5E7EB'];
@@ -72,6 +24,7 @@ function HierarchyNode({ dept, all, level = 0 }: {
   all: Department[];
   level?: number;
 }) {
+  const { t } = useTranslation();
   const [expanded, setExpanded] = useState(level < 1);
   const children = all.filter(d => d.parent_id === dept.id);
 
@@ -94,7 +47,7 @@ function HierarchyNode({ dept, all, level = 0 }: {
         <Building2 size={11} className="text-gray-400 shrink-0" />
         <span className="text-[12px] text-gray-700 truncate flex-1">{dept.name}</span>
         {!dept.is_active && (
-          <span className="text-[9.5px] text-gray-400 shrink-0">(inactive)</span>
+          <span className="text-[9.5px] text-gray-400 shrink-0">({t('common.inactive').toLowerCase()})</span>
         )}
       </div>
       {expanded && children.map(c => (
@@ -141,6 +94,7 @@ function RowMenu({ dept, onEdit, onDelete, onArchiveConfirm, onAssignHead }: {
   onArchiveConfirm: () => void;
   onAssignHead: () => void;
 }) {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [pos, setPos] = useState({ top: 0, right: 0 });
   const btnRef = useRef<HTMLButtonElement>(null);
@@ -184,27 +138,27 @@ function RowMenu({ dept, onEdit, onDelete, onArchiveConfirm, onAssignHead }: {
             onClick={() => { onEdit(); setOpen(false); }}
             className="flex items-center gap-2.5 w-full px-3.5 py-2 text-[12.5px] text-gray-700 hover:bg-gray-50"
           >
-            <Pencil size={12} /> Edit Department
+            <Pencil size={12} /> {t('departments.title')} — {t('common.edit')}
           </button>
           <button
             onClick={() => { onAssignHead(); setOpen(false); }}
             className="flex items-center gap-2.5 w-full px-3.5 py-2 text-[12.5px] text-gray-700 hover:bg-gray-50"
           >
-            <UserCog size={12} /> Assign Head
+            <UserCog size={12} /> {t('departments.assignHead')}
           </button>
           <button
             onClick={() => { onArchiveConfirm(); setOpen(false); }}
             className="flex items-center gap-2.5 w-full px-3.5 py-2 text-[12.5px] text-gray-700 hover:bg-gray-50"
           >
             {dept.is_active ? <Archive size={12} /> : <RotateCcw size={12} />}
-            {dept.is_active ? 'Archive' : 'Restore'}
+            {dept.is_active ? t('departments.archive') : t('departments.restore')}
           </button>
           <div className="my-0.5 border-t border-gray-100" />
           <button
             onClick={() => { onDelete(); setOpen(false); }}
             className="flex items-center gap-2.5 w-full px-3.5 py-2 text-[12.5px] text-red-600 hover:bg-red-50"
           >
-            <Trash2 size={12} /> Delete
+            <Trash2 size={12} /> {t('common.delete')}
           </button>
         </div>,
         document.body,
@@ -222,6 +176,7 @@ function DeptModal({ dept, departments, members, onClose, onSaved }: {
   onClose: () => void;
   onSaved: () => void;
 }) {
+  const { t } = useTranslation();
   const editing = !!dept;
   const [name, setName]         = useState(dept?.name ?? '');
   const [desc, setDesc]         = useState(dept?.description ?? '');
@@ -234,7 +189,7 @@ function DeptModal({ dept, departments, members, onClose, onSaved }: {
   const parentOptions = departments.filter(d => d.id !== dept?.id);
 
   const handleSave = async () => {
-    if (!name.trim()) { setError('Name is required.'); return; }
+    if (!name.trim()) { setError(t('departments.nameRequired')); return; }
     setSaving(true); setError('');
     try {
       const payload = {
@@ -252,7 +207,7 @@ function DeptModal({ dept, departments, members, onClose, onSaved }: {
       onSaved(); onClose();
     } catch (err: unknown) {
       const e = err as { data?: { detail?: string; name?: string[] } };
-      setError(e?.data?.detail ?? e?.data?.name?.[0] ?? 'Failed to save.');
+      setError(e?.data?.detail ?? e?.data?.name?.[0] ?? t('departments.saveFailed'));
     } finally { setSaving(false); }
   };
 
@@ -261,7 +216,7 @@ function DeptModal({ dept, departments, members, onClose, onSaved }: {
       <div className="bg-white rounded-2xl shadow-2xl border border-gray-100 w-[480px] p-6">
         <div className="flex items-center justify-between mb-5">
           <h3 className="text-[16px] font-bold text-gray-900">
-            {editing ? 'Edit Department' : 'New Department'}
+            {editing ? t('departments.editDepartment') : t('departments.newDepartment')}
           </h3>
           <button onClick={onClose} className="p-1.5 rounded-lg text-gray-400 hover:bg-gray-100 transition-colors">
             <X size={16} />
@@ -271,12 +226,12 @@ function DeptModal({ dept, departments, members, onClose, onSaved }: {
         <div className="space-y-4">
           <div>
             <label className="block text-[12px] font-semibold text-gray-600 mb-1.5">
-              Department Name <span className="text-red-400">*</span>
+              {t('departments.department_name')} <span className="text-red-400">*</span>
             </label>
             <input
               value={name}
               onChange={e => setName(e.target.value)}
-              placeholder="e.g. Engineering, Programs, HR"
+              placeholder={t('departments.namePlaceholder')}
               className="w-full px-3 py-2 text-[13px] border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-gray-900/10 focus:border-gray-400"
               autoFocus
             />
@@ -284,13 +239,13 @@ function DeptModal({ dept, departments, members, onClose, onSaved }: {
 
           <div>
             <label className="block text-[12px] font-semibold text-gray-600 mb-1.5">
-              Description <span className="text-gray-400 font-normal">(optional)</span>
+              {t('departments.description')} <span className="text-gray-400 font-normal">({t('common.optional').toLowerCase()})</span>
             </label>
             <textarea
               value={desc}
               onChange={e => setDesc(e.target.value)}
               rows={2}
-              placeholder="Brief description of this department..."
+              placeholder={t('departments.descriptionPlaceholder')}
               className="w-full px-3 py-2 text-[13px] border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-gray-900/10 focus:border-gray-400 resize-none"
             />
           </div>
@@ -298,14 +253,14 @@ function DeptModal({ dept, departments, members, onClose, onSaved }: {
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block text-[12px] font-semibold text-gray-600 mb-1.5">
-                Parent Department <span className="text-gray-400 font-normal">(optional)</span>
+                {t('departments.parent')} <span className="text-gray-400 font-normal">({t('common.optional').toLowerCase()})</span>
               </label>
               <select
                 value={parentId}
                 onChange={e => setParentId(e.target.value ? Number(e.target.value) : '')}
                 className="w-full px-3 py-2 text-[13px] border border-gray-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-gray-900/10 focus:border-gray-400"
               >
-                <option value="">None (top-level)</option>
+                <option value="">{t('departments.noneTopLevel')}</option>
                 {parentOptions.map(d => (
                   <option key={d.id} value={d.id}>{d.name}</option>
                 ))}
@@ -314,14 +269,14 @@ function DeptModal({ dept, departments, members, onClose, onSaved }: {
 
             <div>
               <label className="block text-[12px] font-semibold text-gray-600 mb-1.5">
-                Department Head <span className="text-gray-400 font-normal">(optional)</span>
+                {t('departments.head')} <span className="text-gray-400 font-normal">({t('common.optional').toLowerCase()})</span>
               </label>
               <select
                 value={headId}
                 onChange={e => setHeadId(e.target.value ? Number(e.target.value) : '')}
                 className="w-full px-3 py-2 text-[13px] border border-gray-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-gray-900/10 focus:border-gray-400"
               >
-                <option value="">Not assigned</option>
+                <option value="">{t('departments.notAssigned')}</option>
                 {members.map(m => (
                   <option key={m.user.id} value={m.user.id}>{m.user.display_name}</option>
                 ))}
@@ -337,7 +292,7 @@ function DeptModal({ dept, departments, members, onClose, onSaved }: {
                 onChange={e => setIsActive(e.target.checked)}
                 className="w-4 h-4 rounded border-gray-300 text-gray-900 accent-gray-900"
               />
-              <span className="text-[13px] text-gray-700 font-medium">Department is active</span>
+              <span className="text-[13px] text-gray-700 font-medium">{t('departments.departmentIsActive')}</span>
             </label>
           )}
         </div>
@@ -351,14 +306,14 @@ function DeptModal({ dept, departments, members, onClose, onSaved }: {
             onClick={onClose}
             className="flex-1 px-4 py-2 text-[13px] font-semibold text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-xl transition-colors"
           >
-            Cancel
+            {t('common.cancel')}
           </button>
           <button
             onClick={handleSave}
             disabled={saving}
             className="flex-1 px-4 py-2 text-[13px] font-semibold text-white bg-gray-900 hover:bg-gray-800 rounded-xl transition-colors disabled:opacity-50"
           >
-            {saving ? 'Saving…' : editing ? 'Save Changes' : 'Create Department'}
+            {saving ? t('common.saving') : editing ? t('common.save_changes') : t('departments.createDepartment')}
           </button>
         </div>
       </div>
@@ -373,6 +328,7 @@ function DeleteConfirm({ dept, onClose, onDeleted }: {
   onClose: () => void;
   onDeleted: () => void;
 }) {
+  const { t } = useTranslation();
   const [deleting, setDeleting] = useState(false);
   const [error, setError]       = useState('');
 
@@ -383,7 +339,7 @@ function DeleteConfirm({ dept, onClose, onDeleted }: {
       onDeleted(); onClose();
     } catch (err: unknown) {
       const e = err as { data?: { detail?: string } };
-      setError(e?.data?.detail ?? 'Failed to delete department.');
+      setError(e?.data?.detail ?? t('departments.deleteFailed'));
     } finally { setDeleting(false); }
   };
 
@@ -395,15 +351,15 @@ function DeleteConfirm({ dept, onClose, onDeleted }: {
             <Trash2 size={18} className="text-gray-600" />
           </div>
           <div>
-            <p className="text-[15px] font-bold text-gray-900">Delete department?</p>
-            <p className="text-[12.5px] text-gray-500 mt-0.5">This cannot be undone.</p>
+            <p className="text-[15px] font-bold text-gray-900">{t('departments.delete_confirm')}</p>
+            <p className="text-[12.5px] text-gray-500 mt-0.5">{t('departments.cannotBeUndone')}</p>
           </div>
         </div>
         <p className="text-[13px] text-gray-600 mb-4">
-          You are about to permanently delete <strong>{dept.name}</strong>.
+          {t('departments.deleteWarning', { name: dept.name })}
           {dept.member_count > 0 && (
             <span className="block mt-1 text-gray-500">
-              This department has {dept.member_count} member{dept.member_count !== 1 ? 's' : ''} assigned to it.
+              {t('departments.membersAssigned', { count: dept.member_count })}
             </span>
           )}
         </p>
@@ -412,14 +368,14 @@ function DeleteConfirm({ dept, onClose, onDeleted }: {
         )}
         <div className="flex gap-2.5">
           <button onClick={onClose} className="flex-1 py-2 text-[13px] font-semibold text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-xl transition-colors">
-            Cancel
+            {t('common.cancel')}
           </button>
           <button
             onClick={handleDelete}
             disabled={deleting}
             className="flex-1 py-2 text-[13px] font-semibold text-white bg-gray-900 hover:bg-gray-800 rounded-xl transition-colors disabled:opacity-50"
           >
-            {deleting ? 'Deleting…' : 'Delete'}
+            {deleting ? t('departments.deleting') : t('common.delete')}
           </button>
         </div>
       </div>
@@ -434,6 +390,7 @@ function ConfirmArchiveModal({ dept, onClose, onSaved }: {
   onClose: () => void;
   onSaved: () => void;
 }) {
+  const { t } = useTranslation();
   const [saving, setSaving] = useState(false);
   const isArchiving = dept.is_active;
 
@@ -458,29 +415,29 @@ function ConfirmArchiveModal({ dept, onClose, onSaved }: {
           </div>
           <div>
             <p className="text-[15px] font-bold text-gray-900">
-              {isArchiving ? 'Archive' : 'Restore'} department?
+              {isArchiving ? t('departments.archiveDepartmentQ') : t('departments.restoreDepartmentQ')}
             </p>
             <p className="text-[12.5px] text-gray-500 mt-0.5">{dept.name}</p>
           </div>
         </div>
         <p className="text-[13px] text-gray-600 mb-5">
           {isArchiving
-            ? 'This department will be marked inactive. Members assigned to it are not affected.'
-            : 'This department will be restored to active status.'}
+            ? t('departments.archiveDescription')
+            : t('departments.restoreDescription')}
         </p>
         <div className="flex gap-2.5">
           <button
             onClick={onClose}
             className="flex-1 py-2 text-[13px] font-semibold text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-xl transition-colors"
           >
-            Cancel
+            {t('common.cancel')}
           </button>
           <button
             onClick={handleConfirm}
             disabled={saving}
             className="flex-1 py-2 text-[13px] font-semibold text-white bg-gray-900 hover:bg-gray-800 rounded-xl transition-colors disabled:opacity-50"
           >
-            {saving ? 'Saving…' : isArchiving ? 'Archive Department' : 'Restore Department'}
+            {saving ? t('common.saving') : isArchiving ? t('departments.archiveDepartment') : t('departments.restoreDepartment')}
           </button>
         </div>
       </div>
@@ -496,6 +453,7 @@ function AssignHeadModal({ dept, members, onClose, onSaved }: {
   onClose: () => void;
   onSaved: () => void;
 }) {
+  const { t } = useTranslation();
   const [headId, setHeadId] = useState<number | ''>(dept.head_id ?? '');
   const [saving, setSaving] = useState(false);
   const [error, setError]   = useState('');
@@ -506,7 +464,7 @@ function AssignHeadModal({ dept, members, onClose, onSaved }: {
       await orgApi.updateDepartment(dept.id, { head_id: headId || null });
       onSaved(); onClose();
     } catch {
-      setError('Failed to update department head.');
+      setError(t('departments.updateHeadFailed'));
     } finally { setSaving(false); }
   };
 
@@ -515,7 +473,7 @@ function AssignHeadModal({ dept, members, onClose, onSaved }: {
       <div className="bg-white rounded-2xl shadow-2xl w-[400px] p-6">
         <div className="flex items-center justify-between mb-5">
           <div>
-            <h3 className="text-[16px] font-bold text-gray-900">Assign Department Head</h3>
+            <h3 className="text-[16px] font-bold text-gray-900">{t('departments.assignDepartmentHead')}</h3>
             <p className="text-[12px] text-gray-500 mt-0.5">{dept.name}</p>
           </div>
           <button onClick={onClose} className="p-1.5 rounded-lg text-gray-400 hover:bg-gray-100 transition-colors">
@@ -524,13 +482,13 @@ function AssignHeadModal({ dept, members, onClose, onSaved }: {
         </div>
 
         <div className="mb-4">
-          <label className="block text-[12px] font-semibold text-gray-600 mb-1.5">Select Department Head</label>
+          <label className="block text-[12px] font-semibold text-gray-600 mb-1.5">{t('departments.selectDepartmentHead')}</label>
           <select
             value={headId}
             onChange={e => setHeadId(e.target.value ? Number(e.target.value) : '')}
             className="w-full px-3 py-2 text-[13px] border border-gray-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-gray-900/10 focus:border-gray-400"
           >
-            <option value="">No head assigned</option>
+            <option value="">{t('departments.noHeadAssigned')}</option>
             {members.map(m => (
               <option key={m.user.id} value={m.user.id}>
                 {m.user.display_name} — {m.role.name}
@@ -538,7 +496,7 @@ function AssignHeadModal({ dept, members, onClose, onSaved }: {
             ))}
           </select>
           {dept.head_name && (
-            <p className="text-[11.5px] text-gray-400 mt-1.5">Current head: {dept.head_name}</p>
+            <p className="text-[11.5px] text-gray-400 mt-1.5">{t('departments.currentHead')}: {dept.head_name}</p>
           )}
         </div>
 
@@ -546,14 +504,14 @@ function AssignHeadModal({ dept, members, onClose, onSaved }: {
 
         <div className="flex gap-2.5">
           <button onClick={onClose} className="flex-1 py-2 text-[13px] font-semibold text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-xl transition-colors">
-            Cancel
+            {t('common.cancel')}
           </button>
           <button
             onClick={handleSave}
             disabled={saving}
             className="flex-1 py-2 text-[13px] font-semibold text-white bg-gray-900 hover:bg-gray-800 rounded-xl transition-colors disabled:opacity-50"
           >
-            {saving ? 'Saving…' : 'Assign Head'}
+            {saving ? t('common.saving') : t('departments.assignHead')}
           </button>
         </div>
       </div>
@@ -569,6 +527,7 @@ function ManageHeadsModal({ departments, members, onClose, onSaved }: {
   onClose: () => void;
   onSaved: () => void;
 }) {
+  const { t } = useTranslation();
   const [headMap, setHeadMap] = useState<Record<number, number | ''>>(() => {
     const m: Record<number, number | ''> = {};
     departments.forEach(d => { m[d.id] = d.head_id ?? ''; });
@@ -582,7 +541,7 @@ function ManageHeadsModal({ departments, members, onClose, onSaved }: {
     if (!changed.length) { onClose(); return; }
     setSaving(true);
     for (let i = 0; i < changed.length; i++) {
-      setProgress(`Saving ${i + 1}/${changed.length}…`);
+      setProgress(t('departments.savingProgress', { current: i + 1, total: changed.length }));
       await orgApi.updateDepartment(changed[i].id, { head_id: headMap[changed[i].id] || null }).catch(() => {});
     }
     setSaving(false);
@@ -594,7 +553,7 @@ function ManageHeadsModal({ departments, members, onClose, onSaved }: {
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
       <div className="bg-white rounded-2xl shadow-2xl w-[580px] max-h-[80vh] flex flex-col">
         <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
-          <h3 className="text-[16px] font-bold text-gray-900">Manage Department Heads</h3>
+          <h3 className="text-[16px] font-bold text-gray-900">{t('departments.manageDepartmentHeads')}</h3>
           <button onClick={onClose} className="p-1.5 rounded-lg text-gray-400 hover:bg-gray-100 transition-colors">
             <X size={16} />
           </button>
@@ -604,9 +563,9 @@ function ManageHeadsModal({ departments, members, onClose, onSaved }: {
           <table className="w-full">
             <thead className="sticky top-0 bg-gray-50/95 border-b border-gray-200">
               <tr>
-                <th className="px-5 py-2 text-left text-[10.5px] font-semibold text-gray-500 uppercase tracking-wide">Department</th>
-                <th className="px-5 py-2 text-left text-[10.5px] font-semibold text-gray-500 uppercase tracking-wide">Current Head</th>
-                <th className="px-5 py-2 text-left text-[10.5px] font-semibold text-gray-500 uppercase tracking-wide">Assign Head</th>
+                <th className="px-5 py-2 text-left text-[10.5px] font-semibold text-gray-500 uppercase tracking-wide">{t('departments.title')}</th>
+                <th className="px-5 py-2 text-left text-[10.5px] font-semibold text-gray-500 uppercase tracking-wide">{t('departments.currentHead')}</th>
+                <th className="px-5 py-2 text-left text-[10.5px] font-semibold text-gray-500 uppercase tracking-wide">{t('departments.assignHead')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
@@ -614,7 +573,7 @@ function ManageHeadsModal({ departments, members, onClose, onSaved }: {
                 <tr key={d.id} className="hover:bg-gray-50/50">
                   <td className="px-5 py-2.5">
                     <p className="text-[13px] font-medium text-gray-900">{d.name}</p>
-                    {d.parent_name && <p className="text-[11px] text-gray-400">under {d.parent_name}</p>}
+                    {d.parent_name && <p className="text-[11px] text-gray-400">{t('departments.under')} {d.parent_name}</p>}
                   </td>
                   <td className="px-5 py-2.5 text-[12.5px] text-gray-500">
                     {d.head_name ?? <span className="text-gray-300">—</span>}
@@ -625,7 +584,7 @@ function ManageHeadsModal({ departments, members, onClose, onSaved }: {
                       onChange={e => setHeadMap(prev => ({ ...prev, [d.id]: e.target.value ? Number(e.target.value) : '' }))}
                       className="w-full px-2.5 py-1.5 text-[12.5px] border border-gray-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-gray-900/10"
                     >
-                      <option value="">No head</option>
+                      <option value="">{t('departments.noHead')}</option>
                       {members.map(m => (
                         <option key={m.user.id} value={m.user.id}>{m.user.display_name}</option>
                       ))}
@@ -644,14 +603,14 @@ function ManageHeadsModal({ departments, members, onClose, onSaved }: {
               onClick={onClose}
               className="px-4 py-2 text-[13px] font-semibold text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-xl transition-colors"
             >
-              Cancel
+              {t('common.cancel')}
             </button>
             <button
               onClick={handleSave}
               disabled={saving}
               className="px-4 py-2 text-[13px] font-semibold text-white bg-gray-900 hover:bg-gray-800 rounded-xl transition-colors disabled:opacity-50"
             >
-              {saving ? 'Saving…' : 'Save All Changes'}
+              {saving ? t('common.saving') : t('departments.saveAllChanges')}
             </button>
           </div>
         </div>
@@ -669,6 +628,7 @@ function DeptDrawer({ dept, departments, onClose, onEdit, onArchiveConfirm }: {
   onEdit: () => void;
   onArchiveConfirm: () => void;
 }) {
+  const { t } = useTranslation();
   const [drawerMembers, setDrawerMembers] = useState<OrgMember[]>([]);
   const [loading, setLoading]             = useState(true);
   const subDepts = departments.filter(d => d.parent_id === dept.id);
@@ -696,7 +656,7 @@ function DeptDrawer({ dept, departments, onClose, onEdit, onArchiveConfirm }: {
               <span className={`text-[10.5px] font-medium px-1.5 py-0.5 rounded border shrink-0 ${
                 dept.is_active ? 'text-gray-700 border-gray-300' : 'text-gray-400 border-gray-200'
               }`}>
-                {dept.is_active ? 'Active' : 'Archived'}
+                {dept.is_active ? t('common.active') : t('common.archived')}
               </span>
             </div>
             {dept.description && (
@@ -711,9 +671,9 @@ function DeptDrawer({ dept, departments, onClose, onEdit, onArchiveConfirm }: {
         {/* Info row */}
         <div className="grid grid-cols-3 gap-px bg-gray-100 border-b border-gray-100">
           {[
-            { label: 'Parent', value: dept.parent_name ?? 'Top-level' },
-            { label: 'Head',   value: dept.head_name ?? 'Not assigned' },
-            { label: 'Created', value: new Date(dept.created_at).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) },
+            { label: t('departments.drawerParent'), value: dept.parent_name ?? t('departments.topLevel') },
+            { label: t('departments.drawerHead'),   value: dept.head_name ?? t('departments.notAssigned') },
+            { label: t('departments.drawerCreated'), value: new Date(dept.created_at).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) },
           ].map(item => (
             <div key={item.label} className="bg-white px-4 py-3">
               <p className="text-[10px] font-semibold text-gray-400 uppercase tracking-wide mb-0.5">{item.label}</p>
@@ -728,7 +688,7 @@ function DeptDrawer({ dept, departments, onClose, onEdit, onArchiveConfirm }: {
           {/* Members */}
           <div>
             <p className="text-[12.5px] font-semibold text-gray-900 mb-2.5">
-              Members <span className="text-gray-400 font-normal">({dept.member_count})</span>
+              {t('departments.table.members')} <span className="text-gray-400 font-normal">({dept.member_count})</span>
             </p>
             {loading ? (
               <div className="space-y-2">
@@ -737,7 +697,7 @@ function DeptDrawer({ dept, departments, onClose, onEdit, onArchiveConfirm }: {
                 ))}
               </div>
             ) : drawerMembers.length === 0 ? (
-              <p className="text-[12px] text-gray-400 py-2">No members assigned to this department.</p>
+              <p className="text-[12px] text-gray-400 py-2">{t('departments.noMembersAssigned')}</p>
             ) : (
               <div className="space-y-1.5">
                 {shown.map(m => (
@@ -754,7 +714,7 @@ function DeptDrawer({ dept, departments, onClose, onEdit, onArchiveConfirm }: {
                   </div>
                 ))}
                 {drawerMembers.length > 6 && (
-                  <p className="text-[11.5px] text-gray-400 pl-2 pt-0.5">+ {drawerMembers.length - 6} more members</p>
+                  <p className="text-[11.5px] text-gray-400 pl-2 pt-0.5">{t('departments.moreMembers', { count: drawerMembers.length - 6 })}</p>
                 )}
               </div>
             )}
@@ -764,14 +724,14 @@ function DeptDrawer({ dept, departments, onClose, onEdit, onArchiveConfirm }: {
           {subDepts.length > 0 && (
             <div>
               <p className="text-[12.5px] font-semibold text-gray-900 mb-2.5">
-                Sub-departments <span className="text-gray-400 font-normal">({subDepts.length})</span>
+                {t('departments.subDepartments')} <span className="text-gray-400 font-normal">({subDepts.length})</span>
               </p>
               <div className="space-y-1.5">
                 {subDepts.map(s => (
                   <div key={s.id} className="flex items-center gap-2.5 p-2 rounded-lg bg-gray-50">
                     <Building2 size={12} className="text-gray-400 shrink-0" />
                     <span className="text-[12.5px] text-gray-700 flex-1 truncate">{s.name}</span>
-                    <span className="text-[11px] text-gray-400">{s.member_count} members</span>
+                    <span className="text-[11px] text-gray-400">{t('departments.membersCount', { count: s.member_count })}</span>
                   </div>
                 ))}
               </div>
@@ -785,14 +745,14 @@ function DeptDrawer({ dept, departments, onClose, onEdit, onArchiveConfirm }: {
             onClick={onEdit}
             className="flex-1 flex items-center justify-center gap-1.5 py-2 text-[12.5px] font-semibold text-gray-700 border border-gray-300 hover:bg-gray-50 rounded-xl transition-colors"
           >
-            <Pencil size={12} /> Edit
+            <Pencil size={12} /> {t('common.edit')}
           </button>
           <button
             onClick={onArchiveConfirm}
             className="flex-1 flex items-center justify-center gap-1.5 py-2 text-[12.5px] font-semibold text-gray-700 border border-gray-300 hover:bg-gray-50 rounded-xl transition-colors"
           >
             {dept.is_active ? <Archive size={12} /> : <RotateCcw size={12} />}
-            {dept.is_active ? 'Archive' : 'Restore'}
+            {dept.is_active ? t('departments.archive') : t('departments.restore')}
           </button>
         </div>
       </div>
@@ -809,6 +769,7 @@ function MemberPopover({ dept, pos, members, loading, onClose }: {
   loading: boolean;
   onClose: () => void;
 }) {
+  const { t } = useTranslation();
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -831,7 +792,7 @@ function MemberPopover({ dept, pos, members, loading, onClose }: {
       className="w-56 bg-white border border-gray-200 rounded-xl shadow-xl py-2"
     >
       <p className="px-3 pb-1.5 text-[11px] font-semibold text-gray-500 uppercase tracking-wide border-b border-gray-100">
-        {dept.member_count} Members — {dept.name}
+        {dept.member_count} {t('departments.table.members')} — {dept.name}
       </p>
       <div className="max-h-52 overflow-y-auto pt-1">
         {loading ? (
@@ -841,7 +802,7 @@ function MemberPopover({ dept, pos, members, loading, onClose }: {
             ))}
           </div>
         ) : members.length === 0 ? (
-          <p className="px-3 py-2 text-[12px] text-gray-400">No members assigned.</p>
+          <p className="px-3 py-2 text-[12px] text-gray-400">{t('departments.noMembersAssigned')}</p>
         ) : (
           members.slice(0, 8).map(m => (
             <div key={m.id} className="flex items-center gap-2 px-3 py-1.5 hover:bg-gray-50">
@@ -855,7 +816,7 @@ function MemberPopover({ dept, pos, members, loading, onClose }: {
           ))
         )}
         {!loading && members.length > 8 && (
-          <p className="px-3 py-1.5 text-[11px] text-gray-400">+ {members.length - 8} more</p>
+          <p className="px-3 py-1.5 text-[11px] text-gray-400">+ {members.length - 8} {t('departments.more')}</p>
         )}
       </div>
     </div>,
@@ -872,17 +833,19 @@ function EmptyState({ tab, search, onClear, onAdd, canManage }: {
   onAdd: () => void;
   canManage: boolean;
 }) {
+  const { t } = useTranslation();
+
   if (search) {
     return (
       <div className="py-16 text-center">
         <Search size={32} className="text-gray-200 mx-auto mb-3" />
-        <p className="text-[14px] font-medium text-gray-600">No results for &ldquo;{search}&rdquo;</p>
-        <p className="text-[12.5px] text-gray-400 mt-1">Try a different search term</p>
+        <p className="text-[14px] font-medium text-gray-600">{t('departments.noResultsFor', { term: search })}</p>
+        <p className="text-[12.5px] text-gray-400 mt-1">{t('departments.tryDifferentTerm')}</p>
         <button
           onClick={onClear}
           className="mt-4 px-4 py-2 text-[12.5px] font-semibold text-gray-700 border border-gray-300 hover:bg-gray-50 rounded-xl transition-colors"
         >
-          Clear search
+          {t('departments.clearSearch')}
         </button>
       </div>
     );
@@ -892,14 +855,14 @@ function EmptyState({ tab, search, onClear, onAdd, canManage }: {
     return (
       <div className="py-16 text-center">
         <Building2 size={32} className="text-gray-200 mx-auto mb-3" />
-        <p className="text-[14px] font-medium text-gray-600">No departments yet</p>
-        <p className="text-[12.5px] text-gray-400 mt-1">Create your first department to get started</p>
+        <p className="text-[14px] font-medium text-gray-600">{t('departments.empty')}</p>
+        <p className="text-[12.5px] text-gray-400 mt-1">{t('departments.createFirstDept')}</p>
         {canManage && (
           <button
             onClick={onAdd}
             className="mt-4 px-4 py-2 text-[12.5px] font-semibold text-white bg-gray-900 hover:bg-gray-800 rounded-xl transition-colors"
           >
-            + Create Department
+            {t('departments.createDepartment')}
           </button>
         )}
       </div>
@@ -910,8 +873,8 @@ function EmptyState({ tab, search, onClear, onAdd, canManage }: {
     return (
       <div className="py-16 text-center">
         <Building2 size={32} className="text-gray-200 mx-auto mb-3" />
-        <p className="text-[14px] font-medium text-gray-600">No active departments</p>
-        <p className="text-[12.5px] text-gray-400 mt-1">All departments are currently archived</p>
+        <p className="text-[14px] font-medium text-gray-600">{t('departments.noActiveDepartments')}</p>
+        <p className="text-[12.5px] text-gray-400 mt-1">{t('departments.allArchived')}</p>
       </div>
     );
   }
@@ -919,8 +882,8 @@ function EmptyState({ tab, search, onClear, onAdd, canManage }: {
   return (
     <div className="py-16 text-center">
       <Archive size={32} className="text-gray-200 mx-auto mb-3" />
-      <p className="text-[14px] font-medium text-gray-600">No archived departments</p>
-      <p className="text-[12.5px] text-gray-400 mt-1">No departments have been archived yet</p>
+      <p className="text-[14px] font-medium text-gray-600">{t('departments.noArchivedDepartments')}</p>
+      <p className="text-[12.5px] text-gray-400 mt-1">{t('departments.noneArchivedYet')}</p>
     </div>
   );
 }
@@ -928,9 +891,60 @@ function EmptyState({ tab, search, onClear, onAdd, canManage }: {
 // ── Main Page ─────────────────────────────────────────────────────────────────
 
 export default function OrgDepartments() {
+  const { t } = useTranslation();
   const { isSuperadmin, canManageMembers } = useOrg();
   const canManage = isSuperadmin || canManageMembers;
   const navigate = useNavigate();
+
+  // Help sections built inside component so t() is available
+  const DEPARTMENTS_HELP: PageHelpSection[] = [
+    {
+      eyebrow: t('departments.help.whatEyebrow'),
+      bullets: [
+        t('departments.help.whatBullet1'),
+        t('departments.help.whatBullet2'),
+        t('departments.help.whatBullet3'),
+      ],
+    },
+    {
+      eyebrow: t('departments.help.addEyebrow'),
+      bullets: [
+        t('departments.help.addBullet1'),
+        t('departments.help.addBullet2'),
+        t('departments.help.addBullet3'),
+        t('departments.help.addBullet4'),
+      ],
+    },
+    {
+      eyebrow: t('departments.help.membersEyebrow'),
+      bullets: [
+        t('departments.help.membersBullet1'),
+        t('departments.help.membersBullet2'),
+        t('departments.help.membersBullet3'),
+      ],
+    },
+    {
+      eyebrow: t('departments.help.hierarchyEyebrow'),
+      bullets: [
+        t('departments.help.hierarchyBullet1'),
+        t('departments.help.hierarchyBullet2'),
+        t('departments.help.hierarchyBullet3'),
+      ],
+    },
+    {
+      eyebrow: t('departments.help.sortEyebrow'),
+      bullets: [
+        t('departments.help.sortBullet1'),
+        t('departments.help.sortBullet2'),
+        t('departments.help.sortBullet3'),
+        t('departments.help.sortBullet4'),
+      ],
+    },
+    {
+      eyebrow: t('departments.help.tipEyebrow'),
+      body: t('departments.help.tipBody'),
+    },
+  ];
 
   // Data
   const [departments, setDepartments] = useState<Department[]>([]);
@@ -1072,7 +1086,7 @@ export default function OrgDepartments() {
   };
 
   const bulkDelete = async () => {
-    if (!window.confirm(`Delete ${selected.size} department(s)? This cannot be undone.`)) return;
+    if (!window.confirm(t('departments.bulkDeleteConfirm', { count: selected.size }))) return;
     setBulkSaving(true);
     for (const id of [...selected]) {
       await orgApi.deleteDepartment(id).catch(() => {});
@@ -1100,10 +1114,17 @@ export default function OrgDepartments() {
   // ── Export ─────────────────────────────────────────────────────────────────
   const handleExport = () => {
     const rows = [
-      ['Name', 'Description', 'Head', 'Employees', 'Status', 'Created'],
+      [
+        t('departments.table.name'),
+        t('departments.description'),
+        t('departments.table.head'),
+        t('departments.table.members'),
+        t('common.status'),
+        t('common.date'),
+      ],
       ...departments.map(d => [
         d.name, d.description, d.head_name ?? '',
-        String(d.member_count), d.is_active ? 'Active' : 'Inactive',
+        String(d.member_count), d.is_active ? t('common.active') : t('common.inactive'),
         new Date(d.created_at).toLocaleDateString(),
       ]),
     ];
@@ -1122,16 +1143,24 @@ export default function OrgDepartments() {
     setMoreOpen(false);
   };
 
-  const tabCount = (t: 'all' | 'active' | 'inactive') =>
-    t === 'all'      ? departments.length
-    : t === 'active' ? departments.filter(d => d.is_active).length
+  const tabCount = (t2: 'all' | 'active' | 'inactive') =>
+    t2 === 'all'      ? departments.length
+    : t2 === 'active' ? departments.filter(d => d.is_active).length
     : departments.filter(d => !d.is_active).length;
 
   const chartData = [
-    { name: 'Active',   value: stats?.active_departments   ?? 0 },
-    { name: 'Inactive', value: stats?.inactive_departments ?? 0 },
+    { name: t('common.active'),   value: stats?.active_departments   ?? 0 },
+    { name: t('common.inactive'), value: stats?.inactive_departments ?? 0 },
   ];
   const total = stats?.total_departments ?? 0;
+
+  // Quick actions defined inside component so t() is available
+  const quickActions = [
+    { icon: <Plus size={12} />,    label: t('departments.add_department'),     action: () => setEditTarget('new') },
+    { icon: <UserCog size={12} />, label: t('departments.assignHead'),          action: () => setAssignHeadTarget(departments[0] ?? null) },
+    { icon: <Users size={12} />,   label: t('departments.manageAllHeads'),      action: () => setManageHeadsOpen(true) },
+    { icon: <Archive size={12} />, label: t('departments.archiveActiveDepts'),  action: archiveAllActive },
+  ];
 
   // ── Render ─────────────────────────────────────────────────────────────────
   return (
@@ -1148,17 +1177,17 @@ export default function OrgDepartments() {
                 onClick={() => navigate('/org/members')}
                 className="font-medium text-gray-500 hover:text-gray-900 transition-colors"
               >
-                Users & Roles
+                {t('departments.breadcrumbUsersRoles')}
               </button>
               <ChevronRight size={11} className="text-gray-300" />
-              <span className="font-semibold text-gray-900">Departments</span>
+              <span className="font-semibold text-gray-900">{t('departments.title')}</span>
             </nav>
             <div className="flex items-center gap-1.5">
-              <h1 className="text-[16px] font-bold text-gray-900 leading-tight">Departments Overview</h1>
-              <PageHelp title="How Departments Work" sections={DEPARTMENTS_HELP} />
+              <h1 className="text-[16px] font-bold text-gray-900 leading-tight">{t('departments.overviewTitle')}</h1>
+              <PageHelp title={t('departments.helpTitle')} sections={DEPARTMENTS_HELP} />
             </div>
             <p className="text-[12px] text-gray-500 mt-0.5">
-              Organize and manage organization departments and their structure
+              {t('departments.overviewSubtitle')}
             </p>
           </div>
           <div className="flex items-center gap-1.5 shrink-0">
@@ -1166,14 +1195,14 @@ export default function OrgDepartments() {
               onClick={handleExport}
               className="flex items-center gap-1.5 px-3 py-1.5 text-[12px] font-medium text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
             >
-              <Download size={12} /> Export
+              <Download size={12} /> {t('common.export')}
             </button>
             {canManage && (
               <button
                 onClick={() => setEditTarget('new')}
                 className="flex items-center gap-1.5 px-3 py-1.5 text-[12px] font-semibold text-white bg-gray-900 hover:bg-gray-800 rounded-lg transition-colors"
               >
-                <Plus size={12} /> Add Department
+                <Plus size={12} /> {t('departments.add_department')}
               </button>
             )}
             {canManage && (
@@ -1182,7 +1211,7 @@ export default function OrgDepartments() {
                   onClick={() => setMoreOpen(p => !p)}
                   className="flex items-center gap-1 px-2.5 py-1.5 text-[12px] font-medium text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
                 >
-                  More <ChevronDown size={11} />
+                  {t('departments.more')} <ChevronDown size={11} />
                 </button>
                 {moreOpen && (
                   <div className="absolute right-0 top-full mt-1 w-52 bg-white border border-gray-200 rounded-xl shadow-xl py-1 z-20">
@@ -1190,13 +1219,13 @@ export default function OrgDepartments() {
                       onClick={() => { setManageHeadsOpen(true); setMoreOpen(false); }}
                       className="flex items-center gap-2.5 w-full px-3.5 py-2 text-[12px] text-gray-700 hover:bg-gray-50"
                     >
-                      <Users size={12} /> Manage Department Heads
+                      <Users size={12} /> {t('departments.manageDepartmentHeads')}
                     </button>
                     <button
                       onClick={archiveAllActive}
                       className="flex items-center gap-2.5 w-full px-3.5 py-2 text-[12px] text-gray-700 hover:bg-gray-50"
                     >
-                      <Archive size={12} /> Archive All Active
+                      <Archive size={12} /> {t('departments.archiveAllActive')}
                     </button>
                   </div>
                 )}
@@ -1207,19 +1236,19 @@ export default function OrgDepartments() {
 
         {/* Tabs */}
         <div className="flex items-center gap-0 border-b border-gray-200 mb-3">
-          {(['all', 'active', 'inactive'] as const).map(t => (
+          {(['all', 'active', 'inactive'] as const).map(tabKey => (
             <button
-              key={t}
-              onClick={() => { setTab(t); setPage(1); setSelected(new Set()); }}
+              key={tabKey}
+              onClick={() => { setTab(tabKey); setPage(1); setSelected(new Set()); }}
               className={[
                 'px-3 py-2 text-[12.5px] font-medium border-b-2 -mb-px transition-colors',
-                tab === t
+                tab === tabKey
                   ? 'border-gray-900 text-gray-900'
                   : 'border-transparent text-gray-500 hover:text-gray-700',
               ].join(' ')}
             >
-              {t === 'all' ? 'All Departments' : t === 'active' ? 'Active' : 'Inactive'}
-              <span className="ml-1 text-[10.5px] text-gray-400">({tabCount(t)})</span>
+              {tabKey === 'all' ? t('departments.tabAll') : tabKey === 'active' ? t('common.active') : t('common.inactive')}
+              <span className="ml-1 text-[10.5px] text-gray-400">({tabCount(tabKey)})</span>
             </button>
           ))}
         </div>
@@ -1231,7 +1260,7 @@ export default function OrgDepartments() {
             <input
               value={search}
               onChange={e => { setSearch(e.target.value); setPage(1); }}
-              placeholder="Search departments…"
+              placeholder={t('departments.searchPlaceholder')}
               className="w-full pl-7 pr-3 py-1.5 text-[12.5px] border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900/10 focus:border-gray-400"
             />
           </div>
@@ -1240,7 +1269,7 @@ export default function OrgDepartments() {
             onChange={e => { setHeadFilter(e.target.value); setPage(1); }}
             className="px-2.5 py-1.5 text-[12px] border border-gray-200 rounded-lg bg-white text-gray-700 focus:outline-none focus:ring-2 focus:ring-gray-900/10"
           >
-            <option value="">All Department Heads</option>
+            <option value="">{t('departments.allDepartmentHeads')}</option>
             {uniqueHeads.map(h => (
               <option key={h.id} value={String(h.id)}>{h.name}</option>
             ))}
@@ -1278,12 +1307,12 @@ export default function OrgDepartments() {
                         />
                       </th>
                     )}
-                    <SortTh label="Department Name" col="name"                   sortCol={sortCol} sortDir={sortDir} onSort={handleSort} className="px-4 py-2" />
-                    <SortTh label="Head"            col="head_name"              sortCol={sortCol} sortDir={sortDir} onSort={handleSort} className="px-3 py-2" />
-                    <SortTh label="Employees"       col="member_count"           sortCol={sortCol} sortDir={sortDir} onSort={handleSort} className="px-3 py-2" />
-                    <SortTh label="Sub-depts"       col="sub_department_count"   sortCol={sortCol} sortDir={sortDir} onSort={handleSort} className="px-3 py-2" />
-                    <SortTh label="Status"          col="is_active"              sortCol={sortCol} sortDir={sortDir} onSort={handleSort} className="px-3 py-2" />
-                    <SortTh label="Created"         col="created_at"             sortCol={sortCol} sortDir={sortDir} onSort={handleSort} className="px-3 py-2" />
+                    <SortTh label={t('departments.table.name')}           col="name"                   sortCol={sortCol} sortDir={sortDir} onSort={handleSort} className="px-4 py-2" />
+                    <SortTh label={t('departments.table.head')}           col="head_name"              sortCol={sortCol} sortDir={sortDir} onSort={handleSort} className="px-3 py-2" />
+                    <SortTh label={t('departments.table.members')}        col="member_count"           sortCol={sortCol} sortDir={sortDir} onSort={handleSort} className="px-3 py-2" />
+                    <SortTh label={t('departments.table.sub_departments')} col="sub_department_count"  sortCol={sortCol} sortDir={sortDir} onSort={handleSort} className="px-3 py-2" />
+                    <SortTh label={t('common.status')}                   col="is_active"              sortCol={sortCol} sortDir={sortDir} onSort={handleSort} className="px-3 py-2" />
+                    <SortTh label={t('common.date')}                     col="created_at"             sortCol={sortCol} sortDir={sortDir} onSort={handleSort} className="px-3 py-2" />
                     <th className="px-3 py-2 w-8" />
                   </tr>
                 </thead>
@@ -1339,7 +1368,7 @@ export default function OrgDepartments() {
                         <span className={dept.is_active
                           ? 'text-[12px] font-medium text-gray-800'
                           : 'text-[12px] text-gray-400'}>
-                          {dept.is_active ? 'Active' : 'Inactive'}
+                          {dept.is_active ? t('common.active') : t('common.inactive')}
                         </span>
                       </td>
                       <td className="px-3 py-2 text-[12px] text-gray-500">
@@ -1366,8 +1395,11 @@ export default function OrgDepartments() {
               {/* Pagination */}
               <div className="px-4 py-2 border-t border-gray-100 flex items-center justify-between">
                 <p className="text-[12px] text-gray-500">
-                  Showing {Math.min((page - 1) * PAGE_SIZE + 1, sorted.length)} to{' '}
-                  {Math.min(page * PAGE_SIZE, sorted.length)} of {sorted.length} departments
+                  {t('common.showing', {
+                    from: Math.min((page - 1) * PAGE_SIZE + 1, sorted.length),
+                    to: Math.min(page * PAGE_SIZE, sorted.length),
+                    total: sorted.length,
+                  })}
                 </p>
                 <div className="flex items-center gap-1">
                   <button
@@ -1410,7 +1442,7 @@ export default function OrgDepartments() {
 
         {/* Departments Summary */}
         <div className="bg-white border border-gray-200 rounded-xl p-3">
-          <p className="text-[13px] font-semibold text-gray-900 mb-2">Departments Summary</p>
+          <p className="text-[13px] font-semibold text-gray-900 mb-2">{t('departments.summaryTitle')}</p>
           <div className="flex items-center gap-2.5">
             <div className="relative shrink-0">
               <PieChart width={76} height={76}>
@@ -1432,20 +1464,20 @@ export default function OrgDepartments() {
               </PieChart>
               <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
                 <p className="text-[13px] font-bold text-gray-900 leading-none">{total}</p>
-                <p className="text-[8px] text-gray-400 mt-0.5">Total</p>
+                <p className="text-[8px] text-gray-400 mt-0.5">{t('departments.total')}</p>
               </div>
             </div>
             <div className="flex-1 space-y-1.5">
               <div className="flex items-center gap-1.5">
                 <span className="w-2 h-2 rounded-full bg-gray-900 shrink-0" />
-                <span className="text-[11px] text-gray-600 flex-1">Active</span>
+                <span className="text-[11px] text-gray-600 flex-1">{t('common.active')}</span>
                 <span className="text-[11px] font-semibold text-gray-900">
                   {stats?.active_departments ?? 0} ({total ? Math.round((stats?.active_departments ?? 0) / total * 100) : 0}%)
                 </span>
               </div>
               <div className="flex items-center gap-1.5">
                 <span className="w-2 h-2 rounded-full bg-gray-200 border border-gray-300 shrink-0" />
-                <span className="text-[11px] text-gray-600 flex-1">Inactive</span>
+                <span className="text-[11px] text-gray-600 flex-1">{t('common.inactive')}</span>
                 <span className="text-[11px] font-semibold text-gray-900">
                   {stats?.inactive_departments ?? 0} ({total ? Math.round((stats?.inactive_departments ?? 0) / total * 100) : 0}%)
                 </span>
@@ -1454,11 +1486,11 @@ export default function OrgDepartments() {
           </div>
           <div className="mt-2.5 pt-2.5 border-t border-gray-100 grid grid-cols-2 gap-2">
             <div>
-              <p className="text-[10px] text-gray-400 uppercase tracking-wide">Employees</p>
+              <p className="text-[10px] text-gray-400 uppercase tracking-wide">{t('departments.employees')}</p>
               <p className="text-[14px] font-bold text-gray-900">{stats?.total_employees ?? 0}</p>
             </div>
             <div>
-              <p className="text-[10px] text-gray-400 uppercase tracking-wide">Avg team size</p>
+              <p className="text-[10px] text-gray-400 uppercase tracking-wide">{t('departments.avgTeamSize')}</p>
               <p className="text-[14px] font-bold text-gray-900">{stats?.avg_team_size ?? 0}</p>
             </div>
           </div>
@@ -1467,14 +1499,9 @@ export default function OrgDepartments() {
         {/* Quick Actions */}
         {canManage && (
           <div className="bg-white border border-gray-200 rounded-xl p-3">
-            <p className="text-[13px] font-semibold text-gray-900 mb-1.5">Quick Actions</p>
+            <p className="text-[13px] font-semibold text-gray-900 mb-1.5">{t('departments.quickActions')}</p>
             <div className="divide-y divide-gray-100">
-              {[
-                { icon: <Plus size={12} />,    label: 'Add Department',       action: () => setEditTarget('new') },
-                { icon: <UserCog size={12} />, label: 'Assign Head',           action: () => setAssignHeadTarget(departments[0] ?? null) },
-                { icon: <Users size={12} />,   label: 'Manage All Heads',     action: () => setManageHeadsOpen(true) },
-                { icon: <Archive size={12} />, label: 'Archive Active Depts', action: archiveAllActive },
-              ].map(a => (
+              {quickActions.map(a => (
                 <button
                   key={a.label}
                   onClick={a.action}
@@ -1490,16 +1517,16 @@ export default function OrgDepartments() {
 
         {/* Department Hierarchy */}
         <div className="bg-white border border-gray-200 rounded-xl p-3">
-          <p className="text-[13px] font-semibold text-gray-900 mb-1.5">Department Hierarchy</p>
+          <p className="text-[13px] font-semibold text-gray-900 mb-1.5">{t('departments.hierarchyTitle')}</p>
           <div className="max-h-[240px] overflow-y-auto">
             {departments.length === 0 ? (
-              <p className="text-[12px] text-gray-400 py-3 text-center">No departments yet</p>
+              <p className="text-[12px] text-gray-400 py-3 text-center">{t('departments.empty')}</p>
             ) : (
               <>
                 <div className="flex items-center gap-1.5 py-1 px-1.5 rounded mb-0.5">
                   <ChevronDown size={11} className="text-gray-400 shrink-0" />
                   <Building2 size={11} className="text-gray-500 shrink-0" />
-                  <span className="text-[12px] font-semibold text-gray-700">Organization</span>
+                  <span className="text-[12px] font-semibold text-gray-700">{t('departments.organization')}</span>
                 </div>
                 {topLevelDepts.map(d => (
                   <HierarchyNode key={d.id} dept={d} all={departments} level={1} />
@@ -1521,28 +1548,28 @@ export default function OrgDepartments() {
               <X size={13} />
             </button>
             <span className="text-[12.5px] font-medium pr-2 border-r border-white/20">
-              {selected.size} selected
+              {t('departments.selectedCount', { count: selected.size })}
             </span>
             <button
               onClick={() => bulkAction('archive')}
               disabled={bulkSaving}
               className="flex items-center gap-1.5 px-3 py-1.5 text-[12px] font-medium bg-white/10 hover:bg-white/20 rounded-lg transition-colors disabled:opacity-50"
             >
-              <Archive size={12} /> Archive
+              <Archive size={12} /> {t('departments.archive')}
             </button>
             <button
               onClick={() => bulkAction('restore')}
               disabled={bulkSaving}
               className="flex items-center gap-1.5 px-3 py-1.5 text-[12px] font-medium bg-white/10 hover:bg-white/20 rounded-lg transition-colors disabled:opacity-50"
             >
-              <RotateCcw size={12} /> Restore
+              <RotateCcw size={12} /> {t('departments.restore')}
             </button>
             <button
               onClick={bulkDelete}
               disabled={bulkSaving}
               className="flex items-center gap-1.5 px-3 py-1.5 text-[12px] font-medium bg-red-500/80 hover:bg-red-500 rounded-lg transition-colors disabled:opacity-50"
             >
-              <Trash2 size={12} /> Delete
+              <Trash2 size={12} /> {t('common.delete')}
             </button>
           </div>
         </div>

@@ -5,68 +5,70 @@ import {
   BookOpen, HelpCircle, FileText, Phone, Compass,
   Info, Globe, Lock, Shield, Mail, CheckCircle2,
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { useOrg } from '../context/OrgContext';
 
-interface FooterLink { icon: React.ReactNode; label: string; to: string; }
+interface FooterLink { icon: React.ReactNode; labelKey: string; to: string; }
 
 const ADMIN_PORTAL_LINKS: FooterLink[] = [
-  { icon: <LayoutDashboard size={13} />, label: 'Dashboard',       to: '/org/dashboard' },
-  { icon: <ClipboardList   size={13} />, label: 'Onboarding Mgmt', to: '/org/onboarding-mgmt' },
-  { icon: <Activity        size={13} />, label: 'Contributions',   to: '/org/contributions' },
-  { icon: <UserCog         size={13} />, label: 'Users & Roles',   to: '/org/members' },
-  { icon: <BarChart2       size={13} />, label: 'Analytics',       to: '/org/analytics' },
-  { icon: <ClipboardEdit   size={13} />, label: 'Forms & Surveys', to: '/org/forms' },
+  { icon: <LayoutDashboard size={13} />, labelKey: 'footer.links.dashboard',       to: '/org/dashboard' },
+  { icon: <ClipboardList   size={13} />, labelKey: 'footer.links.onboarding_mgmt', to: '/org/onboarding-mgmt' },
+  { icon: <Activity        size={13} />, labelKey: 'footer.links.contributions',   to: '/org/contributions' },
+  { icon: <UserCog         size={13} />, labelKey: 'footer.links.users_roles',     to: '/org/members' },
+  { icon: <BarChart2       size={13} />, labelKey: 'footer.links.analytics',       to: '/org/analytics' },
+  { icon: <ClipboardEdit   size={13} />, labelKey: 'footer.links.forms_surveys',   to: '/org/forms' },
 ];
 
 const MEMBER_PORTAL_LINKS: FooterLink[] = [
-  { icon: <LayoutDashboard size={13} />, label: 'Dashboard',        to: '/org/dashboard' },
-  { icon: <ListChecks      size={13} />, label: 'My Onboarding',    to: '/org/onboarding' },
-  { icon: <Activity        size={13} />, label: 'Contributions',    to: '/org/contributions' },
-  { icon: <GraduationCap   size={13} />, label: 'Training',         to: '/org/training' },
-  { icon: <CalendarDays    size={13} />, label: 'Events & Meetings',to: '/org/events' },
-  { icon: <Users           size={13} />, label: 'People Directory', to: '/org/directory' },
-  { icon: <FolderOpen      size={13} />, label: 'Agreements',       to: '/org/documents' },
+  { icon: <LayoutDashboard size={13} />, labelKey: 'footer.links.dashboard',        to: '/org/dashboard' },
+  { icon: <ListChecks      size={13} />, labelKey: 'footer.links.my_onboarding',    to: '/org/onboarding' },
+  { icon: <Activity        size={13} />, labelKey: 'footer.links.contributions',    to: '/org/contributions' },
+  { icon: <GraduationCap   size={13} />, labelKey: 'footer.links.training',         to: '/org/training' },
+  { icon: <CalendarDays    size={13} />, labelKey: 'footer.links.events_meetings',  to: '/org/events' },
+  { icon: <Users           size={13} />, labelKey: 'footer.links.people_directory', to: '/org/directory' },
+  { icon: <FolderOpen      size={13} />, labelKey: 'footer.links.agreements',       to: '/org/documents' },
 ];
 
 const ADMIN_RESOURCE_LINKS: FooterLink[] = [
-  { icon: <BookOpen    size={13} />, label: 'Admin Guide',          to: '/org/admin-guide' },
-  { icon: <Compass     size={13} />, label: 'Getting Started',      to: '/org/admin-guide' },
-  { icon: <HelpCircle  size={13} />, label: 'Help Center',          to: '/org/admin-guide' },
-  { icon: <FileText    size={13} />, label: 'FAQ',                  to: '/org/admin-guide' },
-  { icon: <FileText    size={13} />, label: 'Release Notes',        to: '/org/admin-guide' },
-  { icon: <Phone       size={13} />, label: 'Contact Support',      to: '/org/admin-guide' },
+  { icon: <BookOpen    size={13} />, labelKey: 'footer.links.admin_guide',       to: '/org/admin-guide' },
+  { icon: <Compass     size={13} />, labelKey: 'footer.links.getting_started',   to: '/org/admin-guide' },
+  { icon: <HelpCircle  size={13} />, labelKey: 'footer.links.help_center',       to: '/org/admin-guide' },
+  { icon: <FileText    size={13} />, labelKey: 'footer.links.faq',               to: '/org/admin-guide' },
+  { icon: <FileText    size={13} />, labelKey: 'footer.links.release_notes',     to: '/org/admin-guide' },
+  { icon: <Phone       size={13} />, labelKey: 'footer.links.contact_support',   to: '/org/admin-guide' },
 ];
 
 const MEMBER_RESOURCE_LINKS: FooterLink[] = [
-  { icon: <Compass     size={13} />, label: 'Getting Started',      to: '/org/onboarding' },
-  { icon: <HelpCircle  size={13} />, label: 'Help Center',          to: '/org/onboarding' },
-  { icon: <FileText    size={13} />, label: 'FAQ',                  to: '/org/onboarding' },
-  { icon: <FileText    size={13} />, label: 'Release Notes',        to: '/org/onboarding' },
-  { icon: <Phone       size={13} />, label: 'Contact Support',      to: '/org/onboarding' },
+  { icon: <Compass     size={13} />, labelKey: 'footer.links.getting_started',  to: '/org/onboarding' },
+  { icon: <HelpCircle  size={13} />, labelKey: 'footer.links.help_center',      to: '/org/onboarding' },
+  { icon: <FileText    size={13} />, labelKey: 'footer.links.faq',              to: '/org/onboarding' },
+  { icon: <FileText    size={13} />, labelKey: 'footer.links.release_notes',    to: '/org/onboarding' },
+  { icon: <Phone       size={13} />, labelKey: 'footer.links.contact_support',  to: '/org/onboarding' },
 ];
 
 const COMPANY_LINKS: FooterLink[] = [
-  { icon: <Info    size={13} />, label: 'About GILE Foundation', to: '/org/onboarding' },
-  { icon: <Globe   size={13} />, label: 'Our Mission',           to: '/org/onboarding' },
-  { icon: <Lock    size={13} />, label: 'Privacy Policy',        to: '/org/onboarding' },
-  { icon: <FileText size={13}/>, label: 'Terms of Service',      to: '/org/onboarding' },
-  { icon: <FileText size={13}/>, label: 'Cookie Policy',         to: '/org/onboarding' },
-  { icon: <Shield  size={13} />, label: 'Data Security',         to: '/org/onboarding' },
+  { icon: <Info    size={13} />, labelKey: 'footer.links.about',          to: '/org/onboarding' },
+  { icon: <Globe   size={13} />, labelKey: 'footer.links.our_mission',    to: '/org/onboarding' },
+  { icon: <Lock    size={13} />, labelKey: 'footer.links.privacy_policy', to: '/org/onboarding' },
+  { icon: <FileText size={13}/>, labelKey: 'footer.links.terms',          to: '/org/onboarding' },
+  { icon: <FileText size={13}/>, labelKey: 'footer.links.cookie_policy',  to: '/org/onboarding' },
+  { icon: <Shield  size={13} />, labelKey: 'footer.links.data_security',  to: '/org/onboarding' },
 ];
 
 function FooterCol({ heading, links }: { heading: string; links: FooterLink[] }) {
+  const { t } = useTranslation();
   return (
     <div>
       <p className="text-[10.5px] font-bold uppercase tracking-[0.12em] text-gray-400 mb-3">{heading}</p>
       <ul className="space-y-2.5">
         {links.map(l => (
-          <li key={l.label}>
+          <li key={l.labelKey}>
             <Link
               to={l.to}
               className="flex items-center gap-2 text-[12.5px] text-gray-500 hover:text-gray-800 transition-colors"
             >
               <span className="text-gray-400 shrink-0">{l.icon}</span>
-              {l.label}
+              {t(l.labelKey)}
             </Link>
           </li>
         ))}
@@ -77,9 +79,10 @@ function FooterCol({ heading, links }: { heading: string; links: FooterLink[] })
 
 export default function OrgFooter() {
   const { isSuperadmin, canManageMembers } = useOrg();
+  const { t } = useTranslation();
   const isAdmin = isSuperadmin || canManageMembers;
 
-  const portalHeading = isAdmin ? 'Admin Portal' : 'Internal Portal';
+  const portalHeading = isAdmin ? t('footer.admin_portal') : t('footer.internal_portal');
   const portalLinks   = isAdmin ? ADMIN_PORTAL_LINKS  : MEMBER_PORTAL_LINKS;
   const resourceLinks = isAdmin ? ADMIN_RESOURCE_LINKS : MEMBER_RESOURCE_LINKS;
 
@@ -91,17 +94,15 @@ export default function OrgFooter() {
           {/* Brand */}
           <div>
             <div className="flex items-center gap-2.5 mb-4">
-              <img src="/gile.png" alt="GILE Foundation" className="h-8 w-auto" />
-              <span className="text-[14px] font-bold text-gray-900 tracking-tight">GILE Foundation</span>
+              <img src="/gile.png" alt="bahnos" className="h-8 w-auto" />
+              <span className="text-[14px] font-bold text-gray-900 tracking-tight">bahnos</span>
             </div>
             <p className="text-[12.5px] text-gray-500 leading-relaxed mb-4">
-              {isAdmin
-                ? 'The GILE Foundation internal portal — manage members, onboarding, and org operations at a glance.'
-                : 'The GILE Foundation internal portal — your onboarding, contributions, and team resources in one place.'}
+              {isAdmin ? t('footer.tagline_admin') : t('footer.tagline_member')}
             </p>
             <div className="flex items-center gap-1.5 text-[12px] text-gray-400 mb-4">
               <Mail size={13} className="shrink-0" />
-              support@gilefoundation.org
+              support@bahnos.com
             </div>
             <div className="flex items-center gap-3">
               <a href="#" className="text-gray-400 hover:text-gray-600 transition-colors" aria-label="LinkedIn">
@@ -117,18 +118,18 @@ export default function OrgFooter() {
           </div>
 
           <FooterCol heading={portalHeading} links={portalLinks} />
-          <FooterCol heading="Resources"     links={resourceLinks} />
-          <FooterCol heading="Company"       links={COMPANY_LINKS} />
+          <FooterCol heading={t('footer.resources')}   links={resourceLinks} />
+          <FooterCol heading={t('footer.company')}     links={COMPANY_LINKS} />
 
         </div>
       </div>
 
       {/* Bottom bar */}
       <div className="border-t border-gray-100 px-8 py-3 flex items-center justify-between">
-        <p className="text-[11.5px] text-gray-400">© 2026 GILE Foundation.</p>
+        <p className="text-[11.5px] text-gray-400">{t('footer.copyright')}</p>
         <div className="flex items-center gap-1.5">
           <CheckCircle2 size={12} className="text-emerald-500" />
-          <span className="text-[11.5px] text-gray-400">All systems operational</span>
+          <span className="text-[11.5px] text-gray-400">{t('footer.all_systems')}</span>
         </div>
       </div>
     </footer>

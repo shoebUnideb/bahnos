@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   TrendingUp, FileText, Activity,
   Download, Search, X, Paperclip, ExternalLink,
@@ -489,6 +490,7 @@ function TrainingTab({ data }: { data: AnalyticsData['training'] }) {
 // ── Check-ins Tab ─────────────────────────────────────────────────────────────
 
 function CheckinsTab() {
+  const { t } = useTranslation();
   const [items, setItems]       = useState<CheckIn[] | null>(null);
   const [loading, setLoading]   = useState(true);
   const [filter, setFilter]     = useState<'all' | 'unreviewed' | 'reviewed'>('all');
@@ -533,7 +535,7 @@ function CheckinsTab() {
       <div className="flex items-center gap-3 flex-wrap">
         <div className="relative flex-1 min-w-[200px]">
           <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-          <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search member…"
+          <input value={search} onChange={e => setSearch(e.target.value)} placeholder={t('checkins.search_placeholder')}
             className="w-full pl-8 pr-3 py-2 text-xs border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-gray-300 bg-white" />
         </div>
         <select value={typeFilter} onChange={e => setTypeFilter(e.target.value as typeof typeFilter)}
@@ -563,17 +565,17 @@ function CheckinsTab() {
         {filtered.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-14 text-center">
             <Activity size={22} className="text-gray-200 mb-3" />
-            <p className="text-[13px] font-semibold text-gray-600">No check-ins found</p>
+            <p className="text-[13px] font-semibold text-gray-600">{t('checkins.empty')}</p>
             <p className="text-[11.5px] text-gray-400 mt-1">{search ? 'Try a different search.' : 'No check-ins in this category.'}</p>
           </div>
         ) : (
           <table className="w-full text-[12px]">
             <thead>
               <tr className="border-b border-gray-100">
-                <th className="text-left text-[11px] font-semibold text-gray-400 uppercase tracking-wide px-5 py-2">Member</th>
-                <th className="text-left text-[11px] font-semibold text-gray-400 uppercase tracking-wide px-3 py-2">Type</th>
-                <th className="text-left text-[11px] font-semibold text-gray-400 uppercase tracking-wide px-3 py-2">Period</th>
-                <th className="text-left text-[11px] font-semibold text-gray-400 uppercase tracking-wide px-3 py-2">Submitted</th>
+                <th className="text-left text-[11px] font-semibold text-gray-400 uppercase tracking-wide px-5 py-2">{t('checkins.table.member')}</th>
+                <th className="text-left text-[11px] font-semibold text-gray-400 uppercase tracking-wide px-3 py-2">{t('checkins.table.status')}</th>
+                <th className="text-left text-[11px] font-semibold text-gray-400 uppercase tracking-wide px-3 py-2">{t('checkins.table.period')}</th>
+                <th className="text-left text-[11px] font-semibold text-gray-400 uppercase tracking-wide px-3 py-2">{t('checkins.table.submitted')}</th>
                 <th className="text-left text-[11px] font-semibold text-gray-400 uppercase tracking-wide px-3 py-2">Reviewed By</th>
                 <th className="px-5 py-2" />
               </tr>
@@ -595,14 +597,14 @@ function CheckinsTab() {
                       {c.reviewed_at ? (
                         <span className="text-gray-700 font-medium">{c.reviewed_by_name ?? 'Reviewed'}</span>
                       ) : (
-                        <span className="text-gray-400 italic">Pending</span>
+                        <span className="text-gray-400 italic">{t('common.pending')}</span>
                       )}
                     </td>
                     <td className="px-5 py-2 text-right" onClick={e => e.stopPropagation()}>
                       {!c.reviewed_at && (
                         <button onClick={() => handleReview(c.id)} disabled={reviewingId === c.id}
                           className="flex items-center gap-1 px-3 py-1 text-[11px] font-semibold text-white bg-gray-900 hover:bg-gray-800 rounded-lg disabled:opacity-50">
-                          <Check size={11} /> {reviewingId === c.id ? '…' : 'Mark Reviewed'}
+                          <Check size={11} /> {reviewingId === c.id ? '…' : t('checkins.review')}
                         </button>
                       )}
                     </td>
@@ -642,6 +644,7 @@ function CheckinsTab() {
 // ── Documents Tab ─────────────────────────────────────────────────────────────
 
 function DocumentsTab() {
+  const { t } = useTranslation();
   const [items, setItems]         = useState<MemberDocument[] | null>(null);
   const [loading, setLoading]     = useState(true);
   const [filter, setFilter]       = useState<'all' | 'pending_review' | 'approved' | 'rejected'>('all');
@@ -701,7 +704,7 @@ function DocumentsTab() {
         </div>
         <button onClick={() => items && exportDocsCSV(filtered)}
           className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-gray-600 border border-gray-200 rounded-lg hover:bg-gray-50 bg-white">
-          <Download size={12} /> Export
+          <Download size={12} /> {t('common.export')}
         </button>
       </div>
 
@@ -709,13 +712,13 @@ function DocumentsTab() {
       <div className="flex items-center gap-1">
         {[
           { v: 'all', l: `All (${items?.length ?? 0})` },
-          { v: 'pending_review', l: `Pending Review (${pending})` },
-          { v: 'approved', l: `Approved (${approved})` },
-          { v: 'rejected', l: `Rejected (${rejected})` },
-        ].map(t => (
-          <button key={t.v} onClick={() => setFilter(t.v as typeof filter)}
-            className={`px-3 py-1.5 text-[11.5px] font-semibold rounded-lg whitespace-nowrap transition-colors ${filter === t.v ? 'bg-gray-900 text-white' : 'text-gray-500 hover:bg-gray-100'}`}>
-            {t.l}
+          { v: 'pending_review', l: `${t('common.pending')} Review (${pending})` },
+          { v: 'approved', l: `${t('common.approved')} (${approved})` },
+          { v: 'rejected', l: `${t('common.rejected')} (${rejected})` },
+        ].map(tab => (
+          <button key={tab.v} onClick={() => setFilter(tab.v as typeof filter)}
+            className={`px-3 py-1.5 text-[11.5px] font-semibold rounded-lg whitespace-nowrap transition-colors ${filter === tab.v ? 'bg-gray-900 text-white' : 'text-gray-500 hover:bg-gray-100'}`}>
+            {tab.l}
           </button>
         ))}
       </div>
@@ -725,7 +728,7 @@ function DocumentsTab() {
         {filtered.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-14 text-center">
             <FileText size={22} className="text-gray-200 mb-3" />
-            <p className="text-[13px] font-semibold text-gray-600">No documents found</p>
+            <p className="text-[13px] font-semibold text-gray-600">{t('documents.empty')}</p>
             <p className="text-[11.5px] text-gray-400 mt-1">{search ? 'Try a different search.' : 'No documents in this category.'}</p>
           </div>
         ) : (
@@ -733,11 +736,11 @@ function DocumentsTab() {
             <table className="w-full text-[12px]">
               <thead>
                 <tr className="border-b border-gray-100">
-                  <th className="text-left text-[11px] font-semibold text-gray-400 uppercase tracking-wide px-5 py-2">Member</th>
-                  <th className="text-left text-[11px] font-semibold text-gray-400 uppercase tracking-wide px-3 py-2">Title</th>
+                  <th className="text-left text-[11px] font-semibold text-gray-400 uppercase tracking-wide px-5 py-2">{t('documents.table.member')}</th>
+                  <th className="text-left text-[11px] font-semibold text-gray-400 uppercase tracking-wide px-3 py-2">{t('documents.table.title')}</th>
                   <th className="text-left text-[11px] font-semibold text-gray-400 uppercase tracking-wide px-3 py-2">Category</th>
-                  <th className="text-left text-[11px] font-semibold text-gray-400 uppercase tracking-wide px-3 py-2">Status</th>
-                  <th className="text-left text-[11px] font-semibold text-gray-400 uppercase tracking-wide px-3 py-2">Uploaded</th>
+                  <th className="text-left text-[11px] font-semibold text-gray-400 uppercase tracking-wide px-3 py-2">{t('documents.table.status')}</th>
+                  <th className="text-left text-[11px] font-semibold text-gray-400 uppercase tracking-wide px-3 py-2">{t('documents.table.uploaded')}</th>
                   <th className="text-left text-[11px] font-semibold text-gray-400 uppercase tracking-wide px-3 py-2">File</th>
                   <th className="text-left text-[11px] font-semibold text-gray-400 uppercase tracking-wide px-3 py-2">Reviewed By</th>
                   <th className="px-5 py-2" />
@@ -769,7 +772,7 @@ function DocumentsTab() {
                           {doc.file_url ? (
                             <a href={doc.file_url} target="_blank" rel="noopener noreferrer"
                               className="inline-flex items-center gap-1 text-[11.5px] text-gray-500 hover:text-gray-900">
-                              <Paperclip size={11} /> View <ExternalLink size={10} />
+                              <Paperclip size={11} /> {t('common.view')} <ExternalLink size={10} />
                             </a>
                           ) : <span className="text-gray-300 text-[11.5px]">—</span>}
                         </td>
@@ -779,11 +782,11 @@ function DocumentsTab() {
                             <div className="flex items-center gap-1.5">
                               <button onClick={() => handleApprove(doc.id)} disabled={busy}
                                 className="flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold text-white bg-gray-900 hover:bg-gray-800 rounded-lg disabled:opacity-50">
-                                <Check size={11} /> {busy ? '…' : 'Approve'}
+                                <Check size={11} /> {busy ? '…' : t('documents.actions.approve')}
                               </button>
                               <button onClick={() => setRejectTarget({ id: doc.id, note: '' })} disabled={busy}
                                 className="flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold text-gray-700 border border-gray-200 hover:bg-gray-50 rounded-lg disabled:opacity-50">
-                                <X size={11} /> Reject
+                                <X size={11} /> {t('documents.actions.reject')}
                               </button>
                             </div>
                           )}
@@ -827,18 +830,19 @@ function DocumentsTab() {
 
 type AnalyticsTab = 'overview' | 'contributions' | 'training' | 'checkins' | 'documents';
 
-const TABS: { id: AnalyticsTab; label: string }[] = [
-  { id: 'overview',      label: 'Overview' },
-  { id: 'contributions', label: 'Contributions' },
-  { id: 'training',      label: 'Training' },
-  { id: 'checkins',      label: 'Check-ins' },
-  { id: 'documents',     label: 'Documents' },
-];
-
 export default function OrgAnalytics() {
+  const { t } = useTranslation();
   const { isSuperadmin, canManageMembers, isLoading: orgLoading } = useOrg();
   const isAdmin = isSuperadmin || canManageMembers;
   const navigate = useNavigate();
+
+  const TABS: { id: AnalyticsTab; label: string }[] = [
+    { id: 'overview',      label: 'Overview' },
+    { id: 'contributions', label: t('analytics.contributions') },
+    { id: 'training',      label: t('training.title') },
+    { id: 'checkins',      label: t('checkins.title') },
+    { id: 'documents',     label: t('documents.title') },
+  ];
 
   const [data, setData]       = useState<AnalyticsData | null>(null);
   const [loading, setLoading] = useState(true);
@@ -869,7 +873,7 @@ export default function OrgAnalytics() {
     return (
       <div className="flex flex-col items-center justify-center py-20 text-center">
         <AlertCircle size={24} className="text-gray-300 mb-3" />
-        <p className="text-[14px] font-semibold text-gray-500">Could not load analytics data.</p>
+        <p className="text-[14px] font-semibold text-gray-500">{t('analytics.empty')}</p>
       </div>
     );
   }
@@ -880,7 +884,7 @@ export default function OrgAnalytics() {
       <div className="flex items-start justify-between gap-4">
         <div>
           <div className="flex items-center gap-1.5">
-            <h1 className="text-[16px] font-bold text-gray-900">Reports & Analytics</h1>
+            <h1 className="text-[16px] font-bold text-gray-900">{t('analytics.title')}</h1>
             <PageHelp title="How Reports & Analytics Work" sections={ANALYTICS_HELP} />
           </div>
           <p className="text-xs text-gray-400 mt-0.5">Org-wide activity and performance overview</p>
@@ -892,19 +896,19 @@ export default function OrgAnalytics() {
           </button>
           <button onClick={() => {/* export overview data */ }}
             className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-gray-600 border border-gray-200 rounded-lg hover:bg-gray-50 bg-white">
-            <Download size={12} /> Export
+            <Download size={12} /> {t('common.export')}
           </button>
         </div>
       </div>
 
       {/* Tab nav */}
       <div className="flex items-center gap-1 border-b border-gray-200">
-        {TABS.map(t => (
-          <button key={t.id} onClick={() => setTab(t.id)}
+        {TABS.map(tabItem => (
+          <button key={tabItem.id} onClick={() => setTab(tabItem.id)}
             className={`px-3 py-2 text-xs font-semibold border-b-2 transition-colors ${
-              tab === t.id ? 'border-gray-900 text-gray-900' : 'border-transparent text-gray-400 hover:text-gray-600'
+              tab === tabItem.id ? 'border-gray-900 text-gray-900' : 'border-transparent text-gray-400 hover:text-gray-600'
             }`}>
-            {t.label}
+            {tabItem.label}
           </button>
         ))}
       </div>

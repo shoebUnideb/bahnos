@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { HelpCircle, X } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 export interface PageHelpSection {
   eyebrow: string;
@@ -15,6 +16,7 @@ interface Props {
 }
 
 export default function PageHelp({ title, sections, width = 420 }: Props) {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const btnRef = useRef<HTMLButtonElement>(null);
   const popRef = useRef<HTMLDivElement>(null);
@@ -65,7 +67,7 @@ export default function PageHelp({ title, sections, width = 420 }: Props) {
         onClick={toggle}
         className="inline-flex items-center justify-center w-5 h-5 rounded-full text-gray-400 hover:text-gray-900 hover:bg-gray-100 transition-colors"
         title={title}
-        aria-label="Help"
+        aria-label={t('common.help')}
       >
         <HelpCircle size={14} />
       </button>

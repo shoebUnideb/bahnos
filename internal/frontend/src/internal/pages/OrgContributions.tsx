@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   CheckCircle2, Calendar, Upload,
   ChevronLeft, Search, ExternalLink, AlertCircle,
@@ -123,9 +124,6 @@ const STATUS_DOT: Record<ContributionStatus, string> = {
   approved: 'bg-gray-900',
   rejected: 'bg-gray-300',
 };
-const STATUS_LABEL: Record<ContributionStatus, string> = {
-  pending: 'Pending', approved: 'Approved', rejected: 'Rejected',
-};
 const TYPE_LABEL: Record<ContributionType, string> = {
   hours: 'Hours', task: 'Task', deliverable: 'Deliverable',
 };
@@ -177,6 +175,7 @@ function AdminReviewRow({
   c: Contribution;
   onReviewed: (updated: Contribution) => void;
 }) {
+  const { t } = useTranslation();
   const [menuOpen,    setMenuOpen]    = useState(false);
   const [confirming,  setConfirming]  = useState<ReviewAction | null>(null);
   const [saving,      setSaving]      = useState(false);
@@ -210,7 +209,7 @@ function AdminReviewRow({
                 {TYPE_LABEL[c.contribution_type]}
               </span>
               <span className={`text-[10.5px] font-semibold px-1.5 py-0.5 rounded-md ${STATUS_BADGE_ADMIN[c.status]}`}>
-                {STATUS_LABEL[c.status]}
+                {t(`contributions.status.${c.status}`)}
               </span>
             </div>
             <p className="text-[13.5px] font-bold text-gray-900">{c.title}</p>
@@ -287,7 +286,7 @@ function AdminReviewRow({
                 onClick={() => { setConfirming(null); setReviewErr(''); }}
                 className="px-4 py-2 text-[12.5px] font-semibold text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
               >
-                Cancel
+                {t('common.cancel')}
               </button>
               <button
                 onClick={() => doReview(confirming)}
@@ -296,7 +295,7 @@ function AdminReviewRow({
                   ACTION_CONFIG[confirming].danger ? 'bg-red-600 hover:bg-red-700' : 'bg-gray-900 hover:bg-gray-800'
                 }`}
               >
-                {saving ? 'Saving…' : ACTION_CONFIG[confirming].confirmLabel}
+                {saving ? t('common.saving') : ACTION_CONFIG[confirming].confirmLabel}
               </button>
             </div>
           </div>
@@ -309,6 +308,7 @@ function AdminReviewRow({
 // ── Main Page ─────────────────────────────────────────────────────────────────
 
 export default function OrgContributions() {
+  const { t } = useTranslation();
   const { isSuperadmin, canViewAllContributions } = useOrg();
   const isAdmin = isSuperadmin || canViewAllContributions;
 
@@ -625,7 +625,7 @@ export default function OrgContributions() {
           <div className="flex items-start justify-between shrink-0">
             <div>
               <div className="flex items-center gap-1.5">
-                <h1 className="text-[16px] font-bold text-gray-900">Contributions</h1>
+                <h1 className="text-[16px] font-bold text-gray-900">{t('contributions.title')}</h1>
                 <PageHelp title="How Contributions Work" sections={CONTRIBUTIONS_HELP} />
               </div>
               <p className="text-[12px] text-gray-500 mt-0.5">Review and approve member contributions and logged hours</p>
@@ -636,13 +636,13 @@ export default function OrgContributions() {
                 disabled={exportLoading}
                 className="flex items-center gap-1.5 border border-gray-200 text-gray-700 hover:bg-gray-50 rounded-lg text-[12.5px] font-semibold px-3 py-1.5 transition-colors disabled:opacity-60"
               >
-                <Download size={13} /> {exportLoading ? 'Exporting…' : 'Export'}
+                <Download size={13} /> {exportLoading ? t('common.loading') : t('common.export')}
               </button>
               <button
                 onClick={e => { e.stopPropagation(); setShowSettings(true); }}
                 className="flex items-center gap-1.5 bg-gray-900 text-white hover:bg-gray-800 rounded-lg text-[12.5px] font-semibold px-3 py-1.5 transition-colors"
               >
-                <Settings size={13} /> Contribution Settings
+                <Settings size={13} /> {t('common.settings')}
               </button>
             </div>
           </div>
@@ -682,7 +682,7 @@ export default function OrgContributions() {
 
                 {/* Table header */}
                 <div className="grid grid-cols-[minmax(0,1fr)_80px_75px_72px_65px_100px_88px_108px_28px] gap-2 px-4 py-2 border-b border-gray-50 bg-gray-50/50">
-                  {['Member','Department','Role','Total Hrs','Pending','Approved (All)','Last Activity','Status',''].map(h => (
+                  {[t('contributions.table.member'),'Department','Role','Total Hrs',t('common.pending'),'Approved (All)','Last Activity',t('contributions.table.status'),''].map(h => (
                     <span key={h} className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider truncate">{h}</span>
                   ))}
                 </div>
@@ -690,7 +690,7 @@ export default function OrgContributions() {
                 {/* Rows — fixed height so card never resizes */}
                 <div className="h-[392px]">
                 {paginated.length === 0 ? (
-                  <div className="h-full flex items-center justify-center"><p className="text-[13px] text-gray-400">{membersSummary.length === 0 ? 'No contributions submitted yet.' : 'No members match your filters.'}</p></div>
+                  <div className="h-full flex items-center justify-center"><p className="text-[13px] text-gray-400">{membersSummary.length === 0 ? t('contributions.empty') : 'No members match your filters.'}</p></div>
                 ) : (
                   paginated.map(m => (
                     <div
@@ -716,9 +716,9 @@ export default function OrgContributions() {
                       <span className="text-[12px] text-gray-500">{m.last_activity ? fmtDate(m.last_activity) : '—'}</span>
                       <div>
                         {m.status === 'pending_review' ? (
-                          <span className="bg-gray-900 text-white text-[10.5px] font-semibold px-2 py-0.5 rounded-md whitespace-nowrap">Pending Review</span>
+                          <span className="bg-gray-900 text-white text-[10.5px] font-semibold px-2 py-0.5 rounded-md whitespace-nowrap">{t('common.pending')}</span>
                         ) : m.status === 'approved' ? (
-                          <span className="bg-white text-gray-600 border border-gray-300 text-[10.5px] font-semibold px-2 py-0.5 rounded-md whitespace-nowrap">Approved</span>
+                          <span className="bg-white text-gray-600 border border-gray-300 text-[10.5px] font-semibold px-2 py-0.5 rounded-md whitespace-nowrap">{t('common.approved')}</span>
                         ) : (
                           <span className="text-[11px] text-gray-400">No activity</span>
                         )}
@@ -937,8 +937,8 @@ export default function OrgContributions() {
                   ))}
                 </div>
                 <div className="flex gap-2 px-6 pb-6">
-                  <button onClick={() => setShowSettings(false)} className="flex-1 py-2 text-[13px] font-semibold text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-xl transition-colors">Cancel</button>
-                  <button onClick={saveSettings} disabled={settingsSaving} className="flex-1 py-2 text-[13px] font-semibold text-white bg-gray-900 hover:bg-gray-800 disabled:opacity-60 rounded-xl transition-colors">{settingsSaving ? 'Saving…' : 'Save Settings'}</button>
+                  <button onClick={() => setShowSettings(false)} className="flex-1 py-2 text-[13px] font-semibold text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-xl transition-colors">{t('common.cancel')}</button>
+                  <button onClick={saveSettings} disabled={settingsSaving} className="flex-1 py-2 text-[13px] font-semibold text-white bg-gray-900 hover:bg-gray-800 disabled:opacity-60 rounded-xl transition-colors">{settingsSaving ? t('common.saving') : t('common.save')}</button>
                 </div>
               </div>
             </div>
@@ -985,7 +985,7 @@ export default function OrgContributions() {
             onClick={() => { setAdminView('dashboard'); setSelectedMember(null); setMemberContribs([]); }}
             className="flex items-center gap-1.5 text-[12px] font-semibold text-gray-500 hover:text-gray-900 transition-colors"
           >
-            <ChevronLeft size={14} /> Back to Dashboard
+            <ChevronLeft size={14} /> {t('common.back')}
           </button>
         </div>
 
@@ -1019,21 +1019,21 @@ export default function OrgContributions() {
             <div className="flex gap-0">
               {(['all', 'pending', 'approved', 'rejected'] as const).map(tab => (
                 <button key={tab} onClick={() => setDetailStatus(tab)} className={`px-1 mr-4 pb-2.5 pt-2.5 text-[12px] font-semibold border-b-2 -mb-px capitalize transition-colors ${detailStatus === tab ? 'border-gray-900 text-gray-900' : 'border-transparent text-gray-500 hover:text-gray-700'}`}>
-                  {tab === 'all' ? 'All' : STATUS_LABEL[tab]} ({detailCounts[tab]})
+                  {tab === 'all' ? 'All' : t(`contributions.status.${tab}`)} ({detailCounts[tab]})
                 </button>
               ))}
             </div>
             <div className="flex items-center gap-2 shrink-0">
               {selectedIds.size > 0 && (
                 <>
-                  <button onClick={() => doBulkAction('approve')} disabled={bulkLoading} className="flex items-center gap-1.5 px-3 py-1.5 text-[12px] font-semibold text-white bg-gray-900 hover:bg-gray-800 disabled:opacity-60 rounded-lg transition-colors"><CheckCircle2 size={12} />{bulkLoading ? 'Approving…' : `Approve (${selectedIds.size})`}</button>
-                  <button onClick={() => doBulkAction('reject')} disabled={bulkLoading} className="flex items-center gap-1.5 px-3 py-1.5 text-[12px] font-semibold text-gray-600 bg-white hover:bg-gray-50 disabled:opacity-60 border border-gray-200 rounded-lg transition-colors"><AlertCircle size={12} /> Reject ({selectedIds.size})</button>
+                  <button onClick={() => doBulkAction('approve')} disabled={bulkLoading} className="flex items-center gap-1.5 px-3 py-1.5 text-[12px] font-semibold text-white bg-gray-900 hover:bg-gray-800 disabled:opacity-60 rounded-lg transition-colors"><CheckCircle2 size={12} />{bulkLoading ? t('common.loading') : `${t('contributions.actions.approve')} (${selectedIds.size})`}</button>
+                  <button onClick={() => doBulkAction('reject')} disabled={bulkLoading} className="flex items-center gap-1.5 px-3 py-1.5 text-[12px] font-semibold text-gray-600 bg-white hover:bg-gray-50 disabled:opacity-60 border border-gray-200 rounded-lg transition-colors"><AlertCircle size={12} /> {t('contributions.actions.reject')} ({selectedIds.size})</button>
                 </>
               )}
               {pendingIds.length > 0 && selectedIds.size === 0 && (
                 <button onClick={() => setSelectedIds(new Set(pendingIds))} className="px-3 py-1.5 text-[12px] font-semibold text-gray-600 hover:bg-gray-50 border border-gray-200 rounded-lg transition-colors">Select all pending</button>
               )}
-              {selectedIds.size > 0 && <button onClick={() => setSelectedIds(new Set())} className="text-[12px] text-gray-400 hover:text-gray-600 transition-colors">Clear</button>}
+              {selectedIds.size > 0 && <button onClick={() => setSelectedIds(new Set())} className="text-[12px] text-gray-400 hover:text-gray-600 transition-colors">{t('common.clear')}</button>}
               {/* Date filter */}
               <select
                 value={detailDatePreset}
@@ -1069,7 +1069,7 @@ export default function OrgContributions() {
           {memberLoading ? (
             <div className="space-y-3 p-5">{[...Array(3)].map((_, i) => <div key={i} className="h-20 bg-gray-100 rounded-xl animate-pulse" />)}</div>
           ) : filteredDetail.length === 0 ? (
-            <div className="py-16 text-center"><p className="text-[13px] text-gray-400">No contributions found.</p></div>
+            <div className="py-16 text-center"><p className="text-[13px] text-gray-400">{t('contributions.empty')}</p></div>
           ) : (
             <div className="divide-y divide-gray-50 p-4 space-y-2">
               {filteredDetail.map(c => (
@@ -1146,7 +1146,7 @@ export default function OrgContributions() {
       {/* Header */}
       <div>
         <div className="flex items-center gap-1.5">
-          <h1 className="text-[16px] font-bold text-gray-900">Report Contributions</h1>
+          <h1 className="text-[16px] font-bold text-gray-900">{t('contributions.title')}</h1>
           <PageHelp title="How Contributions Work" sections={MEMBER_CONTRIBUTIONS_HELP} />
         </div>
         <p className="text-[12px] text-gray-500 mt-0.5">Track your impact and log your work</p>
@@ -1375,7 +1375,7 @@ export default function OrgContributions() {
                 disabled={submitting}
                 className="w-full bg-gray-900 text-white hover:bg-gray-800 disabled:opacity-60 rounded-xl py-2.5 text-[13px] font-semibold transition-colors"
               >
-                {submitting ? 'Submitting…' : 'Submit Contribution'}
+                {submitting ? t('common.submitting') : t('common.submit')}
               </button>
             </div>
           </div>
@@ -1396,17 +1396,17 @@ export default function OrgContributions() {
 
               {contributions.length === 0 ? (
                 <div className="px-4 py-8 text-center">
-                  <p className="text-[12.5px] text-gray-400">No contributions yet.</p>
+                  <p className="text-[12.5px] text-gray-400">{t('contributions.empty')}</p>
                 </div>
               ) : (
                 <div>
                   {/* Table header */}
                   <div className="grid grid-cols-[minmax(0,1fr)_56px_40px_72px_76px] gap-2 px-4 py-2 border-b border-gray-50">
-                    <span className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider">Description</span>
-                    <span className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider">Type</span>
-                    <span className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider">Hours</span>
-                    <span className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider">Date</span>
-                    <span className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider">Status</span>
+                    <span className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider">{t('common.description')}</span>
+                    <span className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider">{t('contributions.table.type')}</span>
+                    <span className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider">{t('contributions.table.hours')}</span>
+                    <span className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider">{t('contributions.table.date')}</span>
+                    <span className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider">{t('contributions.table.status')}</span>
                   </div>
                   {contributions.slice(0, 5).map(c => (
                     <div key={c.id} className="grid grid-cols-[minmax(0,1fr)_56px_40px_72px_76px] gap-2 px-4 py-2 border-b border-gray-50 last:border-0 items-center">
@@ -1423,7 +1423,7 @@ export default function OrgContributions() {
                       <span className="text-[11.5px] text-gray-500 whitespace-nowrap">{fmtShortDate(c.date)}</span>
                       <div className="flex items-center gap-1.5">
                         <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${STATUS_DOT[c.status]}`} />
-                        <span className="text-[11.5px] text-gray-600 whitespace-nowrap">{STATUS_LABEL[c.status]}</span>
+                        <span className="text-[11.5px] text-gray-600 whitespace-nowrap">{t(`contributions.status.${c.status}`)}</span>
                       </div>
                     </div>
                   ))}
@@ -1553,7 +1553,7 @@ export default function OrgContributions() {
               <input
                 value={logsSearch}
                 onChange={e => { setLogsSearch(e.target.value); setLogsPage(1); }}
-                placeholder="Search contributions…"
+                placeholder={t('contributions.search_placeholder')}
                 className="pl-8 pr-3 py-1.5 text-[12.5px] border border-gray-200 rounded-xl focus:outline-none focus:border-gray-400 w-52"
               />
             </div>
@@ -1571,7 +1571,7 @@ export default function OrgContributions() {
                     : 'border-transparent text-gray-500 hover:text-gray-700'
                 }`}
               >
-                {tab === 'all' ? 'All' : STATUS_LABEL[tab as ContributionStatus]} ({STATUS_COUNTS[tab]})
+                {tab === 'all' ? t('common.all') : t(`contributions.status.${tab as ContributionStatus}`)} ({STATUS_COUNTS[tab]})
               </button>
             ))}
           </div>
@@ -1585,11 +1585,11 @@ export default function OrgContributions() {
             <>
               {/* Table header */}
               <div className="grid grid-cols-[minmax(0,1fr)_80px_60px_110px_120px] gap-3 px-5 py-2.5 border-b border-gray-50 bg-gray-50/50">
-                <span className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider">Description</span>
-                <span className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider">Type</span>
-                <span className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider">Hours</span>
-                <span className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider">Date</span>
-                <span className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider">Status</span>
+                <span className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider">{t('common.description')}</span>
+                <span className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider">{t('contributions.table.type')}</span>
+                <span className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider">{t('contributions.table.hours')}</span>
+                <span className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider">{t('contributions.table.date')}</span>
+                <span className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider">{t('contributions.table.status')}</span>
               </div>
               {logsPaginated.map(c => (
                 <div key={c.id} className="grid grid-cols-[minmax(0,1fr)_80px_60px_110px_120px] gap-3 px-5 py-3 border-b border-gray-50 last:border-0 hover:bg-gray-50/50 items-start transition-colors">
@@ -1621,7 +1621,7 @@ export default function OrgContributions() {
                   <span className="text-[12px] text-gray-500 whitespace-nowrap mt-0.5">{fmtDate(c.date)}</span>
                   <div className="flex items-center gap-1.5 mt-0.5">
                     <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${STATUS_DOT[c.status]}`} />
-                    <span className="text-[11.5px] text-gray-600 whitespace-nowrap">{STATUS_LABEL[c.status]}</span>
+                    <span className="text-[11.5px] text-gray-600 whitespace-nowrap">{t(`contributions.status.${c.status}`)}</span>
                     {c.evidence_file_url && (
                       <a href={c.evidence_file_url} target="_blank" rel="noopener noreferrer"
                         className="ml-1 text-gray-400 hover:text-gray-700 transition-colors">
@@ -1740,7 +1740,7 @@ export default function OrgContributions() {
                 disabled={submitting}
                 className="flex-1 py-2 text-[13px] font-semibold text-gray-700 bg-gray-100 hover:bg-gray-200 disabled:opacity-60 rounded-xl transition-colors"
               >
-                Cancel
+                {t('common.cancel')}
               </button>
               <button
                 onClick={async () => {
@@ -1750,7 +1750,7 @@ export default function OrgContributions() {
                 disabled={submitting}
                 className="flex-1 py-2 text-[13px] font-semibold text-white bg-gray-900 hover:bg-gray-800 disabled:opacity-60 rounded-xl transition-colors"
               >
-                {submitting ? 'Submitting…' : 'Confirm & Submit'}
+                {submitting ? t('common.submitting') : t('common.confirm')}
               </button>
             </div>
           </div>

@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   CheckCircle2, Clock, Upload, FileText,
   Calendar, Award, Send, Paperclip, MessageSquare,
@@ -89,16 +90,21 @@ const STATUS_BADGE: Record<TaskStatus, string> = {
   completed: 'bg-gray-900 text-white', overdue: 'bg-red-50 text-red-600',
   blocked: 'bg-amber-50 text-amber-600',
 };
-const STATUS_LABEL: Record<TaskStatus, string> = {
-  not_started: 'Not Started', in_progress: 'In Progress',
-  completed: 'Done', overdue: 'Overdue', blocked: 'Blocked',
-};
+// STATUS_LABEL is built inside components so it can use t()
 
 // ── Full TaskCard ─────────────────────────────────────────────────────────────
 
 function TaskCard({
   task, onboardingId, onUpdated,
 }: { task: TaskInstance; onboardingId: number; onUpdated: (t: TaskInstance) => void; }) {
+  const { t } = useTranslation();
+  const STATUS_LABEL: Record<TaskStatus, string> = {
+    not_started: t('common.not_started'),
+    in_progress: t('common.in_progress'),
+    completed: t('common.completed'),
+    overdue: t('onboarding.status.overdue'),
+    blocked: 'Blocked',
+  };
   const [expanded, setExpanded]   = useState(true);
   const [notes, setNotes]         = useState(task.notes);
   const [saving, setSaving]       = useState(false);
@@ -278,7 +284,7 @@ function TaskCard({
                       </label>
                     ))}</div>
                   ) : field.field_type === 'boolean' ? (
-                    <div className="flex items-center gap-4">{['Yes', 'No'].map(opt => (
+                    <div className="flex items-center gap-4">{[t('common.yes'), t('common.no')].map(opt => (
                       <label key={opt} className="flex items-center gap-2 cursor-pointer">
                         <input type="radio" name={`field-${field.id}`} value={opt} checked={formAnswers[field.id] === opt}
                           onChange={() => setFormAnswers(a => ({ ...a, [field.id]: opt }))} disabled={formSubmitted} className="accent-gray-900"/>
@@ -299,7 +305,7 @@ function TaskCard({
               {!formSubmitted && (
                 <button onClick={submitForm} disabled={formSubmitting}
                   className="flex items-center gap-1.5 px-3 py-1.5 text-[12.5px] font-semibold text-white bg-gray-900 hover:bg-gray-800 rounded-lg disabled:opacity-50">
-                  <Send size={12} />{formSubmitting ? 'Submitting…' : 'Submit Form'}
+                  <Send size={12} />{formSubmitting ? t('common.submitting') : 'Submit Form'}
                 </button>
               )}
               {formSubmitted && (
@@ -332,7 +338,7 @@ function TaskCard({
               <button onClick={() => fileRef.current?.click()} disabled={uploading}
                 className="w-full flex flex-col items-center justify-center gap-1.5 px-3 py-5 text-[12.5px] font-semibold text-gray-700 bg-white hover:bg-gray-50 border border-dashed border-gray-300 rounded-xl disabled:opacity-50 transition-colors">
                 <Upload size={16} className="text-gray-500" />
-                <span>{uploading ? 'Uploading…' : 'Upload Document or Image'}</span>
+                <span>{uploading ? t('common.upload') + '…' : 'Upload Document or Image'}</span>
                 <span className="text-[10.5px] font-normal text-gray-400">PDF, Word, Excel, PNG, JPG · up to 25 MB</span>
               </button>
             </div>
@@ -358,7 +364,7 @@ function TaskCard({
             </div>
           )}
           <div>
-            <label className="block text-[10.5px] font-semibold text-gray-500 mb-1.5 uppercase tracking-wider">Notes</label>
+            <label className="block text-[10.5px] font-semibold text-gray-500 mb-1.5 uppercase tracking-wider">{t('common.notes')}</label>
             <textarea value={notes} onChange={e => setNotes(e.target.value)} onBlur={saveNotes} rows={2}
               placeholder="Add a note or comment..."
               className="w-full px-3 py-2 text-[12.5px] border border-gray-200 rounded-xl focus:outline-none focus:border-gray-400 resize-none text-gray-700 placeholder:text-gray-300"/>
@@ -405,7 +411,7 @@ function TaskCard({
         <ConfirmDialog
           title={task.task_type === 'meeting' ? 'Mark as attended?' : 'Mark as done?'}
           message={`Once marked, this cannot be undone. Confirm you have completed "${task.title}".`}
-          confirmLabel={task.task_type === 'meeting' ? 'Mark as Attended' : 'Mark as Done'}
+          confirmLabel={task.task_type === 'meeting' ? 'Mark as Attended' : t('onboarding.mark_complete')}
           loading={saving}
           onConfirm={() => { setConfirmDone(false); markDone(); }}
           onCancel={() => setConfirmDone(false)}
@@ -418,6 +424,7 @@ function TaskCard({
 // ── Completion Certificate ────────────────────────────────────────────────────
 
 function CompletionCertificate({ onboarding, onDismiss }: { onboarding: OnboardingInstance; onDismiss: () => void; }) {
+  const { t } = useTranslation();
   const memberName  = onboarding.user.display_name;
   const firstName   = onboarding.user.first_name || memberName.split(' ')[0];
   const completedDate = onboarding.completed_at
@@ -460,12 +467,12 @@ function CompletionCertificate({ onboarding, onDismiss }: { onboarding: Onboardi
             </div>
             <div className="flex items-center justify-center gap-6 py-3 border-t border-b border-gray-100">
               <div className="text-center">
-                <p className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider">Started</p>
+                <p className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider">{t('onboarding.table.started')}</p>
                 <p className="text-[13px] font-semibold text-gray-700 mt-0.5">{startDate}</p>
               </div>
               <div className="w-8 h-px bg-gray-300" />
               <div className="text-center">
-                <p className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider">Completed</p>
+                <p className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider">{t('common.completed')}</p>
                 <p className="text-[13px] font-semibold text-gray-700 mt-0.5">{completedDate}</p>
               </div>
             </div>
@@ -523,17 +530,7 @@ function PageSkeleton() {
 
 const DONUT_COLORS = ['#111827', '#374151', '#6b7280', '#9ca3af', '#d1d5db'];
 
-const TASK_CATEGORIES: { key: TaskType; label: string }[] = [
-  { key: 'info',     label: 'Documentation' },
-  { key: 'form',     label: 'Forms' },
-  { key: 'upload',   label: 'Documents' },
-  { key: 'meeting',  label: 'Meetings' },
-  { key: 'approval', label: 'Approvals' },
-];
-
-const TYPE_LABEL: Record<TaskType, string> = {
-  info: 'Info', form: 'Form', upload: 'Upload', approval: 'Approval', meeting: 'Meeting',
-};
+// TASK_CATEGORIES and TYPE_LABEL are defined inside OrgMyOnboarding() so t() is available
 
 const TASK_DOT: Record<TaskStatus, string> = {
   not_started: 'bg-gray-400', in_progress: 'bg-gray-700',
@@ -548,6 +545,17 @@ function TaskRow({ task, onboardingId, onOpen, onUpdated }: {
   onOpen: () => void;
   onUpdated: (t: TaskInstance) => void;
 }) {
+  const { t } = useTranslation();
+  const STATUS_LABEL: Record<TaskStatus, string> = {
+    not_started: t('common.not_started'),
+    in_progress: t('common.in_progress'),
+    completed: t('common.completed'),
+    overdue: t('onboarding.status.overdue'),
+    blocked: 'Blocked',
+  };
+  const TYPE_LABEL: Record<TaskType, string> = {
+    info: 'Info', form: 'Form', upload: 'Upload', approval: 'Approval', meeting: 'Meeting',
+  };
   const [menuOpen, setMenuOpen] = useState(false);
   const [acting, setActing]     = useState(false);
   const [copied, setCopied]     = useState(false);
@@ -642,7 +650,7 @@ function TaskRow({ task, onboardingId, onOpen, onUpdated }: {
                   className="w-full flex items-center gap-2.5 px-3 py-2 text-[12px] text-gray-700 hover:bg-gray-50"
                 >
                   <CheckCircle2 size={13} className="text-gray-400" />
-                  {task.task_type === 'meeting' ? 'Mark as Attended' : 'Mark as Done'}
+                  {task.task_type === 'meeting' ? 'Mark as Attended' : t('onboarding.mark_complete')}
                 </button>
               )}
 
@@ -680,6 +688,7 @@ function TaskModal({ task, onboardingId, onUpdated, onClose }: {
   onUpdated: (t: TaskInstance) => void;
   onClose: () => void;
 }) {
+  const { t } = useTranslation();
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 backdrop-blur-sm p-[5vh_5vw]"
@@ -688,7 +697,7 @@ function TaskModal({ task, onboardingId, onUpdated, onClose }: {
       <div className="w-[90vw] h-[90vh] flex flex-col bg-white rounded-xl shadow-2xl overflow-hidden">
         {/* Modal header */}
         <div className="flex items-center justify-between px-5 py-3.5 border-b border-gray-100 shrink-0">
-          <span className="text-[13px] font-semibold text-gray-900">Task Details</span>
+          <span className="text-[13px] font-semibold text-gray-900">{t('common.details')}</span>
           <button
             onClick={onClose}
             className="p-1.5 rounded-lg text-gray-400 hover:bg-gray-100 hover:text-gray-700 transition-colors"
@@ -708,7 +717,20 @@ function TaskModal({ task, onboardingId, onUpdated, onClose }: {
 // ── Main Page ─────────────────────────────────────────────────────────────────
 
 export default function OrgMyOnboarding() {
+  const { t } = useTranslation();
   const { isLoading: orgLoading } = useOrg();
+
+  // Label arrays that use t() must live inside the component
+  const TASK_CATEGORIES: { key: TaskType; label: string }[] = [
+    { key: 'info',     label: 'Documentation' },
+    { key: 'form',     label: 'Forms' },
+    { key: 'upload',   label: 'Documents' },
+    { key: 'meeting',  label: 'Meetings' },
+    { key: 'approval', label: 'Approvals' },
+  ];
+  const TYPE_LABEL: Record<TaskType, string> = {
+    info: 'Info', form: 'Form', upload: 'Upload', approval: 'Approval', meeting: 'Meeting',
+  };
 
   const [onboarding, setOnboarding]         = useState<OnboardingInstance | null | undefined>(undefined);
   const [loading, setLoading]               = useState(true);
@@ -754,7 +776,7 @@ export default function OrgMyOnboarding() {
     return (
       <div>
         <div className="flex items-center gap-1.5 mb-1">
-          <h1 className="text-[16px] font-bold text-gray-900">My Onboarding</h1>
+          <h1 className="text-[16px] font-bold text-gray-900">{t('onboarding.my_title')}</h1>
           <PageHelp title="How My Onboarding Works" sections={ONBOARDING_HELP} />
         </div>
         <p className="text-[12px] text-gray-500 mb-8">Your onboarding tasks and checklist</p>
@@ -762,7 +784,7 @@ export default function OrgMyOnboarding() {
           <div className="w-16 h-16 rounded-xl bg-gray-100 flex items-center justify-center mb-4">
             <ListChecks size={28} className="text-gray-500" />
           </div>
-          <p className="text-[15px] font-semibold text-gray-700">No onboarding set up yet</p>
+          <p className="text-[15px] font-semibold text-gray-700">{t('onboarding.empty_my')}</p>
           <p className="text-[13px] text-gray-400 mt-1 max-w-sm leading-relaxed">
             Your admin will create an onboarding program for you. Check back soon.
           </p>
@@ -845,7 +867,7 @@ export default function OrgMyOnboarding() {
       <div className="flex items-center justify-between mb-6">
         <div>
           <div className="flex items-center gap-1.5">
-            <h1 className="text-[16px] font-bold text-gray-900">My Onboarding</h1>
+            <h1 className="text-[16px] font-bold text-gray-900">{t('onboarding.my_title')}</h1>
             <PageHelp title="How My Onboarding Works" sections={ONBOARDING_HELP} />
           </div>
           <p className="text-[12px] text-gray-500 mt-0.5">
@@ -879,11 +901,11 @@ export default function OrgMyOnboarding() {
             <p className="text-[13px] font-bold text-gray-900 mb-3">Active Onboarding Tasks</p>
             <div className="flex border-b border-gray-200">
               {([
-                ['all',         'All'],
-                ['in_progress', 'In Progress'],
-                ['overdue',     'Overdue'],
-                ['completed',   'Completed'],
-              ] as const).map(([key, label]) => (
+                ['all',         t('common.all')],
+                ['in_progress', t('common.in_progress')],
+                ['overdue',     t('onboarding.status.overdue')],
+                ['completed',   t('common.completed')],
+              ] as [typeof listTab, string][]).map(([key, label]) => (
                 <button
                   key={key}
                   onClick={() => { setListTab(key); setPage(1); }}
@@ -916,8 +938,8 @@ export default function OrgMyOnboarding() {
           <div className="grid grid-cols-[2fr_1fr_1fr_auto] gap-3 px-4 py-2 border-b border-gray-100 bg-gray-50/50">
             <p className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider">Task</p>
             <p className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider">Phase</p>
-            <p className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider">Type</p>
-            <p className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider">Status</p>
+            <p className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider">{t('common.type')}</p>
+            <p className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider">{t('common.status')}</p>
           </div>
 
           {/* Rows */}
@@ -937,7 +959,7 @@ export default function OrgMyOnboarding() {
             <div className="flex items-center gap-3 flex-1 min-w-0">
               <div className="flex-1 min-w-0">
                 <div className="flex items-center justify-between mb-1">
-                  <p className="text-[11px] text-gray-500">Overall Progress</p>
+                  <p className="text-[11px] text-gray-500">{t('onboarding.progress')}</p>
                   <p className="text-[11px] font-bold text-gray-900">{onboarding.progress_pct}%</p>
                 </div>
                 <div className="h-1.5 bg-gray-100 rounded-full overflow-hidden">
@@ -1089,8 +1111,8 @@ export default function OrgMyOnboarding() {
                 { label: 'Template', value: onboarding.template_name },
                 { label: 'Manager',  value: onboarding.manager_name },
                 { label: 'Buddy',    value: onboarding.buddy_name },
-                { label: 'Started',  value: fmtDate(onboarding.start_date) },
-                { label: 'Due',      value: onboarding.due_date ? fmtDate(onboarding.due_date) : null },
+                { label: t('onboarding.table.started'),  value: fmtDate(onboarding.start_date) },
+                { label: t('onboarding.due'),      value: onboarding.due_date ? fmtDate(onboarding.due_date) : null },
               ] as { label: string; value: string | null | undefined }[]).map(({ label, value }) => (
                 <div key={label} className="flex items-center gap-2">
                   <span className="text-[11.5px] text-gray-400 w-14 shrink-0">{label}</span>

@@ -8,6 +8,7 @@ import {
   Download, Upload, Clock, AlertCircle, CheckCircle,
   FileText, Activity, Fingerprint, Building,
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { useOrg } from '../context/OrgContext';
 import {
   orgApi, membersStatsApi, accessRequestsApi, auditApi,
@@ -18,69 +19,6 @@ import {
 import apiClient from '../../api/apiClient';
 import ConfirmDialog from '../components/ConfirmDialog';
 import PageHelp, { type PageHelpSection } from '../components/PageHelp';
-
-const USERS_ROLES_HELP: PageHelpSection[] = [
-  {
-    eyebrow: '1 · What is Users & Roles?',
-    bullets: [
-      'The **control center** for who can log in, what they can see, and what they can change.',
-      'Every account in your org appears here — admins, managers, coordinators, mentors, interns.',
-      'A **role** is a bundle of permissions; a **user** is a person with one role.',
-    ],
-  },
-  {
-    eyebrow: '2 · Add a User',
-    bullets: [
-      'Click **Add User** to create a new account.',
-      'Enter **name, email, department, role, employee ID**.',
-      'The user gets an **invite email** — they set their password and log in.',
-      'For bulk onboarding, use **Import Users** to upload a CSV.',
-    ],
-  },
-  {
-    eyebrow: '3 · Roles & Permissions',
-    bullets: [
-      'Switch to the **Roles** tab to create custom roles or edit built-in ones.',
-      'Switch to the **Permissions** tab to see exactly what each role can do.',
-      'Built-in roles: **Admin**, **Manager**, **Coordinator**, **Intern** — each with sensible defaults.',
-      'Use **Manage Permissions** in Quick Actions for a permission-by-permission matrix.',
-    ],
-  },
-  {
-    eyebrow: '4 · Access Requests',
-    bullets: [
-      'When someone needs **elevated access** (e.g., an intern requesting Coordinator), they raise an Access Request.',
-      'Pending requests show up in the **Access Requests** tab — approve or deny with one click.',
-      'All approvals/denials are logged in the audit trail.',
-    ],
-  },
-  {
-    eyebrow: '5 · Status & Lifecycle',
-    bullets: [
-      '**Active** — can log in and use the platform.',
-      '**Inactive / Suspended** — account exists but blocked from logging in. Use for paused interns or offboarded staff.',
-      '**Bulk Actions** lets you change status, role, or department for many users at once.',
-      'The row 3-dot menu has per-user actions: edit, reset password, suspend, archive, delete.',
-    ],
-  },
-  {
-    eyebrow: '6 · People Fingerprint',
-    bullets: [
-      'Click the **People Fingerprint** button (top-right) to open the **People Directory** — a single place to see everything a user has done.',
-      'For any member, you see their **profile, role, department, manager, and contact details** at a glance.',
-      'Their **onboarding progress** — which steps are done, which are pending, due dates, blockers — all in one place.',
-      'Their **tasks** — assigned, completed, overdue, with timestamps and submissions.',
-      'Their **training** — courses enrolled in, completion %, certificates earned, time spent.',
-      'Their **forms & check-ins** — every form submitted, every check-in attended, every approval/comment.',
-      'Their **activity timeline** — logins, file uploads, status changes, edits — a full audit trail per user.',
-      'Use it for **1:1 reviews, performance check-ins, audits**, or just to answer "what has this person actually done?".',
-    ],
-  },
-  {
-    eyebrow: 'Tip',
-    body: 'Use **People Fingerprint / People Directory** to investigate or review what a person has done. Use **Users & Roles** only when you need to change account-level settings — login, role, password, permissions.',
-  },
-];
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -128,9 +66,10 @@ function Avatar({ src, name, size = 36 }: { src?: string | null; name: string; s
 }
 
 function DonutChart({ active, inactive, total }: { active: number; inactive: number; total: number }) {
+  const { t } = useTranslation();
   if (total === 0) return (
     <div className="flex items-center justify-center w-[110px] h-[110px]">
-      <span className="text-[12px] text-gray-400">No data</span>
+      <span className="text-[12px] text-gray-400">{t('common.no_results')}</span>
     </div>
   );
   const R = 44;
@@ -159,7 +98,7 @@ function DonutChart({ active, inactive, total }: { active: number; inactive: num
         />
       )}
       <text x={55} y={50} textAnchor="middle" style={{ fontSize: 18, fontWeight: 700, fill: '#111827' }}>{total}</text>
-      <text x={55} y={63} textAnchor="middle" style={{ fontSize: 9, fill: '#6b7280' }}>Total Users</text>
+      <text x={55} y={63} textAnchor="middle" style={{ fontSize: 9, fill: '#6b7280' }}>{t('common.all')}</text>
     </svg>
   );
 }
@@ -182,6 +121,7 @@ function ProfileDrawer({
   member: OrgMember; members: OrgMember[]; departments: Department[];
   isSuperadmin: boolean; onClose: () => void; onSaved: () => void;
 }) {
+  const { t } = useTranslation();
   const [profile, setProfile] = useState<OrgMemberProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState(false);
@@ -227,7 +167,7 @@ function ProfileDrawer({
       setEditing(false); onSaved();
       const updated = await orgApi.getMemberProfile(profile.id);
       setProfile(updated);
-    } catch { setSaveErr('Failed to save. Please try again.'); }
+    } catch { setSaveErr(t('common.error')); }
     finally { setSaving(false); }
   };
 
@@ -237,7 +177,7 @@ function ProfileDrawer({
       <div className="fixed inset-0 z-50 flex items-center justify-center p-6 pointer-events-none">
         <div className="bg-white rounded-2xl shadow-2xl w-[80vw] max-h-[90vh] flex flex-col overflow-hidden pointer-events-auto">
         <div className="flex items-center justify-between px-5 py-2.5 border-b border-gray-100 shrink-0">
-          <p className="text-[14px] font-semibold text-gray-900">Member Profile</p>
+          <p className="text-[14px] font-semibold text-gray-900">{t('directory.actions.edit_profile')}</p>
           <button onClick={onClose} className="px-3 py-1.5 rounded-lg text-gray-400 hover:bg-gray-100 transition-colors">
             <X size={14} />
           </button>
@@ -248,7 +188,7 @@ function ProfileDrawer({
             <div className="w-8 h-8 border-2 border-gray-300 border-t-gray-800 rounded-full animate-spin" />
           </div>
         ) : !profile ? (
-          <div className="flex-1 flex items-center justify-center text-gray-400 text-[13px]">Failed to load profile.</div>
+          <div className="flex-1 flex items-center justify-center text-gray-400 text-[13px]">{t('common.error')}</div>
         ) : (
           <div className="flex-1 overflow-y-auto">
             {/* Profile header banner */}
@@ -260,7 +200,7 @@ function ProfileDrawer({
                 <div className="flex items-center gap-2.5 mt-1.5">
                   <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-gray-200 text-[11px] font-medium text-gray-600">
                     {member.status === 'active' ? <CheckCircle size={10} /> : member.status === 'suspended' ? <AlertCircle size={10} /> : <Clock size={10} />}
-                    {member.status.charAt(0).toUpperCase() + member.status.slice(1)}
+                    {member.status === 'active' ? t('members.status.active') : member.status === 'suspended' ? t('members.status.suspended') : t('members.status.inactive')}
                   </span>
                   <span className="text-[11px] text-gray-400">{profile.role_name}</span>
                   {profile.employee_id && (
@@ -290,47 +230,47 @@ function ProfileDrawer({
                       className="flex-1 text-[12px] border-b border-gray-200 focus:outline-none focus:border-gray-400 bg-transparent pb-0.5"
                       placeholder="e.g. EMP-001" />
                   ) : (
-                    <span className="text-[12px] text-gray-700">{profile.employee_id || <em className="text-gray-400">Not set</em>}</span>
+                    <span className="text-[12px] text-gray-700">{profile.employee_id || <em className="text-gray-400">{t('common.none')}</em>}</span>
                   )}
                 </Row>
-                <Row icon={<Building2 size={12} />} label="Department">
+                <Row icon={<Building2 size={12} />} label={t('common.department')}>
                   {editing && isSuperadmin ? (
                     <select value={deptId} onChange={e => setDeptId(e.target.value ? Number(e.target.value) : '')}
                       className="flex-1 text-[12px] border-b border-gray-200 focus:outline-none bg-transparent pb-0.5">
-                      <option value="">None</option>
+                      <option value="">{t('common.none')}</option>
                       {departments.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}
                     </select>
                   ) : (
-                    <span className="text-[12px] text-gray-700">{profile.department_name || <em className="text-gray-400">Not assigned</em>}</span>
+                    <span className="text-[12px] text-gray-700">{profile.department_name || <em className="text-gray-400">{t('common.none')}</em>}</span>
                   )}
                 </Row>
                 <Row icon={<User size={12} />} label="Manager">
                   {editing && isSuperadmin ? (
                     <select value={managerId} onChange={e => setManagerId(e.target.value ? Number(e.target.value) : '')}
                       className="flex-1 text-[12px] border-b border-gray-200 focus:outline-none bg-transparent pb-0.5">
-                      <option value="">None</option>
+                      <option value="">{t('common.none')}</option>
                       {members.filter(m => m.id !== member.id).map(m => (
                         <option key={m.id} value={m.id}>{m.user.display_name}</option>
                       ))}
                     </select>
                   ) : (
-                    <span className="text-[12px] text-gray-700">{profile.manager?.display_name || <em className="text-gray-400">Not assigned</em>}</span>
+                    <span className="text-[12px] text-gray-700">{profile.manager?.display_name || <em className="text-gray-400">{t('common.none')}</em>}</span>
                   )}
                 </Row>
                 <Row icon={<Users size={12} />} label="Buddy">
                   {editing && isSuperadmin ? (
                     <select value={buddyId} onChange={e => setBuddyId(e.target.value ? Number(e.target.value) : '')}
                       className="flex-1 text-[12px] border-b border-gray-200 focus:outline-none bg-transparent pb-0.5">
-                      <option value="">None</option>
+                      <option value="">{t('common.none')}</option>
                       {members.filter(m => m.id !== member.id).map(m => (
                         <option key={m.id} value={m.id}>{m.user.display_name}</option>
                       ))}
                     </select>
                   ) : (
-                    <span className="text-[12px] text-gray-700">{profile.buddy?.display_name || <em className="text-gray-400">Not assigned</em>}</span>
+                    <span className="text-[12px] text-gray-700">{profile.buddy?.display_name || <em className="text-gray-400">{t('common.none')}</em>}</span>
                   )}
                 </Row>
-                <Row icon={<Clock size={12} />} label="Joined">
+                <Row icon={<Clock size={12} />} label={t('members.table.joined')}>
                   <span className="text-[12px] text-gray-700">{profile.joined_date}</span>
                 </Row>
               </div>
@@ -355,22 +295,22 @@ function ProfileDrawer({
                         <input value={skillInput} onChange={e => setSkillInput(e.target.value)}
                           onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); addSkill(); } }}
                           placeholder="Add skill..." className="text-[11.5px] border border-gray-200 rounded-full px-2 py-0.5 focus:outline-none w-28" />
-                        <button onClick={addSkill} className="text-[11px] text-gray-600 font-semibold hover:underline">Add</button>
+                        <button onClick={addSkill} className="text-[11px] text-gray-600 font-semibold hover:underline">{t('common.add')}</button>
                       </div>
                     )}
-                    {!editing && skills.length === 0 && <span className="text-[11.5px] text-gray-400 italic">No skills listed</span>}
+                    {!editing && skills.length === 0 && <span className="text-[11.5px] text-gray-400 italic">{t('common.none')}</span>}
                   </div>
                 </section>
 
                 <section>
                   <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-2">Emergency Contact</p>
                   <div className="space-y-2">
-                    <Row icon={<User size={12} />} label="Name">
+                    <Row icon={<User size={12} />} label={t('common.name')}>
                       {editing ? (
                         <input value={ecName} onChange={e => setEcName(e.target.value)}
                           className="flex-1 text-[12px] border-b border-gray-200 focus:outline-none bg-transparent pb-0.5" placeholder="Contact name" />
                       ) : (
-                        <span className="text-[12px] text-gray-700">{profile.emergency_contact_name || <em className="text-gray-400">Not set</em>}</span>
+                        <span className="text-[12px] text-gray-700">{profile.emergency_contact_name || <em className="text-gray-400">{t('common.none')}</em>}</span>
                       )}
                     </Row>
                     <Row icon={<Phone size={12} />} label="Phone">
@@ -378,7 +318,7 @@ function ProfileDrawer({
                         <input value={ecPhone} onChange={e => setEcPhone(e.target.value)}
                           className="flex-1 text-[12px] border-b border-gray-200 focus:outline-none bg-transparent pb-0.5" placeholder="+1 234 567 8900" />
                       ) : (
-                        <span className="text-[12px] text-gray-700">{profile.emergency_contact_phone || <em className="text-gray-400">Not set</em>}</span>
+                        <span className="text-[12px] text-gray-700">{profile.emergency_contact_phone || <em className="text-gray-400">{t('common.none')}</em>}</span>
                       )}
                     </Row>
                   </div>
@@ -396,17 +336,17 @@ function ProfileDrawer({
                 <>
                   <button onClick={() => { setEditing(false); setSaveErr(''); }}
                     className="flex-1 px-3 py-1.5 text-[12px] font-semibold text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors">
-                    Cancel
+                    {t('common.cancel')}
                   </button>
                   <button onClick={handleSave} disabled={saving}
                     className="flex-1 px-3 py-1.5 text-[12px] font-semibold text-white bg-gray-900 hover:bg-gray-700 rounded-lg transition-colors disabled:opacity-50">
-                    {saving ? 'Saving...' : 'Save'}
+                    {saving ? t('common.saving') : t('common.save')}
                   </button>
                 </>
               ) : (
                 <button onClick={() => setEditing(true)}
                   className="flex-1 px-3 py-1.5 text-[12px] font-semibold text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors">
-                  Edit Profile
+                  {t('directory.actions.edit_profile')}
                 </button>
               )}
             </div>
@@ -424,6 +364,7 @@ function GrantAccessModal({ roles, departments, onClose, onGranted }: {
   roles: InternalRole[]; departments: Department[];
   onClose: () => void; onGranted: () => void;
 }) {
+  const { t } = useTranslation();
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<UserSearchResult[]>([]);
   const [searching, setSearching] = useState(false);
@@ -458,7 +399,7 @@ function GrantAccessModal({ roles, departments, onClose, onGranted }: {
     } catch (err: unknown) {
       const msg = (err as { data?: { detail?: string; user_id?: string[] } })?.data?.detail
         ?? (err as { data?: { user_id?: string[] } })?.data?.user_id?.[0]
-        ?? 'Failed to grant access.';
+        ?? t('common.error');
       setError(msg);
     } finally { setSubmitting(false); }
   };
@@ -473,7 +414,7 @@ function GrantAccessModal({ roles, departments, onClose, onGranted }: {
 
         <div className="space-y-4">
           <div>
-            <label className="block text-[12px] font-semibold text-gray-600 mb-1.5">Search platform user</label>
+            <label className="block text-[12px] font-semibold text-gray-600 mb-1.5">{t('common.search')} platform user</label>
             {selected ? (
               <div className="flex items-center gap-3 p-3 bg-gray-50 border border-gray-200 rounded-xl">
                 <Avatar src={selected.avatar_url} name={selected.display_name} size={32} />
@@ -502,17 +443,17 @@ function GrantAccessModal({ roles, departments, onClose, onGranted }: {
                     ))}
                   </div>
                 )}
-                {searching && <p className="absolute top-full left-0 mt-1 text-[12px] text-gray-400 px-2">Searching...</p>}
+                {searching && <p className="absolute top-full left-0 mt-1 text-[12px] text-gray-400 px-2">{t('common.loading')}</p>}
               </div>
             )}
           </div>
 
           <div>
-            <label className="block text-[12px] font-semibold text-gray-600 mb-1.5">Assign internal role</label>
+            <label className="block text-[12px] font-semibold text-gray-600 mb-1.5">{t('common.role')}</label>
             <div className="relative">
               <select value={roleId} onChange={e => setRoleId(e.target.value ? Number(e.target.value) : '')}
                 className="w-full appearance-none px-3 py-2 text-[13px] border border-gray-200 rounded-xl focus:outline-none focus:border-gray-400 bg-white">
-                <option value="">Select a role...</option>
+                <option value="">{t('common.select_option')}</option>
                 {roles.map(r => <option key={r.id} value={r.id}>{r.name} (level {r.level})</option>)}
               </select>
               <ChevronDown size={13} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
@@ -521,11 +462,11 @@ function GrantAccessModal({ roles, departments, onClose, onGranted }: {
 
           {departments.length > 0 && (
             <div>
-              <label className="block text-[12px] font-semibold text-gray-600 mb-1.5">Department <span className="text-gray-400 font-normal">(optional)</span></label>
+              <label className="block text-[12px] font-semibold text-gray-600 mb-1.5">{t('common.department')} <span className="text-gray-400 font-normal">({t('common.optional')})</span></label>
               <div className="relative">
                 <select value={deptId} onChange={e => setDeptId(e.target.value ? Number(e.target.value) : '')}
                   className="w-full appearance-none px-3 py-2 text-[13px] border border-gray-200 rounded-xl focus:outline-none focus:border-gray-400 bg-white">
-                  <option value="">No department</option>
+                  <option value="">{t('common.none')}</option>
                   {departments.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}
                 </select>
                 <ChevronDown size={13} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
@@ -534,7 +475,7 @@ function GrantAccessModal({ roles, departments, onClose, onGranted }: {
           )}
 
           <div>
-            <label className="block text-[12px] font-semibold text-gray-600 mb-1.5">Notes <span className="font-normal text-gray-400">(optional)</span></label>
+            <label className="block text-[12px] font-semibold text-gray-600 mb-1.5">{t('common.notes')} <span className="font-normal text-gray-400">({t('common.optional')})</span></label>
             <textarea value={notes} onChange={e => setNotes(e.target.value)} rows={2}
               placeholder="Any relevant context..."
               className="w-full px-3 py-2 text-[13px] border border-gray-200 rounded-xl focus:outline-none focus:border-gray-400 resize-none" />
@@ -544,11 +485,11 @@ function GrantAccessModal({ roles, departments, onClose, onGranted }: {
         {error && <p className="text-[12.5px] text-red-600 mb-3 bg-red-50 px-3 py-2 rounded-lg mt-3">{error}</p>}
 
         <div className="flex gap-2.5 mt-4">
-          <button onClick={onClose} className="flex-1 px-4 py-2 text-[13px] font-semibold text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-xl transition-colors">Cancel</button>
+          <button onClick={onClose} className="flex-1 px-4 py-2 text-[13px] font-semibold text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-xl transition-colors">{t('common.cancel')}</button>
           <button onClick={() => { setError(''); setConfirmGrant(true); }}
             disabled={!selected || !roleId || submitting}
             className="flex-1 px-4 py-2 text-[13px] font-semibold text-white bg-gray-900 hover:bg-gray-700 rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
-            {submitting ? 'Granting...' : 'Grant Access'}
+            {submitting ? t('common.saving') : t('members.add_user')}
           </button>
         </div>
       </div>
@@ -557,7 +498,7 @@ function GrantAccessModal({ roles, departments, onClose, onGranted }: {
         <ConfirmDialog
           title="Grant internal access?"
           message={`${selected.display_name} will be added as an internal member with the "${roles.find(r => r.id === roleId)?.name}" role.`}
-          confirmLabel="Grant Access"
+          confirmLabel={t('members.add_user')}
           loading={submitting}
           onConfirm={handleSubmit}
           onCancel={() => setConfirmGrant(false)}
@@ -579,6 +520,7 @@ function UsersTab({
   isSuperadmin: boolean; loading: boolean;
   onViewProfile: (m: OrgMember) => void; onReload: () => void;
 }) {
+  const { t } = useTranslation();
   const [search, setSearch] = useState('');
   const [deptFilter, setDeptFilter] = useState('');
   const [roleFilter, setRoleFilter] = useState('');
@@ -633,13 +575,13 @@ function UsersTab({
         <div className="relative flex-1 min-w-[200px]">
           <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
           <input value={search} onChange={e => { setSearch(e.target.value); setPage(1); }}
-            placeholder="Search users by name, email or ID..."
+            placeholder={t('members.search_placeholder')}
             className="w-full pl-8 pr-3 py-1.5 text-[12px] border border-gray-200 rounded-lg focus:outline-none focus:border-gray-400" />
         </div>
         <div className="relative">
           <select value={deptFilter} onChange={e => { setDeptFilter(e.target.value); setPage(1); }}
             className="appearance-none pl-3 pr-7 py-1.5 text-[12px] border border-gray-200 rounded-lg bg-white focus:outline-none focus:border-gray-400">
-            <option value="">All Departments</option>
+            <option value="">{t('directory.filter.all_departments')}</option>
             {departments.map(d => <option key={d.id} value={d.name}>{d.name}</option>)}
           </select>
           <ChevronDown size={12} className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
@@ -647,7 +589,7 @@ function UsersTab({
         <div className="relative">
           <select value={roleFilter} onChange={e => { setRoleFilter(e.target.value); setPage(1); }}
             className="appearance-none pl-3 pr-7 py-1.5 text-[12px] border border-gray-200 rounded-lg bg-white focus:outline-none focus:border-gray-400">
-            <option value="">All Roles</option>
+            <option value="">{t('directory.filter.all_roles')}</option>
             {roles.map(r => <option key={r.id} value={r.name}>{r.name}</option>)}
           </select>
           <ChevronDown size={12} className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
@@ -655,29 +597,29 @@ function UsersTab({
         <div className="relative">
           <select value={statusFilter} onChange={e => { setStatusFilter(e.target.value); setPage(1); }}
             className="appearance-none pl-3 pr-7 py-1.5 text-[12px] border border-gray-200 rounded-lg bg-white focus:outline-none focus:border-gray-400">
-            <option value="">All Status</option>
-            <option value="active">Active</option>
-            <option value="inactive">Inactive</option>
-            <option value="suspended">Suspended</option>
+            <option value="">{t('directory.filter.all_status')}</option>
+            <option value="active">{t('members.status.active')}</option>
+            <option value="inactive">{t('members.status.inactive')}</option>
+            <option value="suspended">{t('members.status.suspended')}</option>
           </select>
           <ChevronDown size={12} className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
         </div>
         <button className="flex items-center gap-1.5 px-3 py-1.5 text-[12px] border border-gray-200 rounded-lg text-gray-600 hover:bg-gray-50 transition-colors">
-          <Filter size={13} /> Filters
+          <Filter size={13} /> {t('common.filter')}
         </button>
       </div>
 
       {/* Table — fixed height so card never resizes */}
       <div className="bg-white rounded-xl border border-gray-200 overflow-hidden h-[416px]">
         {loading ? (
-          <div className="h-full flex items-center justify-center text-[13px] text-gray-400">Loading members...</div>
+          <div className="h-full flex items-center justify-center text-[13px] text-gray-400">{t('common.loading')}</div>
         ) : filtered.length === 0 ? (
           <div className="h-full flex flex-col items-center justify-center">
             <div className="w-12 h-12 rounded-2xl bg-gray-100 flex items-center justify-center mb-3">
               <Users size={22} className="text-gray-300" />
             </div>
             <p className="text-[14px] font-semibold text-gray-600">
-              {search || deptFilter || roleFilter || statusFilter ? 'No members match your filter' : 'No members yet'}
+              {search || deptFilter || roleFilter || statusFilter ? t('common.no_results') : t('members.empty')}
             </p>
           </div>
         ) : (
@@ -685,13 +627,13 @@ function UsersTab({
             <table className="w-full">
               <thead>
                 <tr className="border-b border-gray-100 bg-gray-50">
-                  <th className="px-4 py-2 text-left text-[11px] font-semibold text-gray-500 uppercase tracking-wider">User</th>
+                  <th className="px-4 py-2 text-left text-[11px] font-semibold text-gray-500 uppercase tracking-wider">{t('members.table.user')}</th>
                   <th className="px-4 py-2 text-left text-[11px] font-semibold text-gray-500 uppercase tracking-wider">Employee ID</th>
-                  <th className="px-4 py-2 text-left text-[11px] font-semibold text-gray-500 uppercase tracking-wider">Department</th>
-                  <th className="px-4 py-2 text-left text-[11px] font-semibold text-gray-500 uppercase tracking-wider">Role</th>
-                  <th className="px-4 py-2 text-left text-[11px] font-semibold text-gray-500 uppercase tracking-wider">Status</th>
+                  <th className="px-4 py-2 text-left text-[11px] font-semibold text-gray-500 uppercase tracking-wider">{t('members.table.department')}</th>
+                  <th className="px-4 py-2 text-left text-[11px] font-semibold text-gray-500 uppercase tracking-wider">{t('members.table.role')}</th>
+                  <th className="px-4 py-2 text-left text-[11px] font-semibold text-gray-500 uppercase tracking-wider">{t('members.table.status')}</th>
                   <th className="px-4 py-2 text-left text-[11px] font-semibold text-gray-500 uppercase tracking-wider">Last Login</th>
-                  <th className="px-4 py-2 text-left text-[11px] font-semibold text-gray-500 uppercase tracking-wider">Actions</th>
+                  <th className="px-4 py-2 text-left text-[11px] font-semibold text-gray-500 uppercase tracking-wider">{t('members.table.actions')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -720,7 +662,7 @@ function UsersTab({
                         {m.status === 'active' && <CheckCircle size={10} />}
                         {m.status === 'inactive' && <Clock size={10} />}
                         {m.status === 'suspended' && <AlertCircle size={10} />}
-                        {m.status.charAt(0).toUpperCase() + m.status.slice(1)}
+                        {m.status === 'active' ? t('members.status.active') : m.status === 'suspended' ? t('members.status.suspended') : t('members.status.inactive')}
                       </span>
                     </td>
                     <td className="px-4 py-2 text-[11.5px] text-gray-500">{fmtDate(m.user.last_login)}</td>
@@ -749,14 +691,14 @@ function UsersTab({
                             >
                               <button onClick={() => { onViewProfile(m); setActionMenuId(null); setMenuPos(null); }}
                                 className="flex items-center gap-2 w-full px-3 py-2 text-[13px] text-gray-700 hover:bg-gray-50">
-                                <User size={13} /> View Profile
+                                <User size={13} /> {t('common.view')}
                               </button>
                               {isSuperadmin && (
                                 <>
                                   <div className="border-t border-gray-100 my-1" />
                                   <button onClick={() => { setRevokeId(m.id); setActionMenuId(null); setMenuPos(null); }}
                                     className="flex items-center gap-2 w-full px-3 py-2 text-[13px] text-red-600 hover:bg-red-50">
-                                    <UserX size={13} /> Revoke Access
+                                    <UserX size={13} /> {t('members.actions.archive')}
                                   </button>
                                 </>
                               )}
@@ -772,7 +714,7 @@ function UsersTab({
 
             {/* Pagination */}
             <div className="flex items-center justify-between px-4 py-2 border-t border-gray-100 bg-gray-50">
-              <span className="text-[11.5px] text-gray-500">Showing {start} to {end} of {filtered.length} users</span>
+              <span className="text-[11.5px] text-gray-500">{t('common.showing', { from: start, to: end, total: filtered.length })}</span>
               <div className="flex items-center gap-1">
                 <button onClick={() => setPage(p => Math.max(1, p - 1))} disabled={safePage === 1}
                   className="px-2.5 py-1.5 text-[12px] rounded-lg border border-gray-200 disabled:opacity-40 hover:bg-gray-100 transition-colors">‹</button>
@@ -805,7 +747,7 @@ function UsersTab({
         <ConfirmDialog
           title="Revoke access?"
           message={`${members.find(m => m.id === revokeId)?.user.display_name ?? 'This member'} will lose access to the internal portal immediately.`}
-          confirmLabel="Revoke"
+          confirmLabel={t('members.actions.archive')}
           loading={revoking}
           onConfirm={handleRevoke}
           onCancel={() => setRevokeId(null)}
@@ -815,7 +757,7 @@ function UsersTab({
         <ConfirmDialog
           title="Change member role?"
           message={`Change role to "${roles.find(r => r.id === changeRoleId.newRoleId)?.name ?? 'Unknown'}"?`}
-          confirmLabel="Change Role"
+          confirmLabel={t('common.update')}
           loading={changing}
           onConfirm={handleChangeRole}
           onCancel={() => setChangeRoleId(null)}
@@ -830,6 +772,7 @@ function UsersTab({
 function RolesTab({ roles, isSuperadmin, onReload }: {
   roles: InternalRole[]; isSuperadmin: boolean; onReload: () => void;
 }) {
+  const { t } = useTranslation();
   const [editingId, setEditingId] = useState<number | null>(null);
   const [creating, setCreating] = useState(false);
   const [editForm, setEditForm] = useState({ name: '', level: 1, can_manage_members: false, can_view_all_contributions: false });
@@ -848,7 +791,7 @@ function RolesTab({ roles, isSuperadmin, onReload }: {
     try {
       await apiClient.patch(`/api/org/roles/${editingId}/`, editForm);
       setEditingId(null); onReload();
-    } catch { setErr('Failed to save.'); }
+    } catch { setErr(t('common.error')); }
     finally { setSaving(false); }
   };
 
@@ -860,7 +803,7 @@ function RolesTab({ roles, isSuperadmin, onReload }: {
       setCreating(false);
       setNewForm({ name: '', level: 1, can_manage_members: false, can_view_all_contributions: false });
       onReload();
-    } catch { setErr('Failed to create role.'); }
+    } catch { setErr(t('common.error')); }
     finally { setSaving(false); }
   };
 
@@ -868,25 +811,25 @@ function RolesTab({ roles, isSuperadmin, onReload }: {
     setSaving(true); setErr('');
     try { await apiClient.delete(`/api/org/roles/${id}/`); onReload(); }
     catch (e: unknown) {
-      const msg = (e as { data?: { detail?: string } })?.data?.detail ?? 'Failed to delete role.';
+      const msg = (e as { data?: { detail?: string } })?.data?.detail ?? t('common.error');
       setErr(msg);
     }
     finally { setSaving(false); }
   };
 
   const PERM_COLS = [
-    { key: 'can_manage_members' as const, label: 'Manage Mbrs' },
-    { key: 'can_view_all_contributions' as const, label: 'View Contrib.' },
+    { key: 'can_manage_members' as const, label: t('roles.can_manage_members') },
+    { key: 'can_view_all_contributions' as const, label: t('roles.can_view_contributions') },
   ];
 
   return (
     <div>
       <div className="flex items-center justify-between mb-4">
-        <p className="text-[13px] text-gray-500">{roles.length} roles configured</p>
+        <p className="text-[13px] text-gray-500">{roles.length} {t('roles.title').toLowerCase()} configured</p>
         {isSuperadmin && !creating && (
           <button onClick={() => setCreating(true)}
             className="flex items-center gap-1.5 px-3 py-1.5 text-[13px] font-semibold text-white bg-gray-900 hover:bg-gray-700 rounded-lg transition-colors">
-            <UserPlus size={13} /> Create Role
+            <UserPlus size={13} /> {t('roles.add_role')}
           </button>
         )}
       </div>
@@ -897,9 +840,9 @@ function RolesTab({ roles, isSuperadmin, onReload }: {
         <table className="w-full min-w-[680px]">
           <thead>
             <tr className="border-b border-gray-100 bg-gray-50">
-              <th className="px-3 py-2 text-left text-[11px] font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap">Role Name</th>
-              <th className="px-3 py-2 text-left text-[11px] font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap w-14">Level</th>
-              <th className="px-3 py-2 text-left text-[11px] font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap w-16">Members</th>
+              <th className="px-3 py-2 text-left text-[11px] font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap">{t('roles.table.name')}</th>
+              <th className="px-3 py-2 text-left text-[11px] font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap w-14">{t('roles.table.level')}</th>
+              <th className="px-3 py-2 text-left text-[11px] font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap w-16">{t('roles.table.members')}</th>
               {PERM_COLS.map(c => (
                 <th key={c.key} className="px-3 py-2 text-center text-[11px] font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap">{c.label}</th>
               ))}
@@ -930,9 +873,9 @@ function RolesTab({ roles, isSuperadmin, onReload }: {
                   <td className="px-3 py-2">
                     <div className="flex items-center gap-1.5 whitespace-nowrap">
                       <button onClick={handleSaveEdit} disabled={saving}
-                        className="px-2.5 py-1 text-[12px] font-semibold text-white bg-gray-900 rounded-lg disabled:opacity-50">Save</button>
+                        className="px-2.5 py-1 text-[12px] font-semibold text-white bg-gray-900 rounded-lg disabled:opacity-50">{t('roles.save')}</button>
                       <button onClick={() => setEditingId(null)}
-                        className="px-2.5 py-1 text-[12px] font-semibold text-gray-600 bg-gray-100 rounded-lg">Cancel</button>
+                        className="px-2.5 py-1 text-[12px] font-semibold text-gray-600 bg-gray-100 rounded-lg">{t('roles.cancel')}</button>
                     </div>
                   </td>
                 </tr>
@@ -954,13 +897,13 @@ function RolesTab({ roles, isSuperadmin, onReload }: {
                     <td className="px-3 py-2.5">
                       <div className="flex items-center gap-1.5 whitespace-nowrap">
                         <button onClick={() => handleEdit(r)}
-                          className="px-2.5 py-1 text-[12px] text-gray-600 border border-gray-200 rounded-lg hover:bg-gray-100 transition-colors">Edit</button>
+                          className="px-2.5 py-1 text-[12px] text-gray-600 border border-gray-200 rounded-lg hover:bg-gray-100 transition-colors">{t('common.edit')}</button>
                         <button
                           onClick={() => handleDelete(r.id)}
                           disabled={r.member_count > 0 || saving}
-                          title={r.member_count > 0 ? 'Cannot delete a role with members assigned' : ''}
+                          title={r.member_count > 0 ? t('roles.delete_confirm') : ''}
                           className="px-2.5 py-1 text-[12px] text-red-600 border border-red-100 rounded-lg hover:bg-red-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
-                        >Delete</button>
+                        >{t('common.delete')}</button>
                       </div>
                     </td>
                   )}
@@ -973,7 +916,7 @@ function RolesTab({ roles, isSuperadmin, onReload }: {
               <tr className="border-b border-gray-100 bg-gray-50">
                 <td className="px-3 py-2">
                   <input value={newForm.name} onChange={e => setNewForm(f => ({ ...f, name: e.target.value }))}
-                    placeholder="Role name..."
+                    placeholder={t('roles.role_name')}
                     className="text-[13px] border border-gray-200 rounded-lg px-2 py-1 focus:outline-none focus:border-gray-400 w-32" autoFocus />
                 </td>
                 <td className="px-3 py-2">
@@ -992,9 +935,9 @@ function RolesTab({ roles, isSuperadmin, onReload }: {
                 <td className="px-3 py-2">
                   <div className="flex items-center gap-1.5 whitespace-nowrap">
                     <button onClick={handleCreate} disabled={saving || !newForm.name.trim()}
-                      className="px-2.5 py-1 text-[12px] font-semibold text-white bg-gray-900 rounded-lg disabled:opacity-50">Add</button>
+                      className="px-2.5 py-1 text-[12px] font-semibold text-white bg-gray-900 rounded-lg disabled:opacity-50">{t('common.add')}</button>
                     <button onClick={() => setCreating(false)}
-                      className="px-2.5 py-1 text-[12px] font-semibold text-gray-600 bg-gray-100 rounded-lg">Cancel</button>
+                      className="px-2.5 py-1 text-[12px] font-semibold text-gray-600 bg-gray-100 rounded-lg">{t('common.cancel')}</button>
                   </div>
                 </td>
               </tr>
@@ -1009,22 +952,23 @@ function RolesTab({ roles, isSuperadmin, onReload }: {
 // ── Permissions Tab ───────────────────────────────────────────────────────────
 
 function PermissionsTab({ roles }: { roles: InternalRole[] }) {
+  const { t } = useTranslation();
   const PERMS = [
-    { key: 'can_manage_members' as const, label: 'Manage Members', desc: 'View and manage org members' },
-    { key: 'can_view_all_contributions' as const, label: 'View All Contributions', desc: 'See all member contributions' },
+    { key: 'can_manage_members' as const, label: t('roles.can_manage_members'), desc: t('roles.can_manage_members') },
+    { key: 'can_view_all_contributions' as const, label: t('roles.can_view_contributions'), desc: t('roles.can_view_contributions') },
   ];
 
   return (
     <div>
       <div className="mb-4">
-        <p className="text-[13px] text-gray-500">Role permission matrix — edit individual roles in the Roles tab</p>
+        <p className="text-[13px] text-gray-500">{t('roles.title')} — {t('common.edit').toLowerCase()} individual roles in the {t('members.tabs.roles').toLowerCase()} tab</p>
       </div>
       <div className="bg-white rounded-xl border border-gray-200 overflow-auto">
         <table className="w-full">
           <thead>
             <tr className="border-b border-gray-100 bg-gray-50">
-              <th className="px-4 py-2.5 text-left text-[11px] font-semibold text-gray-500 uppercase tracking-wider sticky left-0 bg-gray-50">Role</th>
-              <th className="px-4 py-2.5 text-center text-[11px] font-semibold text-gray-500 uppercase tracking-wider">Level</th>
+              <th className="px-4 py-2.5 text-left text-[11px] font-semibold text-gray-500 uppercase tracking-wider sticky left-0 bg-gray-50">{t('common.role')}</th>
+              <th className="px-4 py-2.5 text-center text-[11px] font-semibold text-gray-500 uppercase tracking-wider">{t('roles.table.level')}</th>
               {PERMS.map(p => (
                 <th key={p.key} className="px-4 py-2.5 text-center text-[11px] font-semibold text-gray-500 uppercase tracking-wider">
                   <div>{p.label}</div>
@@ -1038,7 +982,7 @@ function PermissionsTab({ roles }: { roles: InternalRole[] }) {
               <tr key={r.id} className="border-b border-gray-100 hover:bg-gray-50 transition-colors">
                 <td className="px-4 py-2.5 sticky left-0 bg-white">
                   <div className="text-[13px] font-semibold text-gray-800">{r.name}</div>
-                  <div className="text-[11.5px] text-gray-400">{r.member_count} member{r.member_count !== 1 ? 's' : ''}</div>
+                  <div className="text-[11.5px] text-gray-400">{r.member_count} {t('roles.table.members').toLowerCase()}</div>
                 </td>
                 <td className="px-4 py-2.5 text-center">
                   <span className="inline-flex items-center px-2 py-0.5 rounded border border-gray-200 text-[12px] text-gray-600">{r.level}</span>
@@ -1062,6 +1006,7 @@ function PermissionsTab({ roles }: { roles: InternalRole[] }) {
 // ── Access Requests Tab ───────────────────────────────────────────────────────
 
 function AccessRequestsTab({ roles, isSuperadmin }: { roles: InternalRole[]; isSuperadmin: boolean }) {
+  const { t } = useTranslation();
   const [requests, setRequests] = useState<OrgAccessRequest[]>([]);
   const [loading, setLoading] = useState(true);
   const [reviewingId, setReviewingId] = useState<number | null>(null);
@@ -1087,17 +1032,17 @@ function AccessRequestsTab({ roles, isSuperadmin }: { roles: InternalRole[]; isS
       await accessRequestsApi.reviewRequest(id, data);
       setReviewingId(null); setReviewRoleId(''); load();
     } catch (e: unknown) {
-      setErr((e as { data?: { detail?: string } })?.data?.detail ?? 'Action failed.');
+      setErr((e as { data?: { detail?: string } })?.data?.detail ?? t('common.error'));
     }
     finally { setProcessing(false); }
   };
 
-  if (loading) return <div className="flex justify-center py-16 text-[13px] text-gray-400">Loading requests...</div>;
+  if (loading) return <div className="flex justify-center py-16 text-[13px] text-gray-400">{t('common.loading')}</div>;
 
   return (
     <div>
       <div className="mb-4">
-        <p className="text-[13px] text-gray-500">{requests.length} pending access request{requests.length !== 1 ? 's' : ''}</p>
+        <p className="text-[13px] text-gray-500">{requests.length} {t('members.tabs.access_requests').toLowerCase()}</p>
       </div>
       {err && <p className="text-[12px] text-red-600 bg-red-50 px-3 py-2 rounded-lg mb-3">{err}</p>}
 
@@ -1106,19 +1051,19 @@ function AccessRequestsTab({ roles, isSuperadmin }: { roles: InternalRole[]; isS
           <div className="w-12 h-12 rounded-2xl bg-gray-100 flex items-center justify-center mb-3">
             <UserCheck size={22} className="text-gray-300" />
           </div>
-          <p className="text-[14px] font-semibold text-gray-600">No pending requests</p>
-          <p className="text-[12.5px] text-gray-400 mt-1">New access requests will appear here</p>
+          <p className="text-[14px] font-semibold text-gray-600">{t('members.empty')}</p>
+          <p className="text-[12.5px] text-gray-400 mt-1">{t('common.no_results')}</p>
         </div>
       ) : (
         <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
           <table className="w-full">
             <thead>
               <tr className="border-b border-gray-100 bg-gray-50">
-                <th className="px-4 py-2 text-left text-[11px] font-semibold text-gray-500 uppercase tracking-wider">User</th>
-                <th className="px-4 py-2 text-left text-[11px] font-semibold text-gray-500 uppercase tracking-wider">Requested Role</th>
-                <th className="px-4 py-2 text-left text-[11px] font-semibold text-gray-500 uppercase tracking-wider">Department</th>
-                <th className="px-4 py-2 text-left text-[11px] font-semibold text-gray-500 uppercase tracking-wider">Requested On</th>
-                <th className="px-4 py-2 text-left text-[11px] font-semibold text-gray-500 uppercase tracking-wider">Actions</th>
+                <th className="px-4 py-2 text-left text-[11px] font-semibold text-gray-500 uppercase tracking-wider">{t('members.table.user')}</th>
+                <th className="px-4 py-2 text-left text-[11px] font-semibold text-gray-500 uppercase tracking-wider">{t('members.table.role')}</th>
+                <th className="px-4 py-2 text-left text-[11px] font-semibold text-gray-500 uppercase tracking-wider">{t('members.table.department')}</th>
+                <th className="px-4 py-2 text-left text-[11px] font-semibold text-gray-500 uppercase tracking-wider">{t('common.date')}</th>
+                <th className="px-4 py-2 text-left text-[11px] font-semibold text-gray-500 uppercase tracking-wider">{t('members.table.actions')}</th>
               </tr>
             </thead>
             <tbody>
@@ -1143,24 +1088,24 @@ function AccessRequestsTab({ roles, isSuperadmin }: { roles: InternalRole[]; isS
                           <div className="relative">
                             <select value={reviewRoleId} onChange={e => setReviewRoleId(e.target.value ? Number(e.target.value) : '')}
                               className="appearance-none pl-2 pr-6 py-1 text-[12px] border border-gray-200 rounded-lg bg-white focus:outline-none">
-                              <option value="">{req.role_name || 'Select role...'}</option>
+                              <option value="">{req.role_name || t('common.select_option')}</option>
                               {roles.map(r => <option key={r.id} value={r.id}>{r.name}</option>)}
                             </select>
                             <ChevronDown size={11} className="absolute right-1.5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
                           </div>
                           <button onClick={() => handleReview(req.id, 'approve')} disabled={processing}
-                            className="px-2.5 py-1 text-[12px] font-semibold text-white bg-gray-900 rounded-lg disabled:opacity-50">Approve</button>
+                            className="px-2.5 py-1 text-[12px] font-semibold text-white bg-gray-900 rounded-lg disabled:opacity-50">{t('members.actions.approve')}</button>
                           <button onClick={() => handleReview(req.id, 'reject')} disabled={processing}
-                            className="px-2.5 py-1 text-[12px] font-semibold text-red-600 border border-red-200 rounded-lg hover:bg-red-50 disabled:opacity-50">Reject</button>
+                            className="px-2.5 py-1 text-[12px] font-semibold text-red-600 border border-red-200 rounded-lg hover:bg-red-50 disabled:opacity-50">{t('members.actions.deny')}</button>
                           <button onClick={() => setReviewingId(null)}
                             className="px-2 py-1 text-[12px] text-gray-400 hover:text-gray-600"><X size={12} /></button>
                         </div>
                       ) : (
                         <button onClick={() => { setReviewingId(req.id); setReviewRoleId(req.requested_role ?? ''); }}
-                          className="px-3 py-1 text-[12px] font-semibold border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">Review</button>
+                          className="px-3 py-1 text-[12px] font-semibold border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">{t('checkins.review')}</button>
                       )
                     ) : (
-                      <span className="text-[12px] text-gray-400 italic">Admin only</span>
+                      <span className="text-[12px] text-gray-400 italic">{t('common.none')}</span>
                     )}
                   </td>
                 </tr>
@@ -1178,6 +1123,7 @@ function AccessRequestsTab({ roles, isSuperadmin }: { roles: InternalRole[]; isS
 function BulkActionsTab({ members, roles, isSuperadmin, onReload }: {
   members: OrgMember[]; roles: InternalRole[]; isSuperadmin: boolean; onReload: () => void;
 }) {
+  const { t } = useTranslation();
   const [selected, setSelected] = useState<Set<number>>(new Set());
   const [bulkRole, setBulkRole] = useState('');
   const [bulkStatus, setBulkStatus] = useState('');
@@ -1229,13 +1175,13 @@ function BulkActionsTab({ members, roles, isSuperadmin, onReload }: {
     <div>
       {/* Action toolbar */}
       <div className="flex items-center gap-3 mb-4 p-3 bg-gray-50 rounded-xl border border-gray-200">
-        <span className="text-[13px] font-semibold text-gray-700 mr-2">{selected.size > 0 ? `${selected.size} selected` : 'Select members to take bulk action'}</span>
+        <span className="text-[13px] font-semibold text-gray-700 mr-2">{selected.size > 0 ? `${selected.size} selected` : t('members.bulk.select_all')}</span>
         {isSuperadmin && selected.size > 0 && (
           <>
             <div className="relative">
               <select value={bulkRole} onChange={e => setBulkRole(e.target.value)}
                 className="appearance-none pl-3 pr-7 py-1.5 text-[13px] border border-gray-200 rounded-lg bg-white focus:outline-none">
-                <option value="">Change Role...</option>
+                <option value="">{t('common.role')}...</option>
                 {roles.map(r => <option key={r.id} value={r.id}>{r.name}</option>)}
               </select>
               <ChevronDown size={12} className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
@@ -1243,23 +1189,23 @@ function BulkActionsTab({ members, roles, isSuperadmin, onReload }: {
             <div className="relative">
               <select value={bulkStatus} onChange={e => setBulkStatus(e.target.value)}
                 className="appearance-none pl-3 pr-7 py-1.5 text-[13px] border border-gray-200 rounded-lg bg-white focus:outline-none">
-                <option value="">Change Status...</option>
-                <option value="active">Active</option>
-                <option value="inactive">Inactive</option>
-                <option value="suspended">Suspended</option>
+                <option value="">{t('common.status')}...</option>
+                <option value="active">{t('members.status.active')}</option>
+                <option value="inactive">{t('members.status.inactive')}</option>
+                <option value="suspended">{t('members.status.suspended')}</option>
               </select>
               <ChevronDown size={12} className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
             </div>
             <button onClick={handleApply} disabled={applying || (!bulkRole && !bulkStatus)}
               className="px-3 py-1.5 text-[13px] font-semibold text-white bg-gray-900 rounded-lg disabled:opacity-50 transition-colors">
-              {applying ? `Applying... (${progress}/${selected.size})` : 'Apply'}
+              {applying ? `${t('common.saving')} (${progress}/${selected.size})` : t('common.confirm')}
             </button>
           </>
         )}
         <div className="ml-auto">
           <button onClick={handleExport}
             className="flex items-center gap-1.5 px-3 py-1.5 text-[13px] border border-gray-200 rounded-lg text-gray-600 hover:bg-white transition-colors">
-            <Download size={13} /> Export {selected.size > 0 ? `(${selected.size})` : 'All'}
+            <Download size={13} /> {t('common.export')} {selected.size > 0 ? `(${selected.size})` : t('common.all')}
           </button>
         </div>
       </div>
@@ -1274,10 +1220,10 @@ function BulkActionsTab({ members, roles, isSuperadmin, onReload }: {
                   {selected.size === members.length && members.length > 0 && <Check size={10} className="text-white" />}
                 </button>
               </th>
-              <th className="px-4 py-2 text-left text-[11px] font-semibold text-gray-500 uppercase tracking-wider">User</th>
-              <th className="px-4 py-2 text-left text-[11px] font-semibold text-gray-500 uppercase tracking-wider">Role</th>
-              <th className="px-4 py-2 text-left text-[11px] font-semibold text-gray-500 uppercase tracking-wider">Department</th>
-              <th className="px-4 py-2 text-left text-[11px] font-semibold text-gray-500 uppercase tracking-wider">Status</th>
+              <th className="px-4 py-2 text-left text-[11px] font-semibold text-gray-500 uppercase tracking-wider">{t('members.table.user')}</th>
+              <th className="px-4 py-2 text-left text-[11px] font-semibold text-gray-500 uppercase tracking-wider">{t('members.table.role')}</th>
+              <th className="px-4 py-2 text-left text-[11px] font-semibold text-gray-500 uppercase tracking-wider">{t('members.table.department')}</th>
+              <th className="px-4 py-2 text-left text-[11px] font-semibold text-gray-500 uppercase tracking-wider">{t('members.table.status')}</th>
             </tr>
           </thead>
           <tbody>
@@ -1313,6 +1259,7 @@ function BulkActionsTab({ members, roles, isSuperadmin, onReload }: {
 // ── Main Page ─────────────────────────────────────────────────────────────────
 
 export default function OrgMembers() {
+  const { t } = useTranslation();
   const { isSuperadmin, canManageMembers } = useOrg();
   const navigate = useNavigate();
   const [members, setMembers]       = useState<OrgMember[]>([]);
@@ -1330,6 +1277,77 @@ export default function OrgMembers() {
   const [reviewProcessing, setReviewProcessing] = useState(false);
   const [showMore, setShowMore] = useState(false);
   const moreRef = useRef<HTMLDivElement>(null);
+
+  const USERS_ROLES_HELP: PageHelpSection[] = [
+    {
+      eyebrow: t('members.help.section1'),
+      bullets: [
+        'The **control center** for who can log in, what they can see, and what they can change.',
+        'Every account in your org appears here — admins, managers, coordinators, mentors, interns.',
+        'A **role** is a bundle of permissions; a **user** is a person with one role.',
+      ],
+    },
+    {
+      eyebrow: t('members.help.section2'),
+      bullets: [
+        'Click **Add User** to create a new account.',
+        'Enter **name, email, department, role, employee ID**.',
+        'The user gets an **invite email** — they set their password and log in.',
+        'For bulk onboarding, use **Import Users** to upload a CSV.',
+      ],
+    },
+    {
+      eyebrow: t('members.help.section3'),
+      bullets: [
+        'Switch to the **Roles** tab to create custom roles or edit built-in ones.',
+        'Switch to the **Permissions** tab to see exactly what each role can do.',
+        'Built-in roles: **Admin**, **Manager**, **Coordinator**, **Intern** — each with sensible defaults.',
+        'Use **Manage Permissions** in Quick Actions for a permission-by-permission matrix.',
+      ],
+    },
+    {
+      eyebrow: t('members.help.section4'),
+      bullets: [
+        'When someone needs **elevated access** (e.g., an intern requesting Coordinator), they raise an Access Request.',
+        'Pending requests show up in the **Access Requests** tab — approve or deny with one click.',
+        'All approvals/denials are logged in the audit trail.',
+      ],
+    },
+    {
+      eyebrow: t('members.help.section5'),
+      bullets: [
+        '**Active** — can log in and use the platform.',
+        '**Inactive / Suspended** — account exists but blocked from logging in. Use for paused interns or offboarded staff.',
+        '**Bulk Actions** lets you change status, role, or department for many users at once.',
+        'The row 3-dot menu has per-user actions: edit, reset password, suspend, archive, delete.',
+      ],
+    },
+    {
+      eyebrow: t('members.help.section6'),
+      bullets: [
+        'Click the **People Fingerprint** button (top-right) to open the **People Directory** — a single place to see everything a user has done.',
+        'For any member, you see their **profile, role, department, manager, and contact details** at a glance.',
+        'Their **onboarding progress** — which steps are done, which are pending, due dates, blockers — all in one place.',
+        'Their **tasks** — assigned, completed, overdue, with timestamps and submissions.',
+        'Their **training** — courses enrolled in, completion %, certificates earned, time spent.',
+        'Their **forms & check-ins** — every form submitted, every check-in attended, every approval/comment.',
+        'Their **activity timeline** — logins, file uploads, status changes, edits — a full audit trail per user.',
+        'Use it for **1:1 reviews, performance check-ins, audits**, or just to answer "what has this person actually done?".',
+      ],
+    },
+    {
+      eyebrow: t('members.help.tip'),
+      body: 'Use **People Fingerprint / People Directory** to investigate or review what a person has done. Use **Users & Roles** only when you need to change account-level settings — login, role, password, permissions.',
+    },
+  ];
+
+  const TABS: { id: TabId; label: string }[] = [
+    { id: 'users', label: t('members.tabs.users') },
+    { id: 'roles', label: t('members.tabs.roles') },
+    { id: 'permissions', label: t('members.tabs.permissions') },
+    { id: 'access-requests', label: t('members.tabs.access_requests') },
+    { id: 'bulk-actions', label: t('members.tabs.bulk_actions') },
+  ];
 
   useEffect(() => {
     if (!showMore) return;
@@ -1385,14 +1403,6 @@ export default function OrgMembers() {
 
   if (!canManageMembers) return null;
 
-  const TABS: { id: TabId; label: string }[] = [
-    { id: 'users', label: 'Users' },
-    { id: 'roles', label: 'Roles' },
-    { id: 'permissions', label: 'Permissions' },
-    { id: 'access-requests', label: 'Access Requests' },
-    { id: 'bulk-actions', label: 'Bulk Actions' },
-  ];
-
   const activityIcon = (action: string) => {
     if (action.includes('create') || action.includes('grant')) return <UserPlus size={14} className="text-gray-600" />;
     if (action.includes('delete') || action.includes('revoke')) return <UserX size={14} className="text-gray-600" />;
@@ -1421,31 +1431,31 @@ export default function OrgMembers() {
       <div className="bg-white border-b border-gray-200 px-5 py-2.5 flex items-center justify-between">
         <div>
           <div className="flex items-center gap-1.5">
-            <h1 className="text-[16px] font-bold text-gray-900">Users & Roles Overview</h1>
-            <PageHelp title="How Users & Roles Work" sections={USERS_ROLES_HELP} />
+            <h1 className="text-[16px] font-bold text-gray-900">{t('members.title')}</h1>
+            <PageHelp title={t('members.title')} sections={USERS_ROLES_HELP} />
           </div>
-          <p className="text-xs text-gray-500 mt-0.5">Manage system users, roles, permissions and access</p>
+          <p className="text-xs text-gray-500 mt-0.5">{t('common.actions')} — {t('members.tabs.users').toLowerCase()}, {t('members.tabs.roles').toLowerCase()}, {t('members.tabs.permissions').toLowerCase()}</p>
         </div>
         <div className="flex items-center gap-2">
           <button
             onClick={() => navigate('/org/departments')}
             className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-gray-700 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
           >
-            <Building size={12} /> View Departments
+            <Building size={12} /> {t('departments.title')}
           </button>
           <button
             onClick={() => navigate('/org/directory')}
             className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-gray-700 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
           >
-            <Fingerprint size={12} /> View People Fingerprint
+            <Fingerprint size={12} /> {t('members.actions.view_fingerprint')}
           </button>
           <button className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-gray-700 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
-            <Upload size={12} /> Import Users
+            <Upload size={12} /> {t('members.import_users')}
           </button>
           {isSuperadmin && (
             <button onClick={() => setShowGrant(true)}
               className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-gray-900 hover:bg-gray-700 rounded-lg transition-colors">
-              <UserPlus size={12} /> Add User
+              <UserPlus size={12} /> {t('members.add_user')}
             </button>
           )}
           <div className="relative" ref={moreRef}>
@@ -1461,7 +1471,7 @@ export default function OrgMembers() {
                   onClick={exportUsersCSV}
                   className="w-full flex items-center gap-2.5 px-3.5 py-2 text-[13px] text-gray-700 hover:bg-gray-50 transition-colors"
                 >
-                  <Download size={13} className="text-gray-400" /> Export Users (CSV)
+                  <Download size={13} className="text-gray-400" /> {t('common.export')} (CSV)
                 </button>
                 <button
                   onClick={() => { load(); setShowMore(false); }}
@@ -1474,7 +1484,7 @@ export default function OrgMembers() {
                   onClick={() => { setActiveTab('access-requests'); setShowMore(false); }}
                   className="w-full flex items-center gap-2.5 px-3.5 py-2 text-[13px] text-gray-700 hover:bg-gray-50 transition-colors"
                 >
-                  <AlertCircle size={13} className="text-gray-400" /> Access Requests
+                  <AlertCircle size={13} className="text-gray-400" /> {t('members.tabs.access_requests')}
                   {pendingRequests.length > 0 && (
                     <span className="ml-auto text-[11px] font-bold bg-gray-900 text-white rounded-full w-4 h-4 flex items-center justify-center">{pendingRequests.length}</span>
                   )}
@@ -1483,14 +1493,14 @@ export default function OrgMembers() {
                   onClick={() => { setActiveTab('bulk-actions'); setShowMore(false); }}
                   className="w-full flex items-center gap-2.5 px-3.5 py-2 text-[13px] text-gray-700 hover:bg-gray-50 transition-colors"
                 >
-                  <Users size={13} className="text-gray-400" /> Bulk Actions
+                  <Users size={13} className="text-gray-400" /> {t('members.tabs.bulk_actions')}
                 </button>
                 <div className="h-px bg-gray-100 my-1" />
                 <button
                   onClick={() => { window.location.href = '/org/settings'; setShowMore(false); }}
                   className="w-full flex items-center gap-2.5 px-3.5 py-2 text-[13px] text-gray-700 hover:bg-gray-50 transition-colors"
                 >
-                  <Settings size={13} className="text-gray-400" /> Org Settings
+                  <Settings size={13} className="text-gray-400" /> {t('settings.title')}
                 </button>
               </div>
             )}
@@ -1505,18 +1515,18 @@ export default function OrgMembers() {
           <div className="flex-1 min-w-0">
             {/* Tabs */}
             <div className="flex border-b border-gray-200 mb-4">
-              {TABS.map(t => (
+              {TABS.map(tab => (
                 <button
-                  key={t.id}
-                  onClick={() => setActiveTab(t.id)}
+                  key={tab.id}
+                  onClick={() => setActiveTab(tab.id)}
                   className={`px-4 py-2 text-xs font-semibold border-b-2 transition-colors ${
-                    activeTab === t.id
+                    activeTab === tab.id
                       ? 'border-gray-900 text-gray-900'
                       : 'border-transparent text-gray-500 hover:text-gray-700'
                   }`}
                 >
-                  {t.label}
-                  {t.id === 'access-requests' && pendingRequests.length > 0 && (
+                  {tab.label}
+                  {tab.id === 'access-requests' && pendingRequests.length > 0 && (
                     <span className="ml-1.5 inline-flex items-center justify-center w-4 h-4 text-[10px] font-bold bg-gray-900 text-white rounded-full">{pendingRequests.length}</span>
                   )}
                 </button>
@@ -1549,8 +1559,8 @@ export default function OrgMembers() {
             {/* Roles Summary */}
             <div className="bg-white rounded-xl border border-gray-200 p-3">
               <div className="flex items-center justify-between mb-2">
-                <p className="text-xs font-bold text-gray-900">Roles Summary</p>
-                <button onClick={() => setActiveTab('roles')} className="text-[11px] text-gray-500 hover:text-gray-700 font-medium">View all</button>
+                <p className="text-xs font-bold text-gray-900">{t('members.tabs.roles')}</p>
+                <button onClick={() => setActiveTab('roles')} className="text-[11px] text-gray-500 hover:text-gray-700 font-medium">{t('common.view')}</button>
               </div>
               <div className="space-y-1.5">
                 {[...roles].sort((a, b) => b.member_count - a.member_count).slice(0, 8).map(r => (
@@ -1562,27 +1572,27 @@ export default function OrgMembers() {
                     <span className="text-xs font-semibold text-gray-900 shrink-0 ml-2">{r.member_count}</span>
                   </div>
                 ))}
-                {roles.length === 0 && <p className="text-[11px] text-gray-400 italic">No roles configured</p>}
+                {roles.length === 0 && <p className="text-[11px] text-gray-400 italic">{t('roles.empty')}</p>}
               </div>
             </div>
 
             {/* User Status donut */}
             <div className="bg-white rounded-xl border border-gray-200 p-3">
-              <p className="text-xs font-bold text-gray-900 mb-2">User Status</p>
+              <p className="text-xs font-bold text-gray-900 mb-2">{t('members.table.status')}</p>
               <div className="flex items-center gap-3">
                 <DonutChart active={activeCount} inactive={inactiveCount} total={members.length} />
                 <div className="space-y-1.5">
                   <div className="flex items-center gap-2">
                     <div className="w-2.5 h-2.5 rounded-full bg-gray-900" />
                     <div>
-                      <p className="text-[11px] font-semibold text-gray-800">Active</p>
+                      <p className="text-[11px] font-semibold text-gray-800">{t('members.status.active')}</p>
                       <p className="text-[10px] text-gray-500">{activeCount} ({members.length ? Math.round(activeCount / members.length * 100) : 0}%)</p>
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
                     <div className="w-2.5 h-2.5 rounded-full bg-gray-400" />
                     <div>
-                      <p className="text-[11px] font-semibold text-gray-800">Inactive</p>
+                      <p className="text-[11px] font-semibold text-gray-800">{t('members.status.inactive')}</p>
                       <p className="text-[10px] text-gray-500">{inactiveCount} ({members.length ? Math.round(inactiveCount / members.length * 100) : 0}%)</p>
                     </div>
                   </div>
@@ -1592,14 +1602,14 @@ export default function OrgMembers() {
 
             {/* Quick Actions */}
             <div className="bg-white rounded-xl border border-gray-200 p-3">
-              <p className="text-xs font-bold text-gray-900 mb-2">Quick Actions</p>
+              <p className="text-xs font-bold text-gray-900 mb-2">{t('common.actions')}</p>
               <div className="space-y-1">
                 {[
-                  { icon: UserPlus, label: 'Add New User', action: () => setShowGrant(true), guard: isSuperadmin },
-                  { icon: Shield, label: 'Create New Role', action: () => setActiveTab('roles'), guard: isSuperadmin },
-                  { icon: FileText, label: 'Manage Permissions', action: () => setActiveTab('permissions'), guard: true },
-                  { icon: Download, label: 'Bulk Import Users', action: () => {}, guard: isSuperadmin },
-                  { icon: UserCheck, label: 'Access Requests', action: () => setActiveTab('access-requests'), guard: true },
+                  { icon: UserPlus, label: t('members.add_user'), action: () => setShowGrant(true), guard: isSuperadmin },
+                  { icon: Shield, label: t('roles.add_role'), action: () => setActiveTab('roles'), guard: isSuperadmin },
+                  { icon: FileText, label: t('members.tabs.permissions'), action: () => setActiveTab('permissions'), guard: true },
+                  { icon: Download, label: t('members.import_users'), action: () => {}, guard: isSuperadmin },
+                  { icon: UserCheck, label: t('members.tabs.access_requests'), action: () => setActiveTab('access-requests'), guard: true },
                 ].filter(a => a.guard).map(a => {
                   const Icon = a.icon;
                   return (
@@ -1620,11 +1630,11 @@ export default function OrgMembers() {
           {/* Recent User Activities */}
           <div className="bg-white rounded-xl border border-gray-200 p-3">
             <div className="flex items-center justify-between mb-2">
-              <p className="text-xs font-bold text-gray-900">Recent User Activities</p>
-              <button className="text-[11px] text-gray-500 hover:text-gray-700 font-medium">View all</button>
+              <p className="text-xs font-bold text-gray-900">{t('audit.title')}</p>
+              <button className="text-[11px] text-gray-500 hover:text-gray-700 font-medium">{t('common.view')}</button>
             </div>
             {activities.length === 0 ? (
-              <p className="text-[11.5px] text-gray-400 italic py-3 text-center">No recent activities</p>
+              <p className="text-[11.5px] text-gray-400 italic py-3 text-center">{t('audit.empty')}</p>
             ) : (
               <div className="space-y-2">
                 {activities.slice(0, 4).map(a => (
@@ -1647,11 +1657,11 @@ export default function OrgMembers() {
           {/* Pending Access Requests */}
           <div className="bg-white rounded-xl border border-gray-200 p-3">
             <div className="flex items-center justify-between mb-2">
-              <p className="text-xs font-bold text-gray-900">Pending Access Requests</p>
-              <button onClick={() => setActiveTab('access-requests')} className="text-[11px] text-gray-500 hover:text-gray-700 font-medium">View all</button>
+              <p className="text-xs font-bold text-gray-900">{t('members.tabs.access_requests')}</p>
+              <button onClick={() => setActiveTab('access-requests')} className="text-[11px] text-gray-500 hover:text-gray-700 font-medium">{t('common.view')}</button>
             </div>
             {pendingRequests.length === 0 ? (
-              <p className="text-[11.5px] text-gray-400 italic py-3 text-center">No pending requests</p>
+              <p className="text-[11.5px] text-gray-400 italic py-3 text-center">{t('members.empty')}</p>
             ) : (
               <div className="space-y-2">
                 {pendingRequests.map(req => (
@@ -1668,7 +1678,7 @@ export default function OrgMembers() {
                     <div className="text-[10px] text-gray-400 shrink-0 mr-1">{fmtDate(req.created_at)}</div>
                     {isSuperadmin && (
                       <button onClick={() => { setReviewModal(req); setReviewModalRoleId(req.requested_role ?? ''); }}
-                        className="px-2 py-1 text-[11px] font-semibold border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors shrink-0">Review</button>
+                        className="px-2 py-1 text-[11px] font-semibold border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors shrink-0">{t('checkins.review')}</button>
                     )}
                   </div>
                 ))}
@@ -1695,7 +1705,7 @@ export default function OrgMembers() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
           <div className="bg-white rounded-2xl shadow-2xl border border-gray-100 w-[400px] p-6">
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-[15px] font-bold text-gray-900">Review Access Request</h3>
+              <h3 className="text-[15px] font-bold text-gray-900">{t('members.tabs.access_requests')}</h3>
               <button onClick={() => setReviewModal(null)} className="p-1.5 rounded-lg text-gray-400 hover:bg-gray-100"><X size={15} /></button>
             </div>
             <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-xl mb-4">
@@ -1706,11 +1716,11 @@ export default function OrgMembers() {
               </div>
             </div>
             <div className="mb-4">
-              <label className="block text-[12px] font-semibold text-gray-600 mb-1.5">Assign Role</label>
+              <label className="block text-[12px] font-semibold text-gray-600 mb-1.5">{t('common.role')}</label>
               <div className="relative">
                 <select value={reviewModalRoleId} onChange={e => setReviewModalRoleId(e.target.value ? Number(e.target.value) : '')}
                   className="w-full appearance-none px-3 py-2 text-[13px] border border-gray-200 rounded-xl focus:outline-none focus:border-gray-400 bg-white">
-                  <option value="">{reviewModal.role_name || 'Select role...'}</option>
+                  <option value="">{reviewModal.role_name || t('common.select_option')}</option>
                   {roles.map(r => <option key={r.id} value={r.id}>{r.name}</option>)}
                 </select>
                 <ChevronDown size={13} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
@@ -1718,10 +1728,10 @@ export default function OrgMembers() {
             </div>
             <div className="flex gap-2.5">
               <button onClick={() => handleReviewModal('reject')} disabled={reviewProcessing}
-                className="flex-1 py-2 text-[13px] font-semibold text-red-600 border border-red-200 hover:bg-red-50 rounded-xl disabled:opacity-50 transition-colors">Reject</button>
+                className="flex-1 py-2 text-[13px] font-semibold text-red-600 border border-red-200 hover:bg-red-50 rounded-xl disabled:opacity-50 transition-colors">{t('members.actions.deny')}</button>
               <button onClick={() => handleReviewModal('approve')} disabled={reviewProcessing || !reviewModalRoleId}
                 className="flex-1 py-2 text-[13px] font-semibold text-white bg-gray-900 hover:bg-gray-700 rounded-xl disabled:opacity-50 transition-colors">
-                {reviewProcessing ? 'Processing...' : 'Approve'}
+                {reviewProcessing ? t('common.saving') : t('members.actions.approve')}
               </button>
             </div>
           </div>

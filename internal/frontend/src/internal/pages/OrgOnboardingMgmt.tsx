@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -32,17 +33,8 @@ function getYouTubeId(url: string): string | null {
   return m ? m[1] : null;
 }
 
-const STATUS_LABEL: Record<OnboardingStatus, string> = {
-  pending: 'Pending', active: 'In Progress', paused: 'Paused',
-  completed: 'Completed', archived: 'Archived',
-};
-const TASK_TYPE_LABEL: Record<string, string> = {
-  info: 'Info', form: 'Form', upload: 'Upload', approval: 'Approval', meeting: 'Meeting',
-};
-const TASK_STATUS_LABEL: Record<TaskStatus, string> = {
-  not_started: 'Not Started', in_progress: 'In Progress',
-  completed: 'Completed', overdue: 'Overdue', blocked: 'Blocked',
-};
+// STATUS_LABEL, TASK_TYPE_LABEL, TASK_STATUS_LABEL, TASK_STATUS_OPTS are
+// defined inside the components that use them so t() is available.
 const TASK_TYPE_ICON: Record<string, React.ReactNode> = {
   info:     <Info size={12} />,
   form:     <FileText size={12} />,
@@ -50,13 +42,6 @@ const TASK_TYPE_ICON: Record<string, React.ReactNode> = {
   approval: <CheckCircle2 size={12} />,
   meeting:  <Calendar size={12} />,
 };
-const TASK_STATUS_OPTS: { value: TaskStatus; label: string }[] = [
-  { value: 'not_started', label: 'Not Started' },
-  { value: 'in_progress', label: 'In Progress' },
-  { value: 'completed',   label: 'Completed'   },
-  { value: 'blocked',     label: 'Blocked'     },
-  { value: 'overdue',     label: 'Overdue'     },
-];
 const GRAY = ['#111827', '#374151', '#6B7280', '#9CA3AF', '#D1D5DB'];
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -96,11 +81,17 @@ function isOverdue(inst: OnboardingInstance) {
 function exportCSV(instances: OnboardingInstance[]) {
   const rows = [
     ['Member', 'Email', 'Template', 'Status', 'Progress %', 'Start Date', 'Due Date', 'Manager', 'Buddy'],
-    ...instances.map(i => [
-      i.user.display_name, i.user.email, i.template_name ?? '',
-      STATUS_LABEL[i.status], String(i.progress_pct),
-      i.start_date, i.due_date ?? '', i.manager_name ?? '', i.buddy_name ?? '',
-    ]),
+    ...instances.map(i => {
+      const statusMap: Record<OnboardingStatus, string> = {
+        pending: 'Pending', active: 'In Progress', paused: 'Paused',
+        completed: 'Completed', archived: 'Archived',
+      };
+      return [
+        i.user.display_name, i.user.email, i.template_name ?? '',
+        statusMap[i.status], String(i.progress_pct),
+        i.start_date, i.due_date ?? '', i.manager_name ?? '', i.buddy_name ?? '',
+      ];
+    }),
   ];
   const csv = rows.map(r => r.map(c => `"${c.replace(/"/g, '""')}"`).join(',')).join('\n');
   const a = document.createElement('a');
@@ -215,6 +206,7 @@ function CreateOnboardingModal({
   onClose: () => void;
   onCreated: (o: OnboardingInstance) => void;
 }) {
+  const { t } = useTranslation();
   const [userSearch, setUserSearch] = useState('');
   const [userId, setUserId]         = useState<number | null>(null);
   const [userName, setUserName]     = useState('');
@@ -357,10 +349,10 @@ function CreateOnboardingModal({
         {error && <p className="mt-3 text-[12.5px] text-red-600 bg-red-50 px-3 py-2 rounded-lg">{error}</p>}
 
         <div className="flex gap-2.5 mt-5">
-          <button onClick={onClose} className="flex-1 px-4 py-2 text-[13px] font-semibold text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-xl">Cancel</button>
+          <button onClick={onClose} className="flex-1 px-4 py-2 text-[13px] font-semibold text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-xl">{t('common.cancel')}</button>
           <button onClick={handleSave} disabled={saving}
             className="flex-1 px-4 py-2 text-[13px] font-semibold text-white bg-gray-900 hover:bg-gray-800 rounded-xl disabled:opacity-50">
-            {saving ? 'Creating…' : 'Create Onboarding'}
+            {saving ? 'Creating…' : t('onboarding.assign')}
           </button>
         </div>
       </div>
@@ -378,6 +370,14 @@ function EditOnboardingModal({
   onClose: () => void;
   onSaved: (o: OnboardingInstance) => void;
 }) {
+  const { t } = useTranslation();
+  const STATUS_LABEL: Record<OnboardingStatus, string> = {
+    pending: t('common.pending'),
+    active: t('common.in_progress'),
+    paused: 'Paused',
+    completed: t('common.completed'),
+    archived: t('common.archived'),
+  };
   const findId = (name: string | null) => {
     if (!name) return '' as const;
     const m = members.find(m => m.user.display_name === name);
@@ -459,10 +459,10 @@ function EditOnboardingModal({
         {error && <p className="mt-3 text-[12.5px] text-red-600 bg-red-50 px-3 py-2 rounded-lg">{error}</p>}
 
         <div className="flex gap-2.5 mt-5">
-          <button onClick={onClose} className="flex-1 px-4 py-2 text-[13px] font-semibold text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-xl">Cancel</button>
+          <button onClick={onClose} className="flex-1 px-4 py-2 text-[13px] font-semibold text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-xl">{t('common.cancel')}</button>
           <button onClick={handleSave} disabled={saving}
             className="flex-1 px-4 py-2 text-[13px] font-semibold text-white bg-gray-900 hover:bg-gray-800 rounded-xl disabled:opacity-50">
-            {saving ? 'Saving…' : 'Save Changes'}
+            {saving ? t('common.saving') : t('common.save_changes')}
           </button>
         </div>
       </div>
@@ -560,6 +560,24 @@ function AdminTaskRow({
   onDelete: () => void;
   forceOpen?: boolean;
 }) {
+  const { t } = useTranslation();
+  const TASK_TYPE_LABEL: Record<string, string> = {
+    info: 'Info', form: 'Form', upload: t('common.upload'), approval: 'Approval', meeting: 'Meeting',
+  };
+  const TASK_STATUS_LABEL: Record<TaskStatus, string> = {
+    not_started: t('common.not_started'),
+    in_progress: t('common.in_progress'),
+    completed: t('common.completed'),
+    overdue: t('onboarding.status.overdue'),
+    blocked: 'Blocked',
+  };
+  const TASK_STATUS_OPTS: { value: TaskStatus; label: string }[] = [
+    { value: 'not_started', label: t('common.not_started') },
+    { value: 'in_progress', label: t('common.in_progress') },
+    { value: 'completed',   label: t('common.completed')   },
+    { value: 'blocked',     label: 'Blocked'               },
+    { value: 'overdue',     label: t('onboarding.status.overdue') },
+  ];
   const [open, setOpen]               = useState(forceOpen);
   const [comments, setComments]       = useState<TaskComment[]>([]);
   const [commLoaded, setCommLoaded]   = useState(false);
@@ -848,14 +866,14 @@ function AdminTaskRow({
                   </a>
                   <button onClick={() => fileInputRef.current?.click()} disabled={uploading}
                     className="inline-flex items-center gap-1.5 px-3 py-2 text-[12.5px] font-semibold text-gray-700 bg-white border border-gray-200 hover:bg-gray-100 rounded-xl disabled:opacity-50">
-                    <Upload size={12} /> {uploading ? 'Uploading…' : 'Replace File'}
+                    <Upload size={12} /> {uploading ? t('common.upload') + '…' : 'Replace File'}
                   </button>
                 </div>
               ) : (
                 <button onClick={() => fileInputRef.current?.click()} disabled={uploading}
                   className="w-full flex flex-col items-center justify-center gap-1.5 px-3 py-5 text-[12.5px] font-semibold text-gray-700 bg-white hover:bg-gray-100 border border-dashed border-gray-300 rounded-xl disabled:opacity-50 transition-colors">
                   <Upload size={16} className="text-gray-500" />
-                  <span>{uploading ? 'Uploading…' : 'Upload Document or Image'}</span>
+                  <span>{uploading ? t('common.upload') + '…' : 'Upload Document or Image'}</span>
                   <span className="text-[10.5px] font-normal text-gray-400">PDF, Word, Excel, PNG, JPG · up to 25 MB</span>
                 </button>
               )}
@@ -871,7 +889,7 @@ function AdminTaskRow({
             <textarea value={noteDraft} onChange={e => setNoteDraft(e.target.value)} onBlur={saveNote} rows={2}
               placeholder="Internal notes (not visible to member)…"
               className="w-full px-3 py-2 text-[12.5px] bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-gray-300 resize-none text-gray-700 placeholder:text-gray-300" />
-            {noteSaving && <p className="text-[11px] text-gray-400">Saving…</p>}
+            {noteSaving && <p className="text-[11px] text-gray-400">{t('common.saving')}</p>}
           </div>
 
           {/* Comments */}
@@ -927,6 +945,14 @@ function OnboardingDetailDrawer({
   onUpdated: (o: OnboardingInstance) => void;
   onDeleted: (id: number) => void;
 }) {
+  const { t } = useTranslation();
+  const STATUS_LABEL: Record<OnboardingStatus, string> = {
+    pending: t('common.pending'),
+    active: t('common.in_progress'),
+    paused: 'Paused',
+    completed: t('common.completed'),
+    archived: t('common.archived'),
+  };
   const [tasks, setTasks]       = useState<TaskInstance[]>(inst.tasks);
   const [taskIndex, setTaskIndex] = useState(0);
   const [viewMode, setViewMode] = useState<'postcard' | 'list'>('postcard');
@@ -1406,6 +1432,7 @@ function ConfirmActionModal({
   onCancel: () => void;
   onConfirm: () => void;
 }) {
+  const { t } = useTranslation();
   const copy = ACTION_COPY[action];
   return (
     <>
@@ -1427,7 +1454,7 @@ function ConfirmActionModal({
               disabled={busy}
               className="px-3.5 py-1.5 text-[12.5px] font-semibold text-gray-700 bg-white border border-gray-200 hover:bg-gray-50 rounded-lg transition-colors disabled:opacity-50"
             >
-              Cancel
+              {t('common.cancel')}
             </button>
             <button
               onClick={onConfirm}
@@ -1445,13 +1472,7 @@ function ConfirmActionModal({
 
 // ── Instance Task Editor (admin authoring on a live instance) ─────────────────
 
-const INSTANCE_TYPE_OPTIONS: { value: TaskInstance['task_type']; label: string }[] = [
-  { value: 'info',     label: 'Info / Reading' },
-  { value: 'form',     label: 'Form' },
-  { value: 'upload',   label: 'Upload' },
-  { value: 'meeting',  label: 'Meeting' },
-  { value: 'approval', label: 'Approval' },
-];
+// INSTANCE_TYPE_OPTIONS is defined inside InstanceTaskEditor so t() is available.
 
 function InstanceTaskEditor({
   onboardingId, task, onClose, onSaved,
@@ -1461,6 +1482,14 @@ function InstanceTaskEditor({
   onClose: () => void;
   onSaved: (t: TaskInstance, created: boolean) => void;
 }) {
+  const { t } = useTranslation();
+  const INSTANCE_TYPE_OPTIONS: { value: TaskInstance['task_type']; label: string }[] = [
+    { value: 'info',     label: 'Info / Reading' },
+    { value: 'form',     label: 'Form' },
+    { value: 'upload',   label: t('common.upload') },
+    { value: 'meeting',  label: 'Meeting' },
+    { value: 'approval', label: 'Approval' },
+  ];
   const editing = !!task;
   const [title, setTitle]               = useState(task?.title ?? '');
   const [description, setDescription]   = useState(task?.description ?? '');
@@ -1616,11 +1645,11 @@ function InstanceTaskEditor({
           <div className="flex justify-end gap-2 px-5 py-3 border-t border-gray-100">
             <button onClick={onClose} disabled={saving}
               className="px-3.5 py-1.5 text-[12.5px] font-semibold text-gray-700 bg-white border border-gray-200 hover:bg-gray-50 rounded-lg disabled:opacity-50">
-              Cancel
+              {t('common.cancel')}
             </button>
             <button onClick={handleSave} disabled={saving}
               className="px-3.5 py-1.5 text-[12.5px] font-semibold text-white bg-gray-900 hover:bg-gray-800 rounded-lg disabled:opacity-60">
-              {saving ? 'Saving…' : editing ? 'Save Changes' : 'Add Task'}
+              {saving ? t('common.saving') : editing ? t('common.save_changes') : 'Add Task'}
             </button>
           </div>
         </div>
@@ -1700,14 +1729,7 @@ function TaskRowMenu({
 
 // ── Instance Form Builder (form-field CRUD on a live instance) ───────────────
 
-const FIELD_TYPE_OPTIONS: { value: FormFieldType; label: string }[] = [
-  { value: 'text',     label: 'Short Text' },
-  { value: 'textarea', label: 'Long Text' },
-  { value: 'choice',   label: 'Multiple Choice' },
-  { value: 'boolean',  label: 'Yes / No' },
-  { value: 'date',     label: 'Date' },
-  { value: 'number',   label: 'Number' },
-];
+// FIELD_TYPE_OPTIONS is defined inside InstanceFormBuilder so t() is available.
 
 function InstanceFormBuilder({
   onboardingId, task, onClose, onChanged,
@@ -1717,6 +1739,15 @@ function InstanceFormBuilder({
   onClose: () => void;
   onChanged: (fields: TaskFormField[]) => void;
 }) {
+  const { t } = useTranslation();
+  const FIELD_TYPE_OPTIONS: { value: FormFieldType; label: string }[] = [
+    { value: 'text',     label: 'Short Text' },
+    { value: 'textarea', label: 'Long Text' },
+    { value: 'choice',   label: 'Multiple Choice' },
+    { value: 'boolean',  label: `${t('common.yes')} / ${t('common.no')}` },
+    { value: 'date',     label: t('common.date') },
+    { value: 'number',   label: 'Number' },
+  ];
   const [fields, setFields]       = useState<TaskFormField[]>(task.form_fields ?? []);
   const [editId, setEditId]       = useState<number | null>(null);
   const [adding, setAdding]       = useState(false);
@@ -1838,11 +1869,11 @@ function InstanceFormBuilder({
                 <div className="flex gap-2">
                   <button onClick={save} disabled={saving}
                     className="px-3 py-1.5 text-[12px] font-semibold text-white bg-gray-900 hover:bg-gray-800 rounded-lg disabled:opacity-60">
-                    {saving ? 'Saving…' : editId ? 'Save Question' : 'Add Question'}
+                    {saving ? t('common.saving') : editId ? 'Save Question' : 'Add Question'}
                   </button>
                   <button onClick={reset} disabled={saving}
                     className="px-3 py-1.5 text-[12px] font-semibold text-gray-700 bg-white border border-gray-200 hover:bg-gray-50 rounded-lg disabled:opacity-50">
-                    Cancel
+                    {t('common.cancel')}
                   </button>
                 </div>
               </div>
@@ -1873,6 +1904,7 @@ function DeleteTaskConfirm({
   onCancel: () => void;
   onConfirm: () => void;
 }) {
+  const { t } = useTranslation();
   const [busy, setBusy] = useState(false);
   const confirm = async () => {
     setBusy(true);
@@ -1898,7 +1930,7 @@ function DeleteTaskConfirm({
           <div className="flex justify-end gap-2">
             <button onClick={onCancel} disabled={busy}
               className="px-3.5 py-1.5 text-[12.5px] font-semibold text-gray-700 bg-white border border-gray-200 hover:bg-gray-50 rounded-lg disabled:opacity-50">
-              Cancel
+              {t('common.cancel')}
             </button>
             <button onClick={confirm} disabled={busy}
               className="px-3.5 py-1.5 text-[12.5px] font-semibold text-white bg-gray-900 hover:bg-gray-800 rounded-lg disabled:opacity-60">
@@ -1915,14 +1947,7 @@ function DeleteTaskConfirm({
 
 type Analytics = ReturnType<typeof computeAnalytics>;
 
-const TASK_CATEGORY_LABEL: Record<string, string> = {
-  info:     'Documentation',
-  form:     'Forms',
-  upload:   'Documents',
-  meeting:  'Meetings',
-  approval: 'Approvals',
-};
-const TASK_CATEGORY_ORDER = ['info', 'form', 'upload', 'meeting', 'approval'];
+// TASK_CATEGORY_LABEL is defined inside OverviewTab so t() is available.
 
 function activityIcon(action: string) {
   const a = action.toLowerCase();
@@ -1958,6 +1983,22 @@ function OverviewTab({
   onConfirmAction: (action: RowAction, inst: OnboardingInstance) => void;
   navigate: (path: string) => void;
 }) {
+  const { t } = useTranslation();
+  const TASK_CATEGORY_ORDER = ['info', 'form', 'upload', 'meeting', 'approval'];
+  const TASK_CATEGORY_LABEL: Record<string, string> = {
+    info:     'Documentation',
+    form:     'Forms',
+    upload:   'Documents',
+    meeting:  'Meetings',
+    approval: 'Approvals',
+  };
+  const STATUS_LABEL: Record<OnboardingStatus, string> = {
+    pending: t('common.pending'),
+    active: t('common.in_progress'),
+    paused: 'Paused',
+    completed: t('common.completed'),
+    archived: t('common.archived'),
+  };
   const { allTasks } = analytics;
 
   // Trend (range selectable: 3 / 6 / 12 months)
@@ -2073,11 +2114,11 @@ function OverviewTab({
   }, [instances]);
 
   const listTabs: { value: typeof listTab; label: string; count: number }[] = [
-    { value: 'all',       label: 'All',         count: allRows.length },
-    { value: 'active',    label: 'In Progress', count: activeRowCount },
-    { value: 'pending',   label: 'Pending',     count: pendingRowCount },
-    { value: 'overdue',   label: 'Overdue',     count: overdueRowCount },
-    { value: 'completed', label: 'Completed',   count: completedRowCount },
+    { value: 'all',       label: t('common.all'),         count: allRows.length },
+    { value: 'active',    label: t('common.in_progress'), count: activeRowCount },
+    { value: 'pending',   label: t('common.pending'),     count: pendingRowCount },
+    { value: 'overdue',   label: t('onboarding.status.overdue'), count: overdueRowCount },
+    { value: 'completed', label: t('common.completed'),   count: completedRowCount },
   ];
 
   return (
@@ -2132,12 +2173,12 @@ function OverviewTab({
               <table className="w-full text-[12px]">
                 <thead>
                   <tr className="border-b border-gray-100">
-                    <th className="text-left text-[10px] font-semibold text-gray-400 uppercase tracking-wider px-4 py-2.5">Name</th>
+                    <th className="text-left text-[10px] font-semibold text-gray-400 uppercase tracking-wider px-4 py-2.5">{t('onboarding.table.member')}</th>
                     <th className="text-left text-[10px] font-semibold text-gray-400 uppercase tracking-wider px-3 py-2.5">Role</th>
-                    <th className="text-left text-[10px] font-semibold text-gray-400 uppercase tracking-wider px-3 py-2.5">Department</th>
-                    <th className="text-left text-[10px] font-semibold text-gray-400 uppercase tracking-wider px-3 py-2.5">Start Date</th>
-                    <th className="text-left text-[10px] font-semibold text-gray-400 uppercase tracking-wider px-3 py-2.5 min-w-[120px]">Progress</th>
-                    <th className="text-left text-[10px] font-semibold text-gray-400 uppercase tracking-wider px-3 py-2.5">Status</th>
+                    <th className="text-left text-[10px] font-semibold text-gray-400 uppercase tracking-wider px-3 py-2.5">{t('common.department')}</th>
+                    <th className="text-left text-[10px] font-semibold text-gray-400 uppercase tracking-wider px-3 py-2.5">{t('onboarding.table.started')}</th>
+                    <th className="text-left text-[10px] font-semibold text-gray-400 uppercase tracking-wider px-3 py-2.5 min-w-[120px]">{t('onboarding.table.progress')}</th>
+                    <th className="text-left text-[10px] font-semibold text-gray-400 uppercase tracking-wider px-3 py-2.5">{t('onboarding.table.status')}</th>
                     <th className="px-3 py-2.5" />
                   </tr>
                 </thead>
@@ -2146,7 +2187,7 @@ function OverviewTab({
                     const statusKey: OnboardingStatus | 'overdue' =
                       ov && inst.status !== 'completed' ? 'overdue' : inst.status;
                     const statusText =
-                      ov && inst.status !== 'completed' ? 'Overdue' : STATUS_LABEL[inst.status];
+                      ov && inst.status !== 'completed' ? t('onboarding.status.overdue') : STATUS_LABEL[inst.status];
                     return (
                       <tr
                         key={inst.id}
@@ -2418,6 +2459,7 @@ const ONBOARDING_HELP_SECTIONS: PageHelpSection[] = [
 // ── Main Component ────────────────────────────────────────────────────────────
 
 export default function OrgOnboardingMgmt() {
+  const { t } = useTranslation();
   const { canManageMembers } = useOrg();
   const navigate = useNavigate();
 
@@ -2532,7 +2574,7 @@ export default function OrgOnboardingMgmt() {
       <div className="flex items-start justify-between gap-4">
         <div>
           <div className="flex items-center gap-1.5">
-            <h1 className="text-[16px] font-bold text-gray-900">Onboarding Management</h1>
+            <h1 className="text-[16px] font-bold text-gray-900">{t('onboarding.mgmt_title')}</h1>
             <PageHelp title="How Onboarding Works" sections={ONBOARDING_HELP_SECTIONS} />
           </div>
           <p className="text-[12px] text-gray-500 mt-0.5">Track and manage member onboarding programs</p>
@@ -2540,12 +2582,12 @@ export default function OrgOnboardingMgmt() {
         <div className="flex items-center gap-2 shrink-0">
           <button onClick={() => exportCSV(instances)}
             className="flex items-center gap-1.5 px-3 py-1.5 text-[12.5px] font-semibold text-gray-700 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors bg-white">
-            <Download size={12} /> Export
+            <Download size={12} /> {t('common.export')}
           </button>
           {canManageMembers && (
             <button onClick={() => setShowCreate(true)}
               className="flex items-center gap-1.5 px-3 py-1.5 text-[12.5px] font-semibold text-white bg-gray-900 hover:bg-gray-800 rounded-lg transition-colors">
-              <Plus size={12} /> Add New Onboarding
+              <Plus size={12} /> {t('onboarding.new_flow')}
             </button>
           )}
         </div>

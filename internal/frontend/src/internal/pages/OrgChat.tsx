@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router-dom';
 import {
   PenSquare, Search, Plus, Hash, Users, MessageSquare, Info,
@@ -39,6 +40,7 @@ interface OrgDMUser {
 }
 
 export default function OrgChat() {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const { canManageMembers } = useOrg();
   const isAdmin = canManageMembers;
@@ -558,8 +560,8 @@ export default function OrgChat() {
 
   const headerTitle = activeDMUserId && activeDMUser
     ? senderName(activeDMUser)
-    : activeChannel ? `#${activeChannel.name}` : 'Chat';
-  const headerDesc = activeDMUserId ? 'Direct message' : activeChannel?.description ?? '';
+    : activeChannel ? `#${activeChannel.name}` : t('chat.title');
+  const headerDesc = activeDMUserId ? t('chat.new_dm') : activeChannel?.description ?? '';
 
   if (!user) return null;
 
@@ -569,7 +571,7 @@ export default function OrgChat() {
       {/* ── Left sidebar ──────────────────────────────────── */}
       <div className="w-56 shrink-0 border-r border-gray-100 flex flex-col bg-gray-50/60">
         <div className="flex items-center justify-between px-3 h-[48px] border-b border-gray-100">
-          <h2 className="text-[13px] font-bold text-gray-700">Chat</h2>
+          <h2 className="text-[13px] font-bold text-gray-700">{t('chat.title')}</h2>
           <button onClick={() => setShowNewDM(true)}
                   className="w-7 h-7 flex items-center justify-center rounded-lg hover:bg-gray-100 text-gray-500 transition-colors"
                   title="New direct message">
@@ -581,7 +583,7 @@ export default function OrgChat() {
           <div className="flex items-center gap-2 bg-white rounded-lg px-2.5 py-1.5 border border-gray-100">
             <Search size={12} className="text-gray-400 shrink-0" />
             <input value={sidebarSearch} onChange={e => setSidebarSearch(e.target.value)}
-                   placeholder="Search in chats…"
+                   placeholder={t('chat.search_placeholder')}
                    className="flex-1 bg-transparent text-[12.5px] focus:outline-none text-gray-700 placeholder-gray-400" />
           </div>
         </div>
@@ -662,7 +664,7 @@ export default function OrgChat() {
               );
             })}
             {filteredDMs.length === 0 && (
-              <p className="text-[12px] text-gray-400 px-2 py-2">No direct messages yet</p>
+              <p className="text-[12px] text-gray-400 px-2 py-2">{t('chat.no_channels')}</p>
             )}
           </div>
         </div>
@@ -714,7 +716,7 @@ export default function OrgChat() {
                   <div className="absolute right-0 top-full mt-1 z-[9998] bg-white border border-gray-200 rounded-xl shadow-xl py-1 min-w-[210px]">
                     <button onClick={() => { setSearchOpen(true); setShowMoreMenu(false); }}
                             className="w-full flex items-center gap-2.5 px-3 py-2 text-[12.5px] text-gray-700 hover:bg-gray-50 font-medium text-left">
-                      <Search size={13} className="opacity-60 shrink-0" /> Search in conversation
+                      <Search size={13} className="opacity-60 shrink-0" /> {t('common.search')} in conversation
                     </button>
                     {!activeDMUserId && pinnedMessages.length > 0 && (
                       <button onClick={() => { setRightOpen(true); setRightTab('details'); setShowMoreMenu(false); }}
@@ -757,10 +759,10 @@ export default function OrgChat() {
                 {activeDMUserId ? <MessageSquare size={20} className="text-gray-400" /> : <Hash size={20} className="text-gray-400" />}
               </div>
               <p className="text-[13.5px] font-semibold text-gray-600">
-                {activeDMUserId ? 'Start a conversation' : `Welcome to #${activeChannel?.name ?? 'channel'}`}
+                {activeDMUserId ? t('chat.empty_channel') : `Welcome to #${activeChannel?.name ?? 'channel'}`}
               </p>
               <p className="text-[12.5px] text-gray-400 mt-1">
-                {activeDMUserId ? 'Send a message to get started.' : (activeChannel?.description || 'This is the beginning of this channel.')}
+                {activeDMUserId ? t('chat.message_placeholder') : (activeChannel?.description || 'This is the beginning of this channel.')}
               </p>
             </div>
           )}
@@ -830,12 +832,12 @@ export default function OrgChat() {
       {rightOpen && (
         <div className="w-64 shrink-0 border-l border-gray-100 flex flex-col bg-gray-50/40">
           <div className="flex items-center border-b border-gray-100 px-1 shrink-0 h-[48px]">
-            {(['details', 'files', 'polls', ...(isAdmin ? ['settings' as const] : [])] as const).map(t => (
-              <button key={t} onClick={() => setRightTab(t)}
+            {(['details', 'files', 'polls', ...(isAdmin ? ['settings' as const] : [])] as const).map(tab => (
+              <button key={tab} onClick={() => setRightTab(tab)}
                       className={`flex-1 h-full text-[11px] font-medium capitalize transition-colors border-b-2 -mb-px ${
-                        rightTab === t ? 'border-primary-600 text-primary-700' : 'border-transparent text-gray-400 hover:text-gray-600'
+                        rightTab === tab ? 'border-primary-600 text-primary-700' : 'border-transparent text-gray-400 hover:text-gray-600'
                       }`}>
-                {t}
+                {t(`common.${tab}` as any, tab)}
               </button>
             ))}
             <button onClick={() => setRightOpen(false)}
@@ -858,7 +860,7 @@ export default function OrgChat() {
                           <span className="font-medium text-gray-700">{activeChannel.created_by_name ?? 'Admin'}</span>
                         </div>
                         <div className="flex items-center gap-2">
-                          <span className="text-gray-400">Type</span>
+                          <span className="text-gray-400">{t('common.type')}</span>
                           <span className="font-medium text-gray-700 capitalize">
                             {activeChannel.channel_type}
                           </span>
@@ -866,7 +868,7 @@ export default function OrgChat() {
                       </div>
                     </div>
                   ) : activeDMUserId && activeDMUser ? (
-                    <p className="text-[12.5px] text-gray-500">Private conversation with <strong>{senderName(activeDMUser)}</strong></p>
+                  <p className="text-[12.5px] text-gray-500">Private conversation with <strong>{senderName(activeDMUser)}</strong></p>
                   ) : null}
                 </div>
 
@@ -941,7 +943,7 @@ export default function OrgChat() {
                   {isAdmin && activeChannelId && (
                     <button onClick={() => setShowCreatePoll(true)}
                             className="flex items-center gap-1 text-[11.5px] text-primary-600 hover:text-primary-700 font-medium">
-                      <Plus size={12} /> New poll
+                      <Plus size={12} /> {t('common.add')} poll
                     </button>
                   )}
                 </div>
@@ -976,13 +978,13 @@ export default function OrgChat() {
                       </div>
                     </div>
                     <div>
-                      <label className="text-[11px] font-bold text-gray-500 uppercase tracking-wide">Description</label>
+                      <label className="text-[11px] font-bold text-gray-500 uppercase tracking-wide">{t('common.description')}</label>
                       <textarea value={channelSettingDesc} onChange={e => setChannelSettingDesc(e.target.value)}
                                 rows={3} className="mt-1 w-full px-3 py-2 text-[13px] border border-gray-200 rounded-lg resize-none focus:outline-none focus:ring-2 focus:ring-primary-500" />
                     </div>
                     <button onClick={saveChannelSettings} disabled={savingSettings}
                             className="w-full py-2 bg-primary-600 hover:bg-primary-700 text-white text-[12.5px] font-semibold rounded-lg disabled:opacity-50 transition-colors">
-                      {savingSettings ? 'Saving…' : 'Save changes'}
+                      {savingSettings ? t('common.saving') : t('common.save_changes')}
                     </button>
                     <hr className="border-gray-100" />
                     <div className="space-y-2">
@@ -992,7 +994,7 @@ export default function OrgChat() {
                           onClick={() => setConfirmDeleteChannel(activeChannel)}
                           className="w-full py-1.5 border border-red-200 text-red-600 text-[12.5px] font-semibold rounded-lg hover:bg-red-50 transition-colors"
                         >
-                          Delete channel
+                          {t('common.delete')} channel
                         </button>
                       )}
                     </div>
@@ -1027,16 +1029,16 @@ export default function OrgChat() {
           onSaved={updated => { setChannels(prev => prev.map(c => c.id === updated.id ? updated : c)); setEditingChannel(null); }} />
       )}
       {confirmDeleteChannel && (
-        <OrgConfirmDialog title="Delete channel"
+        <OrgConfirmDialog title={t('chat.actions.delete') + ' channel'}
           message={`Are you sure you want to delete #${confirmDeleteChannel.name}? All messages in this channel will be permanently lost.`}
-          confirmLabel="Delete" danger
+          confirmLabel={t('common.delete')} danger
           onConfirm={() => handleDeleteChannel(confirmDeleteChannel)}
           onCancel={() => setConfirmDeleteChannel(null)} />
       )}
       {confirmDeleteMsg && (
-        <OrgConfirmDialog title="Delete message"
+        <OrgConfirmDialog title={t('chat.actions.delete') + ' message'}
           message="This message will be permanently deleted."
-          confirmLabel="Delete" danger
+          confirmLabel={t('common.delete')} danger
           onConfirm={() => _doDeleteMessage(confirmDeleteMsg)}
           onCancel={() => setConfirmDeleteMsg(null)} />
       )}
@@ -1048,16 +1050,16 @@ export default function OrgChat() {
           onCancel={() => setConfirmUnsendDM(null)} />
       )}
       {confirmDeletePoll !== null && (
-        <OrgConfirmDialog title="Delete poll"
+        <OrgConfirmDialog title={t('chat.actions.delete') + ' poll'}
           message="This poll and all its votes will be permanently deleted."
-          confirmLabel="Delete" danger
+          confirmLabel={t('common.delete')} danger
           onConfirm={() => _doDeletePoll(confirmDeletePoll)}
           onCancel={() => setConfirmDeletePoll(null)} />
       )}
       {confirmArchive && (
         <OrgConfirmDialog title={`Archive #${activeChannel?.name}`}
           message="Members won't be able to post new messages. You can unarchive it later."
-          confirmLabel="Archive"
+          confirmLabel={t('common.confirm')}
           onConfirm={_doArchiveChannel}
           onCancel={() => setConfirmArchive(false)} />
       )}

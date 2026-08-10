@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { User, Eye, EyeOff, Key, Check } from 'lucide-react';
 import { orgApi, type OrgMember } from '../api/orgApi';
 import { authApi } from '../../api/auth';
@@ -65,18 +66,19 @@ function Skeleton() {
 // ── Section: Account Info ─────────────────────────────────────────────────────
 
 function AccountSection({ member }: { member: OrgMember }) {
+  const { t } = useTranslation();
   const u = member.user;
   const displayName = u.display_name || [u.first_name, u.last_name].filter(Boolean).join(' ') || u.username;
 
   const rows = [
-    { label: 'Full Name',   value: displayName },
-    { label: 'Username',    value: `@${u.username}` },
-    { label: 'Email',       value: u.email },
-    { label: 'Role',        value: member.role?.name ?? '—' },
-    { label: 'Department',  value: member.department_name ?? '—' },
-    { label: 'Employee ID', value: member.employee_id || '—' },
-    { label: 'Status',      value: member.status.charAt(0).toUpperCase() + member.status.slice(1) },
-    { label: 'Joined',      value: new Date(member.joined_date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) },
+    { label: 'Full Name',               value: displayName },
+    { label: 'Username',                value: `@${u.username}` },
+    { label: t('common.email'),         value: u.email },
+    { label: t('common.role'),          value: member.role?.name ?? '—' },
+    { label: t('common.department'),    value: member.department_name ?? '—' },
+    { label: 'Employee ID',             value: member.employee_id || '—' },
+    { label: t('common.status'),        value: member.status.charAt(0).toUpperCase() + member.status.slice(1) },
+    { label: 'Joined',                  value: new Date(member.joined_date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) },
   ];
 
   return (
@@ -116,6 +118,7 @@ function AccountSection({ member }: { member: OrgMember }) {
 // ── Section: Messaging Privacy ────────────────────────────────────────────────
 
 function MessagingSection({ currentPerm }: { currentPerm: string }) {
+  const { t } = useTranslation();
   const [perm,   setPerm]   = useState<'open' | 'request_required'>(
     currentPerm === 'request_required' ? 'request_required' : 'open',
   );
@@ -165,7 +168,7 @@ function MessagingSection({ currentPerm }: { currentPerm: string }) {
         <div className="flex justify-end pt-0.5">
           <button onClick={handleSave} disabled={saving}
             className="px-3 py-1.5 text-[12.5px] font-semibold text-white bg-gray-900 hover:bg-gray-800 disabled:opacity-50 rounded-lg transition-colors">
-            {saving ? 'Saving…' : 'Save Preference'}
+            {saving ? t('common.saving') : 'Save Preference'}
           </button>
         </div>
       </div>
@@ -176,6 +179,7 @@ function MessagingSection({ currentPerm }: { currentPerm: string }) {
 // ── Section: Change Password ──────────────────────────────────────────────────
 
 function PasswordSection() {
+  const { t } = useTranslation();
   const [current,  setCurrent]  = useState('');
   const [next,     setNext]     = useState('');
   const [confirm,  setConfirm]  = useState('');
@@ -232,7 +236,7 @@ function PasswordSection() {
         <div className="flex justify-end pt-0.5">
           <button onClick={handleSave} disabled={saving}
             className="px-3 py-1.5 text-[12.5px] font-semibold text-white bg-gray-900 hover:bg-gray-800 disabled:opacity-50 rounded-lg transition-colors">
-            {saving ? 'Changing…' : 'Change Password'}
+            {saving ? t('common.saving') : 'Change Password'}
           </button>
         </div>
       </div>
@@ -243,6 +247,7 @@ function PasswordSection() {
 // ── Main ──────────────────────────────────────────────────────────────────────
 
 export default function OrgMemberSettings() {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const [member,  setMember]  = useState<OrgMember | null>(null);
   const [loading, setLoading] = useState(true);
@@ -261,7 +266,7 @@ export default function OrgMemberSettings() {
       <div className="mb-1">
         <div className="flex items-center gap-1.5 mb-0.5">
           <Key size={15} className="text-gray-600" />
-          <h1 className="text-[16px] font-bold text-gray-900">My Settings</h1>
+          <h1 className="text-[16px] font-bold text-gray-900">{t('profile.settings_title')}</h1>
         </div>
         <p className="text-[12px] text-gray-400">Manage your account preferences and security.</p>
       </div>

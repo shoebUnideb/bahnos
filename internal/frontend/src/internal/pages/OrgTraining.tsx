@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { createPortal } from 'react-dom';
 import {
   ResponsiveContainer, PieChart, Pie, Cell, Tooltip as ReTooltip,
@@ -188,6 +189,7 @@ function CourseRowMenu({
   onToggle: () => void;
   onDelete: () => void;
 }) {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [pos, setPos]   = useState({ top: 0, left: 0 });
   const btnRef          = useRef<HTMLButtonElement>(null);
@@ -249,7 +251,7 @@ function CourseRowMenu({
           <div className="my-1 border-t border-gray-100" />
           <button onClick={() => act(onDelete)}
             className="flex items-center gap-2.5 w-full px-3.5 py-2 text-[12px] text-gray-600 hover:bg-gray-50">
-            <Trash2 size={12} className="text-gray-400" /> Delete
+            <Trash2 size={12} className="text-gray-400" /> {t('common.delete')}
           </button>
         </>
       )}
@@ -315,6 +317,7 @@ function newTfOptions(): DraftOption[] {
 }
 
 function QuizBuilder({ lessonId }: { lessonId: number }) {
+  const { t } = useTranslation();
   const [questions, setQuestions] = useState<QuizQuestion[]>([]);
   const [loading, setLoading]     = useState(true);
   const [drafting, setDrafting]   = useState<DraftQuestion | null>(null);
@@ -465,8 +468,8 @@ function QuizBuilder({ lessonId }: { lessonId: number }) {
             <div className="flex items-center justify-between gap-3 px-3.5 py-2 bg-gray-50 border-t border-gray-200">
               <p className="text-[11.5px] text-gray-700 font-medium">Delete this question?</p>
               <div className="flex gap-2 shrink-0">
-                <button onClick={() => setDeletingId(null)} className="text-[11px] font-semibold text-gray-500 px-2 py-1 rounded-lg hover:bg-gray-100">Cancel</button>
-                <button onClick={() => deleteQuestion(q.id)} className="text-[11px] font-semibold text-white bg-gray-500 hover:bg-gray-700 px-2 py-1 rounded-lg">Delete</button>
+                <button onClick={() => setDeletingId(null)} className="text-[11px] font-semibold text-gray-500 px-2 py-1 rounded-lg hover:bg-gray-100">{t('common.cancel')}</button>
+                <button onClick={() => deleteQuestion(q.id)} className="text-[11px] font-semibold text-white bg-gray-500 hover:bg-gray-700 px-2 py-1 rounded-lg">{t('common.delete')}</button>
               </div>
             </div>
           )}
@@ -506,12 +509,12 @@ function QuizBuilder({ lessonId }: { lessonId: number }) {
               <div className="col-span-2">
                 <label className="block text-[10.5px] font-bold text-gray-500 mb-1 uppercase tracking-wide">Type</label>
                 <div className="flex gap-1">
-                  {(['multiple_choice', 'true_false', 'short_answer'] as const).map(t => (
-                    <button key={t} onClick={() => setDraftType(t)} disabled={drafting.saving}
+                  {(['multiple_choice', 'true_false', 'short_answer'] as const).map(qt => (
+                    <button key={qt} onClick={() => setDraftType(qt)} disabled={drafting.saving}
                       className={`flex-1 py-1.5 text-[10.5px] font-semibold rounded-lg border transition-colors disabled:opacity-60 ${
-                        drafting.question_type === t ? 'bg-gray-900 text-white border-gray-900' : 'text-gray-600 border-gray-200 hover:bg-gray-50 bg-white'
+                        drafting.question_type === qt ? 'bg-gray-900 text-white border-gray-900' : 'text-gray-600 border-gray-200 hover:bg-gray-50 bg-white'
                       }`}>
-                      {t === 'multiple_choice' ? 'MCQ' : t === 'true_false' ? 'T/F' : 'Short'}
+                      {qt === 'multiple_choice' ? 'MCQ' : qt === 'true_false' ? 'T/F' : 'Short'}
                     </button>
                   ))}
                 </div>
@@ -568,11 +571,11 @@ function QuizBuilder({ lessonId }: { lessonId: number }) {
             <div className="flex items-center gap-2">
               <button onClick={saveQuestion} disabled={drafting.saving || !drafting.text.trim()}
                 className="flex items-center gap-1.5 px-3 py-1.5 text-[12px] font-semibold text-white bg-gray-900 hover:bg-gray-800 disabled:opacity-50 rounded-lg">
-                <Save size={11} /> {drafting.saving ? 'Saving…' : drafting.id ? 'Update Question' : 'Save Question'}
+                <Save size={11} /> {drafting.saving ? t('common.saving') : drafting.id ? 'Update Question' : 'Save Question'}
               </button>
               <button onClick={() => setDrafting(null)} disabled={drafting.saving}
                 className="px-3 py-1.5 text-[12px] font-semibold text-gray-600 hover:bg-gray-100 rounded-lg disabled:opacity-60">
-                Cancel
+                {t('common.cancel')}
               </button>
             </div>
           </div>
@@ -753,15 +756,17 @@ function LessonSidebar({
   onPreview: () => void; onDuplicate: () => void; onDelete: () => void;
   onMoveUp: () => void; onMoveDown: () => void;
 }) {
+  const { t, i18n } = useTranslation();
+  const locale = i18n.language === 'hu' ? 'hu-HU' : i18n.language === 'de' ? 'de-DE' : 'en-GB';
   const allLessons = course.modules.flatMap(m => m.lessons);
   const posIdx = allLessons.findIndex(l => l.id === lesson.id);
   const pos = posIdx >= 0 ? posIdx + 1 : '?';
   const fmt = (d: string | null) => d
-    ? new Date(d).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
+    ? new Date(d).toLocaleDateString(locale, { day: '2-digit', month: 'short', year: 'numeric' })
     : '—';
   const rows: [string, React.ReactNode][] = [
     ['Lesson ID', <span className="text-[11.5px] font-semibold text-gray-800 font-mono">{lesson.lesson_reference}</span>],
-    ['Status',   <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${lesson.is_published ? 'bg-gray-100 text-gray-700' : 'bg-gray-100 text-gray-500'}`}>{lesson.is_published ? 'Published' : 'Draft'}</span>],
+    ['Status',   <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${lesson.is_published ? 'bg-gray-100 text-gray-700' : 'bg-gray-100 text-gray-500'}`}>{lesson.is_published ? t('common.published') : t('common.draft')}</span>],
     ['Position', <span className="text-[11.5px] font-semibold text-gray-800">{pos} of {allLessons.length}</span>],
     ['Created',  <span className="text-[11.5px] font-semibold text-gray-800">{fmt(lesson.created_at)}</span>],
     ['Last Updated', <div className="text-right"><p className="text-[11.5px] font-semibold text-gray-800">{fmt(lesson.updated_at)}</p>{lesson.updated_by_name && <p className="text-[10px] text-gray-400">by {lesson.updated_by_name}</p>}</div>],
@@ -834,7 +839,7 @@ function LessonEditor({
   onDuplicate?: () => void;
   onPreview?: () => void;
 }) {
-  const [lessonTab,     setLessonTab]     = useState<LessonEditorTab>('content');
+  const { t } = useTranslation();
   const [title,         setTitle]         = useState(lesson?.title ?? '');
   const [type,          setType]          = useState<LessonType>(lesson?.lesson_type ?? 'video');
   const [url,           setUrl]           = useState(lesson?.content_url ?? '');
@@ -916,7 +921,7 @@ function LessonEditor({
     <div className="flex items-center gap-1">
       <button onClick={handleSave} disabled={saving || uploadingFile || !title.trim()}
         className="flex items-center gap-1.5 px-3.5 py-1.5 text-[12px] font-semibold text-white bg-gray-900 hover:bg-gray-800 disabled:opacity-50 rounded-lg transition-colors">
-        <Save size={11} /> {saving || uploadingFile ? 'Saving…' : lesson ? 'Save' : 'Create'}
+        <Save size={11} /> {saving || uploadingFile ? t('common.saving') : lesson ? t('common.save') : t('common.create')}
       </button>
       {lesson && (
         <>
@@ -926,14 +931,14 @@ function LessonEditor({
           </button>
           <button onClick={onDelete} title="Delete"
             className="flex items-center gap-1 px-2.5 py-1.5 text-[11.5px] font-medium text-gray-600 hover:bg-gray-50 rounded-lg transition-colors border border-gray-200">
-            <Trash2 size={11} /> Delete
+            <Trash2 size={11} /> {t('common.delete')}
           </button>
         </>
       )}
       {!lesson && (
         <button onClick={onCancel} disabled={saving}
           className="px-3 py-1.5 text-[12px] font-medium text-gray-500 hover:bg-gray-100 rounded-lg disabled:opacity-60 transition-colors border border-gray-200">
-          Cancel
+          {t('common.cancel')}
         </button>
       )}
     </div>
@@ -951,7 +956,7 @@ function LessonEditor({
               <h3 className="text-[15px] font-bold text-gray-900 leading-snug">{title || (lesson ? 'Untitled' : 'New Lesson')}</h3>
               {lesson && (
                 <span className={`px-2 py-0.5 text-[10px] font-semibold rounded-full ${isPub ? 'bg-gray-100 text-gray-700' : 'bg-gray-100 text-gray-500'}`}>
-                  {isPub ? 'Published' : 'Draft'}
+                  {isPub ? t('common.published') : t('common.draft')}
                 </span>
               )}
             </div>
@@ -967,12 +972,12 @@ function LessonEditor({
 
       {/* Tab bar */}
       <div className="shrink-0 flex items-center gap-0 px-5 border-b border-gray-100">
-        {LESSON_EDITOR_TABS.map(t => (
-          <button key={t.id} onClick={() => setLessonTab(t.id)}
+        {LESSON_EDITOR_TABS.map(tab => (
+          <button key={tab.id} onClick={() => setLessonTab(tab.id)}
             className={`py-2.5 px-3 text-[12px] font-semibold border-b-2 transition-colors ${
-              lessonTab === t.id ? 'border-gray-900 text-gray-900' : 'border-transparent text-gray-400 hover:text-gray-700'
+              lessonTab === tab.id ? 'border-gray-900 text-gray-900' : 'border-transparent text-gray-400 hover:text-gray-700'
             }`}>
-            {t.label}
+            {tab.label}
           </button>
         ))}
       </div>
@@ -1274,6 +1279,7 @@ function ConfirmDialog({
   onConfirm: () => void;
   onCancel: () => void;
 }) {
+  const { t } = useTranslation();
   return createPortal(
     <div
       className="fixed inset-0 z-[80] flex items-center justify-center bg-black/50 backdrop-blur-sm p-4"
@@ -1290,7 +1296,7 @@ function ConfirmDialog({
             onClick={onCancel}
             className="px-4 py-2.5 text-[13px] font-semibold text-gray-600 hover:bg-gray-100 rounded-xl transition-colors"
           >
-            Cancel
+            {t('common.cancel')}
           </button>
           <button
             onClick={onConfirm}
@@ -1320,6 +1326,8 @@ function OverviewTab({
   onGoContent: () => void;
   onToggleActive: () => void;
 }) {
+  const { t, i18n } = useTranslation();
+  const locale = i18n.language === 'hu' ? 'hu-HU' : i18n.language === 'de' ? 'de-DE' : 'en-GB';
   const completed  = Math.round(course.enrolled_count * course.completion_pct / 100);
   const inProgress = Math.max(0, course.enrolled_count - completed);
 
@@ -1339,7 +1347,7 @@ function OverviewTab({
     ['Modules',     String(course.modules.length)],
     ['Lessons',     String(totalLessons)],
     ['Created By',  course.created_by_name ?? '—'],
-    ['Created On',  new Date(course.created_at).toLocaleDateString()],
+    ['Created On',  new Date(course.created_at).toLocaleDateString(locale)],
   ];
 
   return (
@@ -1388,8 +1396,8 @@ function OverviewTab({
               <div className="space-y-1.5">
                 {[
                   ['Enrolled',    course.enrolled_count, ''],
-                  ['Completed',   completed,             `(${course.completion_pct}%)`],
-                  ['In Progress', Math.max(0, course.enrolled_count - completed), ''],
+                  [t('common.completed'),   completed,             `(${course.completion_pct}%)`],
+                  [t('common.in_progress'), Math.max(0, course.enrolled_count - completed), ''],
                 ].map(([label, val, extra]) => (
                   <div key={label as string} className="flex items-center justify-between">
                     <span className="text-[11.5px] text-gray-600">{label as string}</span>
@@ -1432,6 +1440,8 @@ function OverviewTab({
 // ── Drawer sub-tab: Enrolled Users ─────────────────────────────────────────────
 
 function EnrolledUsersTab({ courseId }: { courseId: number }) {
+  const { t, i18n } = useTranslation();
+  const locale = i18n.language === 'hu' ? 'hu-HU' : i18n.language === 'de' ? 'de-DE' : 'en-GB';
   const [enrollments,    setEnrollments]    = useState<import('../api/orgApi').TrainingEnrollment[]>([]);
   const [loading,        setLoading]        = useState(true);
   const [unenrolling,    setUnenrolling]    = useState<number | null>(null); // user_id pending confirm
@@ -1456,8 +1466,8 @@ function EnrolledUsersTab({ courseId }: { courseId: number }) {
 
   const STATUS_LABEL: Record<string, string> = {
     enrolled:    'Enrolled',
-    in_progress: 'In Progress',
-    completed:   'Completed',
+    in_progress: t('common.in_progress'),
+    completed:   t('common.completed'),
     failed:      'Failed',
   };
 
@@ -1508,7 +1518,7 @@ function EnrolledUsersTab({ courseId }: { courseId: number }) {
                 {/* Department */}
                 <p className="text-[12px] text-gray-600 truncate">{e.department_name ?? '—'}</p>
                 {/* Enrolled On */}
-                <p className="text-[12px] text-gray-600">{new Date(e.enrolled_at).toLocaleDateString()}</p>
+                <p className="text-[12px] text-gray-600">{new Date(e.enrolled_at).toLocaleDateString(locale)}</p>
                 {/* Status */}
                 <p className="text-[12px] text-gray-700 capitalize">{STATUS_LABEL[e.status] ?? e.status}</p>
                 {/* Progress */}
@@ -1560,6 +1570,7 @@ function SettingsTab({
   departments: Department[];
   onSaved: (c: TrainingCourse) => void;
 }) {
+  const { t } = useTranslation();
   const [title,     setTitle]     = useState(course.title);
   const [desc,      setDesc]      = useState(course.description);
   const [category,  setCategory]  = useState<TrainingCategory>(course.category);
@@ -1642,7 +1653,7 @@ function SettingsTab({
 
         <button onClick={submit} disabled={saving || !title.trim()}
           className="flex items-center gap-2 px-4 py-2 text-[12.5px] font-semibold text-white bg-gray-900 hover:bg-gray-800 disabled:opacity-50 rounded-lg transition-colors">
-          <Save size={12} /> {saving ? 'Saving…' : 'Save Changes'}
+          <Save size={12} /> {saving ? t('common.saving') : t('common.save_changes')}
         </button>
       </div>
     </div>
@@ -1664,6 +1675,7 @@ function CourseDrawer({
   departments: Department[];
   asPage?: boolean;
 }) {
+  const { t } = useTranslation();
   const [tab, setTab]                             = useState<DrawerTab>('overview');
   const [localCourse, setLocalCourse]             = useState(course);
   const [showEnroll, setShowEnroll]               = useState(false);
@@ -1849,7 +1861,7 @@ function CourseDrawer({
     { id: 'overview',  label: 'Overview' },
     { id: 'content',   label: 'Content' },
     { id: 'enrolled',  label: 'Enrolled Users' },
-    { id: 'settings',  label: 'Settings' },
+    { id: 'settings',  label: t('common.settings') },
   ];
 
   return (
@@ -1935,7 +1947,7 @@ function CourseDrawer({
           <button onClick={() => actAct(handleToggleActive)} disabled={toggling}
             className="flex items-center gap-2.5 w-full px-3.5 py-2 text-[12px] text-gray-700 hover:bg-gray-50 disabled:opacity-40">
             <CheckCircle2 size={13} className={localCourse.is_active ? 'text-gray-400' : 'text-gray-500'} />
-            {toggling ? 'Saving…' : localCourse.is_active ? 'Set Inactive' : 'Set Active'}
+            {toggling ? t('common.saving') : localCourse.is_active ? 'Set Inactive' : 'Set Active'}
           </button>
           <div className="my-1 border-t border-gray-100" />
           <button onClick={() => actAct(() => setShowDeleteCourse(true))}
@@ -1995,17 +2007,17 @@ function CourseDrawer({
 
           {/* ── Tab bar ─────────────────────────────────────────────────── */}
           <div className="flex items-center gap-1 px-5 py-2 border-b border-gray-100 shrink-0">
-            {TABS.map(t => (
+            {TABS.map(drawerTab => (
               <button
-                key={t.id}
-                onClick={() => setTab(t.id)}
+                key={drawerTab.id}
+                onClick={() => setTab(drawerTab.id)}
                 className={`px-3 py-1.5 text-[12px] font-semibold rounded-lg transition-colors ${
-                  tab === t.id
+                  tab === drawerTab.id
                     ? 'border border-gray-300 text-gray-900 bg-white'
                     : 'border border-transparent text-gray-400 hover:text-gray-700 hover:bg-gray-50'
                 }`}
               >
-                {t.label}
+                {drawerTab.label}
               </button>
             ))}
           </div>
@@ -2172,6 +2184,7 @@ function EnrollModal({
   departments: Department[];
   onClose: () => void;
 }) {
+  const { t } = useTranslation();
   const [mode, setMode]         = useState<'users' | 'dept'>('users');
   const [search, setSearch]     = useState('');
   const [selected, setSelected] = useState<number[]>([]);
@@ -2254,7 +2267,7 @@ function EnrollModal({
               )}
             </div>
             <div className="flex justify-end gap-2 px-5 py-3 border-t border-gray-100">
-              <button onClick={onClose} className="px-4 py-2 text-[12.5px] font-semibold text-gray-600 hover:bg-gray-50 rounded-xl">Cancel</button>
+              <button onClick={onClose} className="px-4 py-2 text-[12.5px] font-semibold text-gray-600 hover:bg-gray-50 rounded-xl">{t('common.cancel')}</button>
               <button onClick={enroll} disabled={saving || (mode === 'users' ? selected.length === 0 : !deptId)}
                 className="px-4 py-2 text-[12.5px] font-semibold text-white bg-gray-900 hover:bg-gray-800 disabled:opacity-50 rounded-xl">
                 {saving ? 'Enrolling…' : 'Enroll'}
@@ -2277,6 +2290,7 @@ function CourseModal({
   onClose: () => void;
   onSaved: (c: TrainingCourse) => void;
 }) {
+  const { t } = useTranslation();
   const [title, setTitle]         = useState(course?.title ?? '');
   const [description, setDesc]    = useState(course?.description ?? '');
   const [category, setCategory]   = useState<TrainingCategory>(course?.category ?? 'other');
@@ -2309,7 +2323,7 @@ function CourseModal({
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 backdrop-blur-sm p-4">
       <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md">
         <div className="flex items-center justify-between px-5 py-3.5 border-b border-gray-100">
-          <h2 className="text-[14px] font-bold text-gray-900">{course ? 'Edit Course' : 'New Course'}</h2>
+          <h2 className="text-[14px] font-bold text-gray-900">{course ? 'Edit Course' : t('training.new_course')}</h2>
           <button onClick={onClose}><X size={16} className="text-gray-400" /></button>
         </div>
         <div className="px-5 py-4 space-y-3">
@@ -2364,10 +2378,10 @@ function CourseModal({
           </div>
         </div>
         <div className="flex justify-end gap-2 px-5 py-3 border-t border-gray-100">
-          <button onClick={onClose} className="px-4 py-2 text-[12.5px] font-semibold text-gray-600 hover:bg-gray-50 rounded-xl">Cancel</button>
+          <button onClick={onClose} className="px-4 py-2 text-[12.5px] font-semibold text-gray-600 hover:bg-gray-50 rounded-xl">{t('common.cancel')}</button>
           <button onClick={submit} disabled={saving}
             className="px-4 py-2 text-[12.5px] font-semibold text-white bg-gray-900 hover:bg-gray-800 disabled:opacity-50 rounded-xl">
-            {saving ? 'Saving…' : course ? 'Save' : 'Create'}
+            {saving ? t('common.saving') : course ? t('common.save') : t('common.create')}
           </button>
         </div>
       </div>
@@ -2385,6 +2399,7 @@ function BulkEnrollModal({
   departments: Department[];
   onClose: () => void;
 }) {
+  const { t } = useTranslation();
   const [step, setStep]           = useState<'pick' | 'enroll'>('pick');
   const [courseSearch, setCourseSearch] = useState('');
   const [selectedCourse, setSelectedCourse] = useState<TrainingCourse | null>(null);
@@ -2504,7 +2519,7 @@ function BulkEnrollModal({
               )}
             </div>
             <div className="flex justify-end gap-2 px-5 py-3 border-t border-gray-100">
-              <button onClick={onClose} className="px-4 py-2 text-[12.5px] font-semibold text-gray-600 hover:bg-gray-50 rounded-xl">Cancel</button>
+            <button onClick={onClose} className="px-4 py-2 text-[12.5px] font-semibold text-gray-600 hover:bg-gray-50 rounded-xl">{t('common.cancel')}</button>
               <button onClick={enroll} disabled={saving || (mode === 'users' ? selected.length === 0 : !deptId)}
                 className="px-4 py-2 text-[12.5px] font-semibold text-white bg-gray-900 hover:bg-gray-800 disabled:opacity-50 rounded-xl">
                 {saving ? 'Enrolling…' : `Enroll ${mode === 'users' ? selected.length || '' : ''}`}
@@ -2525,6 +2540,7 @@ function ProgressReportModal({
   courses: TrainingCourse[];
   onClose: () => void;
 }) {
+  const { t } = useTranslation();
   const [analytics, setAnalytics] = useState<AnalyticsData | null>(null);
   const [loading, setLoading]     = useState(true);
   const [search, setSearch]       = useState('');
@@ -2651,7 +2667,7 @@ function ProgressReportModal({
         </div>
 
         <div className="flex justify-end px-5 py-3 border-t border-gray-100 shrink-0">
-          <button onClick={onClose} className="px-4 py-2 text-[12.5px] font-semibold text-gray-600 hover:bg-gray-50 rounded-xl">Close</button>
+          <button onClick={onClose} className="px-4 py-2 text-[12.5px] font-semibold text-gray-600 hover:bg-gray-50 rounded-xl">{t('common.close')}</button>
         </div>
       </div>
     </div>
@@ -2665,6 +2681,7 @@ function TrainingSettingsModal({
 }: {
   onClose: () => void;
 }) {
+  const { t } = useTranslation();
   const [settings, setSettings]     = useState<OrgSettingsData | null>(null);
   const [loading, setLoading]       = useState(true);
   const [saving, setSaving]         = useState(false);
@@ -2782,10 +2799,10 @@ function TrainingSettingsModal({
             </span>
           ) : <span />}
           <div className="flex gap-2">
-            <button onClick={onClose} className="px-4 py-2 text-[12.5px] font-semibold text-gray-600 hover:bg-gray-50 rounded-xl">Cancel</button>
+            <button onClick={onClose} className="px-4 py-2 text-[12.5px] font-semibold text-gray-600 hover:bg-gray-50 rounded-xl">{t('common.cancel')}</button>
             <button onClick={save} disabled={saving || loading}
               className="px-4 py-2 text-[12.5px] font-semibold text-white bg-gray-900 hover:bg-gray-800 disabled:opacity-50 rounded-xl">
-              {saving ? 'Saving…' : 'Save Settings'}
+              {saving ? t('common.saving') : 'Save Settings'}
             </button>
           </div>
         </div>
@@ -2819,6 +2836,7 @@ function RightSidebar({
   onExportData: () => void;
   onTrainingSettings: () => void;
 }) {
+  const { t } = useTranslation();
   const notStarted = Math.max(0, totalEnrolled - totalCompleted);
   const inProgress = Math.max(0, totalEnrolled - totalCompleted - Math.round(notStarted * 0.4));
 
@@ -2857,7 +2875,7 @@ function RightSidebar({
               </PieChart>
             </div>
             <div className="space-y-1.5 mt-1">
-              {[['Completed', DONUT_COLORS[0], totalCompleted], ['In Progress', DONUT_COLORS[1], inProgress], ['Not Started', DONUT_COLORS[2], Math.max(0, notStarted - inProgress)]]
+              {[[t('common.completed'), DONUT_COLORS[0], totalCompleted], [t('common.in_progress'), DONUT_COLORS[1], inProgress], [t('common.not_started'), DONUT_COLORS[2], Math.max(0, notStarted - inProgress)]]
                 .filter(([, , v]) => (v as number) > 0)
                 .map(([label, color, value]) => (
                   <div key={label as string} className="flex items-center justify-between">
@@ -2937,7 +2955,7 @@ function RightSidebar({
           {canManage && (
             <button onClick={onNewCourse}
               className="flex items-center gap-2.5 w-full px-3 py-2 text-[12px] font-medium text-gray-700 hover:bg-gray-50 rounded-lg text-left transition-colors">
-              <Plus size={13} className="text-gray-500 shrink-0" /> New Course
+              <Plus size={13} className="text-gray-500 shrink-0" /> {t('training.new_course')}
             </button>
           )}
           <button onClick={onBulkEnroll} className="flex items-center gap-2.5 w-full px-3 py-2 text-[12px] font-medium text-gray-700 hover:bg-gray-50 rounded-lg text-left transition-colors">
@@ -3000,6 +3018,7 @@ function RateCourseModal({
   onClose: () => void;
   onSubmit: (rating: number, comment: string) => void;
 }) {
+  const { t } = useTranslation();
   const [rating, setRating]   = useState(0);
   const [hover, setHover]     = useState(0);
   const [comment, setComment] = useState('');
@@ -3055,7 +3074,7 @@ function RateCourseModal({
         <div className="flex items-center justify-end gap-2 px-5 pb-5">
           <button onClick={onClose}
             className="px-4 py-2 text-[12.5px] font-semibold text-gray-600 border border-gray-200 rounded-xl hover:bg-gray-50 transition-colors">
-            Cancel
+            {t('common.cancel')}
           </button>
           <button
             onClick={() => onSubmit(rating, comment)}
@@ -3082,6 +3101,8 @@ function MemberCourseRow({
   onOpen: () => void;
   onUpdate: (updated: import('../api/orgApi').TrainingEnrollment) => void;
 }) {
+  const { t, i18n } = useTranslation();
+  const locale = i18n.language === 'hu' ? 'hu-HU' : i18n.language === 'de' ? 'de-DE' : 'en-GB';
   const c   = enrollment.course;
   const est = enrollmentStatus(enrollment);
   const totalLessons = c.modules.reduce((s, m) => s + m.lessons.length, 0) || enrollment.total_lessons;
@@ -3159,7 +3180,7 @@ function MemberCourseRow({
           <p style="font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#9ca3af;margin-bottom:12px">Course Outline</p>
           ${modules || '<p style="color:#9ca3af;font-size:12px">No modules defined.</p>'}
           <hr />
-          <p style="font-size:11px;color:#9ca3af">Printed from GILE Portal · ${new Date().toLocaleDateString()}</p>
+          <p style="font-size:11px;color:#9ca3af">${t('training.print_footer')} · ${new Date().toLocaleDateString(locale)}</p>
         </body></html>`);
       win.document.close();
       win.focus();
@@ -3172,10 +3193,10 @@ function MemberCourseRow({
       const win = window.open('', '_blank', 'width=900,height=680');
       if (!win) return;
       const completionDate = enrollment.completion_date
-        ? new Date(enrollment.completion_date).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
-        : new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+        ? new Date(enrollment.completion_date).toLocaleDateString(locale, { year: 'numeric', month: 'long', day: 'numeric' })
+        : new Date().toLocaleDateString(locale, { year: 'numeric', month: 'long', day: 'numeric' });
       const certRef = `CERT-${new Date(enrollment.completion_date ?? '').getFullYear() || new Date().getFullYear()}-${enrollment.id.toString().padStart(4, '0')}`;
-      const org = orgName || 'GILE Foundation';
+      const org = orgName || t('training.cert_org_fallback');
       win.document.write(`<!DOCTYPE html><html><head>
         <title>Certificate of Completion — ${c.title}</title>
         <style>
@@ -3250,10 +3271,10 @@ function MemberCourseRow({
   };
 
   const statusBadge = est === 'completed'
-    ? <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium border border-gray-200 bg-white text-gray-700">Completed</span>
+    ? <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium border border-gray-200 bg-white text-gray-700">{t('common.completed')}</span>
     : est === 'in_progress'
-    ? <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium border border-gray-200 bg-white text-gray-600">In Progress</span>
-    : <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium border border-gray-200 bg-white text-gray-500"><Clock size={10} />Not Started</span>;
+    ? <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium border border-gray-200 bg-white text-gray-600">{t('common.in_progress')}</span>
+    : <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium border border-gray-200 bg-white text-gray-500"><Clock size={10} />{t('common.not_started')}</span>;
 
   const actionLabel = est === 'completed' ? 'Review' : est === 'in_progress' ? 'Continue' : 'Start';
 
@@ -3415,6 +3436,7 @@ function MemberCourseDetailPage({
   onBack: () => void;
   onLessonComplete: (updated: import('../api/orgApi').TrainingEnrollment) => void;
 }) {
+  const { t } = useTranslation();
   const c = enrollment.course;
   const [completing, setCompleting]       = useState(false);
   const [collapsedModules, setCollapsedModules] = useState<Set<number>>(new Set());
@@ -3588,7 +3610,7 @@ function MemberCourseDetailPage({
             <p className="text-[11px] font-bold text-gray-700">Need Help?</p>
           </div>
           <p className="text-[10.5px] text-gray-400 mb-2 leading-relaxed">Reach out to your buddy, manager or HR team.</p>
-          <a href="mailto:support@gileorg.com"
+          <a href="mailto:support@bahnos.com"
             className="flex items-center gap-1 text-[11px] font-semibold text-gray-700 hover:text-gray-800 transition-colors">
             Contact Support <ChevronRight size={11} />
           </a>
@@ -3641,7 +3663,7 @@ function MemberCourseDetailPage({
                       disabled={completing}
                       className="flex items-center gap-1.5 px-3 py-1.5 text-[12px] font-semibold text-gray-700 bg-gray-50 border border-gray-200 rounded-lg hover:bg-gray-100 disabled:opacity-50 transition-colors"
                     >
-                      <CheckCircle2 size={13} /> {completing ? 'Saving…' : 'Completed'}
+                      <CheckCircle2 size={13} /> {completing ? t('common.saving') : t('common.completed')}
                     </button>
                   ) : (
                     <button
@@ -3649,7 +3671,7 @@ function MemberCourseDetailPage({
                       disabled={completing}
                       className="flex items-center gap-1.5 px-3 py-1.5 text-[12px] font-semibold text-white bg-gray-900 hover:bg-gray-800 rounded-lg disabled:opacity-50 transition-colors"
                     >
-                      <CheckCircle2 size={13} /> {completing ? 'Saving…' : 'Mark Done'}
+                      <CheckCircle2 size={13} /> {completing ? t('common.saving') : 'Mark Done'}
                     </button>
                   )
                 )}
@@ -3986,6 +4008,7 @@ function MemberCourseDetailPage({
 }
 
 function MemberTrainingView() {
+  const { t } = useTranslation();
   const [enrollments, setEnrollments]     = useState<import('../api/orgApi').TrainingEnrollment[]>([]);
   const [loading, setLoading]             = useState(true);
   const [apiError, setApiError]           = useState<string | null>(null);
@@ -4073,10 +4096,10 @@ function MemberTrainingView() {
   );
 
   const TABS: { key: MemberTabKey; label: string; count: number }[] = [
-    { key: 'all',         label: 'All',         count: enrollments.length },
-    { key: 'in_progress', label: 'In Progress',  count: inProgressCnt },
-    { key: 'completed',   label: 'Completed',    count: completedCnt },
-    { key: 'not_started', label: 'Not Started',  count: Math.max(0, totalCourses - completedCnt - inProgressCnt) },
+    { key: 'all',         label: t('common.all'),         count: enrollments.length },
+    { key: 'in_progress', label: t('common.in_progress'), count: inProgressCnt },
+    { key: 'completed',   label: t('common.completed'),   count: completedCnt },
+    { key: 'not_started', label: t('common.not_started'), count: Math.max(0, totalCourses - completedCnt - inProgressCnt) },
   ];
 
   if (loading) {
@@ -4103,7 +4126,7 @@ function MemberTrainingView() {
           onClick={loadData}
           className="px-4 py-2 text-[12px] font-semibold text-gray-700 bg-gray-100 hover:bg-gray-200 border border-gray-200 rounded-lg"
         >
-          Retry
+          {t('common.retry')}
         </button>
       </div>
     );
@@ -4125,7 +4148,7 @@ function MemberTrainingView() {
       <div className="flex items-center justify-between shrink-0">
         <div>
           <div className="flex items-center gap-1.5">
-            <h1 className="text-[16px] font-bold text-gray-900">Training</h1>
+            <h1 className="text-[16px] font-bold text-gray-900">{t('training.title')}</h1>
             <PageHelp title="How Training Works" sections={MEMBER_TRAINING_HELP} />
           </div>
           <p className="text-[12px] text-gray-500 mt-0.5">Your enrolled courses and learning progress</p>
@@ -4138,19 +4161,19 @@ function MemberTrainingView() {
         <div className="flex-1 min-w-0 flex flex-col gap-0">
           {/* Tabs */}
           <div className="flex border-b border-gray-200 bg-white rounded-t-xl overflow-hidden shrink-0">
-            {TABS.map(t => (
+            {TABS.map(memberTab => (
               <button
-                key={t.key}
-                onClick={() => setTab(t.key)}
+                key={memberTab.key}
+                onClick={() => setTab(memberTab.key)}
                 className={`flex items-center gap-1.5 px-4 py-2.5 text-[12px] font-semibold transition-colors border-b-2 ${
-                  tab === t.key
+                  tab === memberTab.key
                     ? 'border-gray-900 text-gray-900'
                     : 'border-transparent text-gray-400 hover:text-gray-700'
                 }`}
               >
-                {t.label}
-                <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${tab === t.key ? 'bg-gray-900 text-white' : 'bg-gray-100 text-gray-400'}`}>
-                  {t.count}
+                {memberTab.label}
+                <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${tab === memberTab.key ? 'bg-gray-900 text-white' : 'bg-gray-100 text-gray-400'}`}>
+                  {memberTab.count}
                 </span>
               </button>
             ))}
@@ -4329,7 +4352,7 @@ function MemberTrainingView() {
             <p className="text-[11px] text-gray-600 leading-relaxed mb-3">
               Contact your program coordinator if you have questions about required trainings or need an extension.
             </p>
-            <a href="mailto:support@gileorg.com"
+            <a href="mailto:support@bahnos.com"
               className="inline-flex items-center gap-1.5 px-3 py-1.5 text-[11.5px] font-semibold text-gray-700 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
               <BookOpen size={11} /> Contact Support
             </a>
@@ -4345,6 +4368,7 @@ function MemberTrainingView() {
 type TabKey = 'all' | 'mandatory' | 'elective' | 'by_dept' | 'by_cat';
 
 export default function OrgTraining() {
+  const { t, i18n } = useTranslation();
   const { isSuperadmin, orgMember, isLoading: orgLoading } = useOrg();
   const canManage = isSuperadmin || !!orgMember?.role.can_manage_members;
 
@@ -4411,7 +4435,7 @@ export default function OrgTraining() {
       c.completion_pct,
       c.total_duration,
       c.pass_score,
-      new Date(c.created_at).toLocaleDateString(),
+      new Date(c.created_at).toLocaleDateString(i18n.language === 'hu' ? 'hu-HU' : i18n.language === 'de' ? 'de-DE' : 'en-GB'),
     ].join(','));
     const csv  = [headers.join(','), ...rows].join('\n');
     const blob = new Blob([csv], { type: 'text/csv' });
@@ -4541,7 +4565,7 @@ export default function OrgTraining() {
   // ── Tabs ───────────────────────────────────────────────────────────────────
 
   const TABS: { key: TabKey; label: string; count?: number }[] = [
-    { key: 'all',      label: 'All Trainings',  count: courses.length },
+    { key: 'all',      label: t('common.all') + ' Trainings',  count: courses.length },
     { key: 'mandatory',label: 'Mandatory',       count: courses.filter(c => c.is_mandatory).length },
     { key: 'elective', label: 'Elective',        count: courses.filter(c => !c.is_mandatory).length },
     { key: 'by_dept',  label: 'By Department' },
@@ -4610,7 +4634,7 @@ export default function OrgTraining() {
         {canManage && (
           <button onClick={() => setCreating(true)}
             className="flex items-center gap-1.5 px-3 py-1.5 text-[12px] font-semibold text-white bg-gray-900 hover:bg-gray-800 rounded-lg transition-colors shrink-0">
-            <Plus size={13} /> New Course
+            <Plus size={13} /> {t('training.new_course')}
           </button>
         )}
       </div>
@@ -4723,7 +4747,7 @@ export default function OrgTraining() {
                       {/* Status + Updated */}
                       <div className="flex flex-col justify-center">
                         <span className={`text-[11.5px] font-medium ${c.is_active ? 'text-gray-700' : 'text-gray-400'}`}>
-                          {c.is_active ? 'Active' : 'Inactive'}
+                          {c.is_active ? t('common.active') : t('common.inactive')}
                         </span>
                         <span className="text-[10.5px] text-gray-400">{timeAgo(c.created_at)}</span>
                       </div>
@@ -4865,8 +4889,8 @@ export default function OrgTraining() {
             <h2 className="text-[14px] font-bold text-gray-900 mb-2">Delete Course?</h2>
             <p className="text-[12.5px] text-gray-500 mb-5">Delete <span className="font-semibold text-gray-700">"{deleting.title}"</span>? All enrollments and progress will be lost.</p>
             <div className="flex justify-end gap-2">
-              <button onClick={() => setDeleting(null)} className="px-4 py-2 text-[12.5px] font-semibold text-gray-600 hover:bg-gray-50 rounded-xl">Cancel</button>
-              <button onClick={handleDelete} className="px-4 py-2 text-[12.5px] font-semibold text-white bg-gray-500 hover:bg-gray-700 rounded-xl">Delete</button>
+              <button onClick={() => setDeleting(null)} className="px-4 py-2 text-[12.5px] font-semibold text-gray-600 hover:bg-gray-50 rounded-xl">{t('common.cancel')}</button>
+              <button onClick={handleDelete} className="px-4 py-2 text-[12.5px] font-semibold text-white bg-gray-500 hover:bg-gray-700 rounded-xl">{t('common.delete')}</button>
             </div>
           </div>
         </div>

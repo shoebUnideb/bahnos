@@ -48,6 +48,7 @@ import WorkspaceSettingsPage    from '../pages/workspace/WorkspaceSettingsPage';
 import WorkspaceTaskDetailPage  from '../pages/workspace/WorkspaceTaskDetailPage';
 import WorkspaceGradebookPage   from '../pages/workspace/WorkspaceGradebookPage';
 import WorkspaceOnboardingPage  from '../pages/workspace/WorkspaceOnboardingPage';
+import WorkspaceCanvasPage      from '../pages/workspace/WorkspaceCanvasPage';
 
 export default function AppRouter() {
   return (
@@ -117,6 +118,7 @@ export default function AppRouter() {
               <Route path="tasks/:taskId" element={<WorkspaceTaskDetailPage />} />
               <Route path="gradebook" element={<WorkspaceGradebookPage />} />
               <Route path="chat"        element={<WorkspaceChatPage />} />
+              <Route path="canvas"      element={<WorkspaceCanvasPage />} />
               <Route path="settings"    element={<WorkspaceSettingsPage />} />
               <Route path="submissions" element={<WorkspaceOnboardingPage />} />
             </Route>

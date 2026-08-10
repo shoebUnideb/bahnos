@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   BookOpen, Play, FileText, GraduationCap, ExternalLink,
   CheckCircle2, Award, ChevronRight, X, Clock,
@@ -49,6 +50,7 @@ function QuizViewer({
   enrollment: TrainingEnrollment;
   onSubmitted: (updated: TrainingEnrollment, feedback: QuizFeedback) => void;
 }) {
+  const { t } = useTranslation();
   const existing: LessonSubmission | null =
     enrollment.lesson_submissions.find(s => s.lesson_id === lesson.id) ?? null;
 
@@ -233,7 +235,7 @@ function QuizViewer({
             : 'bg-gray-100 text-gray-400 cursor-not-allowed'
         }`}
       >
-        {submitting ? 'Submitting…' : 'Submit Quiz'}
+        {submitting ? t('common.submitting') : 'Submit Quiz'}
       </button>
     </div>
   );
@@ -250,6 +252,7 @@ function AssignmentViewer({
   enrollment: TrainingEnrollment;
   onSubmitted: (updated: TrainingEnrollment) => void;
 }) {
+  const { t } = useTranslation();
   const existing = enrollment.lesson_submissions.find(s => s.lesson_id === lesson.id) ?? null;
   const [note, setNote]           = useState('');
   const [file, setFile]           = useState<File | null>(null);
@@ -307,7 +310,7 @@ function AssignmentViewer({
           <div className="flex-1 min-w-0">
             <p className="text-[11px] font-semibold text-gray-400 uppercase tracking-wide">Reference File</p>
             <p className="text-[12.5px] text-gray-700 truncate">
-              {lesson.content_file_url.split('/').pop() ?? 'Download'}
+              {lesson.content_file_url.split('/').pop() ?? t('common.download')}
             </p>
           </div>
           <a
@@ -317,14 +320,14 @@ function AssignmentViewer({
             download
             className="flex items-center gap-1.5 px-3 py-1.5 text-[11.5px] font-semibold text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-100 transition-colors shrink-0"
           >
-            <Download size={12} /> Download
+            <Download size={12} /> {t('common.download')}
           </a>
         </div>
       )}
 
       <div>
         <label className="block text-[12px] font-semibold text-gray-600 mb-1.5">
-          Notes <span className="font-normal text-gray-400">(optional)</span>
+          {t('common.notes')} <span className="font-normal text-gray-400">({t('common.optional')})</span>
         </label>
         <textarea
           rows={4}
@@ -363,7 +366,7 @@ function AssignmentViewer({
         disabled={submitting}
         className="w-full py-3 rounded-xl text-[13.5px] font-bold bg-teal-500 hover:bg-teal-600 text-white transition-colors disabled:opacity-50"
       >
-        {submitting ? 'Submitting…' : 'Submit Assignment'}
+        {submitting ? t('common.submitting') : 'Submit Assignment'}
       </button>
     </div>
   );
@@ -384,6 +387,7 @@ function LessonViewer({
   onComplete: () => void;
   onSubmitted: (updated: TrainingEnrollment, feedback?: QuizFeedback) => void;
 }) {
+  const { t } = useTranslation();
   const [confirmComplete, setConfirmComplete] = useState(false);
 
   const contentUrl    = lesson.content_url || lesson.content_file_url;
@@ -415,7 +419,7 @@ function LessonViewer({
                 </span>
                 <a href={lesson.content_file_url} target="_blank" rel="noopener noreferrer" download
                   className="flex items-center gap-1.5 px-3 py-1.5 text-[11.5px] font-semibold text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-100 transition-colors shrink-0">
-                  <Download size={12} /> Download
+                  <Download size={12} /> {t('common.download')}
                 </a>
               </div>
             )}
@@ -479,7 +483,7 @@ function LessonViewer({
                 </div>
                 <a href={lesson.content_file_url} target="_blank" rel="noopener noreferrer" download
                   className="flex items-center gap-1.5 px-3 py-1.5 text-[11.5px] font-semibold text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-100 transition-colors shrink-0">
-                  <Download size={12} /> Download
+                  <Download size={12} /> {t('common.download')}
                 </a>
               </div>
             )}
@@ -579,13 +583,13 @@ function LessonViewer({
               onClick={() => setConfirmComplete(false)}
               className="text-[12px] font-semibold text-gray-500 hover:text-gray-700 px-3 py-1.5 rounded-lg hover:bg-white"
             >
-              Cancel
+              {t('common.cancel')}
             </button>
             <button
               onClick={() => { setConfirmComplete(false); onComplete(); }}
               className="text-[12px] font-semibold text-white bg-teal-500 hover:bg-teal-600 px-3 py-1.5 rounded-lg"
             >
-              Confirm
+              {t('common.confirm')}
             </button>
           </div>
         </div>
@@ -605,6 +609,8 @@ function CourseViewer({
   onClose: () => void;
   onUpdated: (e: TrainingEnrollment) => void;
 }) {
+  const { i18n } = useTranslation();
+  const locale = i18n.language === 'hu' ? 'hu-HU' : i18n.language === 'de' ? 'de-DE' : 'en-GB';
   const [local, setLocal]           = useState(enrollment);
   const [activeLesson, setActive]   = useState<TrainingLesson | null>(
     enrollment.course.modules[0]?.lessons[0] ?? null
@@ -712,7 +718,7 @@ function CourseViewer({
               <div>
                 <p className="text-[12px] font-bold text-amber-700">Certificate Earned!</p>
                 <p className="text-[10.5px] text-amber-600">
-                  Completed {local.completion_date ? new Date(local.completion_date).toLocaleDateString() : ''}
+                  Completed {local.completion_date ? new Date(local.completion_date).toLocaleDateString(locale) : ''}
                 </p>
               </div>
             </div>
@@ -749,6 +755,7 @@ function EnrollmentCard({
   enrollment: TrainingEnrollment;
   onOpen: () => void;
 }) {
+  const { t } = useTranslation();
   const badge = statusBadge(enrollment.status);
   return (
     <div
@@ -808,6 +815,7 @@ function EnrollmentCard({
 // ── Main Page ──────────────────────────────────────────────────────────────────
 
 export default function OrgLearning() {
+  const { t } = useTranslation();
   const [enrollments, setEnrollments] = useState<TrainingEnrollment[]>([]);
   const [loading, setLoading]         = useState(true);
   const [tab, setTab]                 = useState<TabKey>('all');
@@ -830,9 +838,9 @@ export default function OrgLearning() {
   });
 
   const TABS: { key: TabKey; label: string }[] = [
-    { key: 'all',         label: `All (${enrollments.length})` },
-    { key: 'in_progress', label: `In Progress (${enrollments.filter(e => e.status === 'in_progress' || e.status === 'enrolled').length})` },
-    { key: 'completed',   label: `Completed (${enrollments.filter(e => e.status === 'completed').length})` },
+    { key: 'all',         label: `${t('common.all')} (${enrollments.length})` },
+    { key: 'in_progress', label: `${t('common.in_progress')} (${enrollments.filter(e => e.status === 'in_progress' || e.status === 'enrolled').length})` },
+    { key: 'completed',   label: `${t('common.completed')} (${enrollments.filter(e => e.status === 'completed').length})` },
   ];
 
   if (loading) {
@@ -849,7 +857,7 @@ export default function OrgLearning() {
   return (
     <div>
       <div className="mb-6">
-        <h1 className="text-2xl font-bold text-gray-900 mb-1">My Learning</h1>
+        <h1 className="text-2xl font-bold text-gray-900 mb-1">{t('learning.title')}</h1>
         <p className="text-gray-500 text-sm">Continue your enrolled courses and track progress</p>
       </div>
 

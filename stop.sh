@@ -19,7 +19,7 @@ for f in "$PIDS"/*.pid; do
 done
 
 # Kill any stragglers on the known ports
-for port in 8001 8002 8003; do
+for port in 8001 8002 8003 8004; do
   pid=$(lsof -ti TCP:$port 2>/dev/null) && kill $pid 2>/dev/null && echo "  Killed leftover on :$port" || true
 done
 

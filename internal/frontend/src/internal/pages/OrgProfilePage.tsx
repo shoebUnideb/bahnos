@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { User, Briefcase, Phone, FileText, Plus, X, Check, Users, Camera, Trash2 } from 'lucide-react';
 import { orgApi, type OrgMemberProfile } from '../api/orgApi';
 import { useAuth } from '../../context/AuthContext';
@@ -133,6 +134,7 @@ function Skeleton() {
 // ── Main ──────────────────────────────────────────────────────────────────────
 
 export default function OrgProfilePage() {
+  const { t } = useTranslation();
   const { patchUser } = useAuth();
   const [profile,  setProfile]  = useState<OrgMemberProfile | null>(null);
   const [memberId, setMemberId] = useState<number | null>(null);
@@ -187,9 +189,9 @@ export default function OrgProfilePage() {
         notes,
       });
       setProfile(updated);
-      setMsg({ ok: true, text: 'Profile updated successfully.' });
+      setMsg({ ok: true, text: t('profile.saved') });
     } catch {
-      setMsg({ ok: false, text: 'Failed to save. Please try again.' });
+      setMsg({ ok: false, text: t('profile.error') });
     } finally { setSaving(false); }
   };
 
@@ -230,9 +232,9 @@ export default function OrgProfilePage() {
         <div className="mb-4">
           <div className="flex items-center gap-1.5 mb-0.5">
             <User size={15} className="text-gray-600" />
-            <h1 className="text-[16px] font-bold text-gray-900">My Profile</h1>
+            <h1 className="text-[16px] font-bold text-gray-900">{t('profile.title')}</h1>
           </div>
-          <p className="text-[12px] text-gray-400">Your profile in the GILE Internal Portal.</p>
+          <p className="text-[12px] text-gray-400">{t('profile.subtitle')}</p>
         </div>
         <div className="bg-white border border-gray-200 rounded-xl p-8 text-center">
           <div className="w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center mx-auto mb-3">
@@ -281,9 +283,9 @@ export default function OrgProfilePage() {
         <div>
           <div className="flex items-center gap-1.5 mb-0.5">
             <User size={15} className="text-gray-600" />
-            <h1 className="text-[16px] font-bold text-gray-900">My Profile</h1>
+            <h1 className="text-[16px] font-bold text-gray-900">{t('profile.title')}</h1>
           </div>
-          <p className="text-[12px] text-gray-400">Your profile in the GILE Internal Portal.</p>
+          <p className="text-[12px] text-gray-400">{t('profile.subtitle')}</p>
         </div>
         <div className="flex items-center gap-3 shrink-0">
           {msg && (
@@ -301,7 +303,7 @@ export default function OrgProfilePage() {
             disabled={saving}
             className="px-4 py-2 text-[13px] font-semibold text-white bg-gray-900 hover:bg-gray-800 disabled:opacity-50 rounded-lg transition-colors"
           >
-            {saving ? 'Saving…' : 'Save Changes'}
+            {saving ? t('common.saving') : t('common.save_changes')}
           </button>
         </div>
       </div>
@@ -389,7 +391,7 @@ export default function OrgProfilePage() {
           </SectionCard>
 
           <SectionCard
-            title="About / Notes"
+            title={t('common.notes')}
             description="Anything you'd like the team to know about you."
             icon={<FileText size={13} />}
             className="flex-1"
@@ -483,12 +485,12 @@ export default function OrgProfilePage() {
             className="flex-1"
           >
             <div className="grid grid-cols-2 gap-x-6 gap-y-3">
-              <ReadOnlyField label="Username"   value={`@${u.username}`} />
-              <ReadOnlyField label="Email"      value={u.email} />
-              <ReadOnlyField label="Role"       value={profile.role_name} />
-              <ReadOnlyField label="Department" value={profile.department_name ?? '—'} />
-              <ReadOnlyField label="Status"     value={profile.status.charAt(0).toUpperCase() + profile.status.slice(1)} />
-              <ReadOnlyField label="Joined"     value={joinedDate} />
+              <ReadOnlyField label="Username"               value={`@${u.username}`} />
+              <ReadOnlyField label={t('common.email')}      value={u.email} />
+              <ReadOnlyField label={t('common.role')}       value={profile.role_name} />
+              <ReadOnlyField label={t('common.department')} value={profile.department_name ?? '—'} />
+              <ReadOnlyField label={t('common.status')}     value={profile.status.charAt(0).toUpperCase() + profile.status.slice(1)} />
+              <ReadOnlyField label="Joined"                 value={joinedDate} />
             </div>
             <p className="text-[11px] text-gray-400 mt-3 pt-2.5 border-t border-gray-100">
               To update account details, contact your administrator.
@@ -508,7 +510,7 @@ export default function OrgProfilePage() {
                 <Check size={16} className="text-gray-700" />
               </div>
               <div>
-                <p className="text-[14px] font-bold text-gray-900">Save changes?</p>
+                <p className="text-[14px] font-bold text-gray-900">{t('common.save_changes')}?</p>
                 <p className="text-[12px] text-gray-400 mt-0.5">Your profile will be updated immediately.</p>
               </div>
             </div>
@@ -517,13 +519,13 @@ export default function OrgProfilePage() {
                 onClick={() => setConfirmOpen(false)}
                 className="px-4 py-2 text-[13px] font-semibold text-gray-600 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors"
               >
-                Cancel
+                {t('common.cancel')}
               </button>
               <button
                 onClick={() => { setConfirmOpen(false); handleSave(); }}
                 className="px-4 py-2 text-[13px] font-semibold text-white bg-gray-900 hover:bg-gray-800 rounded-lg transition-colors"
               >
-                Save Changes
+                {t('common.save_changes')}
               </button>
             </div>
           </div>

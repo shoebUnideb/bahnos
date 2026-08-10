@@ -181,4 +181,40 @@ urlpatterns = [
     path('workspaces/<int:pk>/onboarding/questions/<int:qid>/',             api_views.workspace_onboarding_question_detail,  name='api_ws_onboarding_question_detail'),
     path('workspaces/<int:pk>/onboarding/my-response/',                     api_views.workspace_onboarding_my_response,      name='api_ws_onboarding_my_response'),
     path('workspaces/<int:pk>/onboarding/submissions/',                     api_views.workspace_onboarding_submissions,      name='api_ws_onboarding_submissions'),
+
+    # Canvas structure (projects / folders / canvases)
+    path('workspaces/<int:workspace_id>/projects/',                                        api_views.workspace_projects,          name='api_workspace_projects'),
+    path('workspaces/<int:workspace_id>/projects/<int:project_id>/',                       api_views.workspace_project_detail,    name='api_workspace_project_detail'),
+    path('workspaces/<int:workspace_id>/projects/<int:project_id>/folders/',               api_views.project_folders,             name='api_project_folders'),
+    path('workspaces/<int:workspace_id>/projects/<int:project_id>/folders/<int:folder_id>/', api_views.project_folder_detail,     name='api_project_folder_detail'),
+    path('workspaces/<int:workspace_id>/projects/<int:project_id>/folders/<int:folder_id>/canvases/', api_views.folder_canvases,  name='api_folder_canvases'),
+    path('canvas/<int:canvas_id>/',                                                        api_views.canvas_detail,               name='api_canvas_detail'),
+    # Canvas nodes (canvas-scoped)
+    path('canvas/<int:canvas_id>/nodes/',                                                  api_views.canvas_nodes_list,                name='api_canvas_nodes_list'),
+    path('canvas/<int:canvas_id>/nodes/<int:node_id>/',                                    api_views.canvas_node_detail,               name='api_canvas_node_detail'),
+    path('canvas/<int:canvas_id>/nodes/<int:node_id>/link-task/',                          api_views.canvas_node_link_task,            name='api_canvas_node_link_task'),
+    path('canvas/<int:canvas_id>/nodes/<int:node_id>/activity/',                           api_views.canvas_node_activity_list,        name='api_canvas_node_activity'),
+    path('canvas/<int:canvas_id>/nodes/<int:node_id>/comments/',                                          api_views.canvas_node_comments,             name='api_canvas_node_comments'),
+    path('canvas/<int:canvas_id>/nodes/<int:node_id>/comments/<int:comment_id>/',                         api_views.canvas_node_comment_detail,       name='api_canvas_node_comment_detail'),
+    path('canvas/<int:canvas_id>/nodes/<int:node_id>/comments/<int:comment_id>/reactions/',               api_views.canvas_node_comment_reactions,    name='api_canvas_node_comment_reactions'),
+    path('canvas/<int:canvas_id>/nodes/<int:node_id>/checklist/',                          api_views.canvas_node_checklist,            name='api_canvas_node_checklist'),
+    path('canvas/<int:canvas_id>/nodes/<int:node_id>/checklist/<int:item_id>/',            api_views.canvas_node_checklist_detail,     name='api_canvas_node_checklist_detail'),
+    # Labels
+    path('workspaces/<int:workspace_id>/labels/',                                          api_views.workspace_labels,                 name='api_workspace_labels'),
+    path('workspaces/<int:workspace_id>/labels/<int:label_id>/',                           api_views.workspace_label_detail,           name='api_workspace_label_detail'),
+    path('canvas/<int:canvas_id>/nodes/<int:node_id>/labels/<int:label_id>/',              api_views.canvas_node_label,                name='api_canvas_node_label'),
+    path('canvas/<int:canvas_id>/nodes/<int:node_id>/watchers/',                           api_views.canvas_node_watchers,             name='api_canvas_node_watchers'),
+    path('canvas/<int:canvas_id>/nodes/<int:node_id>/time-logs/',                          api_views.canvas_node_time_logs,            name='api_canvas_node_time_logs'),
+    path('canvas/<int:canvas_id>/nodes/<int:node_id>/time-logs/<int:log_id>/',             api_views.canvas_node_time_log_detail,      name='api_canvas_node_time_log_detail'),
+    path('canvas/<int:canvas_id>/nodes/<int:node_id>/attachments/',                        api_views.canvas_node_attachments,          name='api_canvas_node_attachments'),
+    path('canvas/<int:canvas_id>/nodes/<int:node_id>/attachments/<int:attachment_id>/',    api_views.canvas_node_attachment_detail,    name='api_canvas_node_attachment_detail'),
+    path('canvas/<int:canvas_id>/nodes/<int:node_id>/links/',                              api_views.canvas_node_links,                name='api_canvas_node_links'),
+    path('canvas/<int:canvas_id>/nodes/<int:node_id>/links/<int:link_id>/',                api_views.canvas_node_link_detail,          name='api_canvas_node_link_detail'),
+    path('canvas/<int:canvas_id>/nodes/<int:node_id>/resources/',                          api_views.canvas_node_resources,            name='api_canvas_node_resources'),
+    path('canvas/<int:canvas_id>/nodes/<int:node_id>/resources/<int:resource_id>/',        api_views.canvas_node_resource_detail,      name='api_canvas_node_resource_detail'),
+    # Node statuses (workspace-level + canvas overrides)
+    path('workspaces/<int:pk>/statuses/',                                                  api_views.workspace_node_statuses,          name='api_workspace_node_statuses'),
+    path('workspaces/<int:pk>/statuses/<int:sid>/',                                        api_views.workspace_node_status_detail,     name='api_workspace_node_status_detail'),
+    # Cross-canvas workspace-scoped node search
+    path('workspaces/<int:workspace_id>/nodes/',                                           api_views.workspace_nodes_search,           name='api_workspace_nodes_search'),
 ]

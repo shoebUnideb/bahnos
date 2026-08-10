@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { Bell, X, CheckCheck, Trash2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import apiClient from '../../api/apiClient';
 import { relativeTime } from '../../utils/time';
 
@@ -68,6 +69,7 @@ const TYPE_EMOJI: Record<string, string> = {
 
 export default function OrgNotificationBell() {
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const [open, setOpen]     = useState(false);
   const [notifs, setNotifs] = useState<OrgNotif[]>([]);
   const [unread, setUnread] = useState(0);
@@ -132,7 +134,7 @@ export default function OrgNotificationBell() {
       <button
         onClick={handleOpen}
         className="relative p-2 rounded-md text-gray-500 hover:bg-gray-100 hover:text-gray-800 transition-colors"
-        title="Internal notifications"
+        title={t('notifications.internal_notifications')}
       >
         <Bell size={15} />
         {unread > 0 && (
@@ -146,7 +148,7 @@ export default function OrgNotificationBell() {
         <div className="absolute right-0 top-full mt-2 w-[380px] bg-white rounded-2xl shadow-2xl border border-gray-100 z-50 overflow-hidden">
           {/* Header */}
           <div className="px-5 pt-4 pb-3 flex items-center justify-between border-b border-gray-100">
-            <p className="text-[15px] font-bold text-gray-900">Notifications</p>
+            <p className="text-[15px] font-bold text-gray-900">{t('notifications.title')}</p>
             <div className="flex items-center gap-2">
               {unread > 0 && (
                 <button
@@ -157,7 +159,7 @@ export default function OrgNotificationBell() {
                   }}
                   className="flex items-center gap-1 text-[12px] font-medium text-teal-600 hover:text-teal-700 hover:underline"
                 >
-                  <CheckCheck size={12} /> Mark all read
+                  <CheckCheck size={12} /> {t('notifications.mark_all_read')}
                 </button>
               )}
               {hasRead && (
@@ -165,7 +167,7 @@ export default function OrgNotificationBell() {
                   onClick={clearRead}
                   className="flex items-center gap-1 text-[12px] font-medium text-gray-400 hover:text-red-500 transition-colors"
                 >
-                  <Trash2 size={11} /> Clear read
+                  <Trash2 size={11} /> {t('notifications.clear_read')}
                 </button>
               )}
             </div>
@@ -178,8 +180,8 @@ export default function OrgNotificationBell() {
                 <div className="w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center mb-3">
                   <Bell size={20} className="text-gray-300" />
                 </div>
-                <p className="text-[13.5px] font-semibold text-gray-700">All caught up</p>
-                <p className="text-[12px] text-gray-400 mt-1">Internal portal activity will appear here</p>
+                <p className="text-[13.5px] font-semibold text-gray-700">{t('notifications.all_caught_up')}</p>
+                <p className="text-[12px] text-gray-400 mt-1">{t('notifications.empty_body')}</p>
               </div>
             ) : notifs.map(n => (
               <div
@@ -212,7 +214,7 @@ export default function OrgNotificationBell() {
                 <button
                   onClick={e => dismiss(e, n.id)}
                   className="shrink-0 mt-0.5 p-1 rounded-md text-gray-300 hover:text-red-500 hover:bg-red-50 opacity-0 group-hover:opacity-100 transition-all"
-                  title="Dismiss"
+                  title={t('notifications.dismiss')}
                 >
                   <X size={13} />
                 </button>

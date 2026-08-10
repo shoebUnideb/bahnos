@@ -1,0 +1,40 @@
+Critical
+
+XSS risk — OrgTraining.tsx renders lesson/embed content via dangerouslySetInnerHTML without sanitization. Some paths in WorkspaceFeed.tsx also bypass the sanitizeHtml utility.
+
+Hardcoded test credentials in LoginPage.tsx — QUICK_LOGINS with admin/mentor/student passwords is committed in source. Must be removed before any public deployment.
+
+Architectural
+
+Monolithic components — CreateTaskModal.tsx (624 lines, 29+ useState hooks), SubmissionDrawer.tsx (654 lines). These are doing too many jobs and are very hard to maintain or test.
+
+No memoization in Contexts — WorkspaceContext, AuthContext, ThemeContext create new object references on every render, causing unnecessary re-renders across all consumers.
+
+Prop drilling — SubmissionDrawer and task detail tabs pass 6+ callbacks down through multiple layers without any abstraction.
+
+No pagination/virtualization — everything loads at once. Large workspaces (many messages, tasks, resources) will get slow fast.
+
+Consistency / Quality
+
+Inconsistent error handling — useApi returns a plain string; some contexts use a boolean error flag; apiClient silently swallows JSON parse failures. No way to distinguish a 400 from a network error.
+
+Mixed fetch patterns — some components use useApi, others use raw .then().catch() chains (e.g. CreateTaskModal). No single convention.
+
+Duplicate logic — file type detection, date formatting helpers, and permission checks are copy-pasted across files instead of living in shared utils.
+
+Loose typing — AuthContext.buildUser() silently casts undefined fields; many types/index.ts fields are optional (?) without clear intent.
+
+UX / Accessibility
+
+No ARIA labels, no focus trap in modals, no keyboard nav — basically zero accessibility work done. Screen readers and keyboard-only users are broken throughout.
+
+Buttons not disabled during async operations — modals can be spam-submitted while a request is in flight.
+
+No loading skeletons — page transitions show blank space or spinners with no structure, making the app feel slow.
+
+Most impactful quick wins: fix the XSS paths, remove the test credentials, disable submit buttons during loading, and add useMemo/useCallback to contexts. The architectural stuff (splitting mega-components, consistent error handling) is a longer project
+
+
+
+
+now lets talk about this how do an organisation request this whole system software that themseleves which will includes this whole organisartion, a complete package by a sending a book etc. like other main stream software enterprize do it

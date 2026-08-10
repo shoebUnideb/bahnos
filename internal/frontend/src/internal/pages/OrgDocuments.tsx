@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { createPortal } from 'react-dom';
 import { Link, useNavigate } from 'react-router-dom';
 import {
@@ -122,6 +123,7 @@ function DocActions({ doc, onUploaded, onSigned, compact = false }: {
   onSigned:   (d: MemberDocument) => void;
   compact?: boolean;
 }) {
+  const { t } = useTranslation();
   const [uploading, setUploading]     = useState(false);
   const [signing, setSigning]         = useState(false);
   const [confirmSign, setConfirmSign] = useState(false);
@@ -232,11 +234,11 @@ function DocActions({ doc, onUploaded, onSigned, compact = false }: {
             <div className="flex gap-2">
               <button onClick={() => setPendingFile(null)} disabled={uploading}
                 className="flex-1 px-4 py-2.5 text-[13px] font-semibold text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-xl disabled:opacity-60 transition-colors">
-                Cancel
+                {t('common.cancel')}
               </button>
               <button onClick={confirmUpload} disabled={uploading}
                 className="flex-1 px-4 py-2.5 text-[13px] font-semibold text-white bg-gray-900 hover:bg-gray-800 rounded-xl disabled:opacity-60 transition-colors">
-                {uploading ? 'Uploading…' : 'Upload'}
+                {uploading ? t('common.loading') : t('common.upload')}
               </button>
             </div>
           </div>
@@ -264,11 +266,11 @@ function DocActions({ doc, onUploaded, onSigned, compact = false }: {
             <div className="flex gap-2">
               <button onClick={() => setConfirmSign(false)} disabled={signing}
                 className="flex-1 px-4 py-2.5 text-[13px] font-semibold text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-xl disabled:opacity-60 transition-colors">
-                Cancel
+                {t('common.cancel')}
               </button>
               <button onClick={handleSign} disabled={signing}
                 className="flex-1 px-4 py-2.5 text-[13px] font-semibold text-white bg-gray-900 hover:bg-gray-800 rounded-xl disabled:opacity-60 transition-colors">
-                {signing ? 'Signing…' : 'Confirm & Sign'}
+                {signing ? t('common.loading') : t('common.confirm')}
               </button>
             </div>
           </div>
@@ -586,6 +588,7 @@ function AdminDocDetailModal({ doc, onClose, onReviewed }: {
   const [reminding, setReminding]   = useState(false);
   const [reminded, setReminded]     = useState(false);
   const [reviewErr, setReviewErr]   = useState('');
+  const { t } = useTranslation();
 
   const doReview = async (action: 'approve' | 'reject') => {
     setSaving(true); setReviewErr('');
@@ -852,7 +855,7 @@ function AdminDocDetailModal({ doc, onClose, onReviewed }: {
             onClick={() => { setConfirming(null); setNote(''); setReviewErr(''); }}
             className="flex-1 px-4 py-2 text-[13px] font-semibold text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-xl transition-colors"
           >
-            Cancel
+            {t('common.cancel')}
           </button>
           <button
             onClick={() => doReview(confirming)}
@@ -861,7 +864,7 @@ function AdminDocDetailModal({ doc, onClose, onReviewed }: {
               'bg-gray-900 hover:bg-gray-800'
             }`}
           >
-            {saving ? 'Saving…' : isApprove ? 'Yes, Approve' : 'Yes, Reject'}
+            {saving ? t('common.saving') : isApprove ? t('documents.actions.approve') : t('documents.actions.reject')}
           </button>
         </div>
       </div>
@@ -970,20 +973,20 @@ function AdminDocReviewRow({ doc, onReviewed }: {
 
 // ── Assign Document Modal ──────────────────────────────────────────────────────
 
-const CAT_OPTIONS: { value: DocCategory; label: string }[] = [
-  { value: 'required',    label: 'Required' },
-  { value: 'policy',      label: 'Policy' },
-  { value: 'form',        label: 'Form' },
-  { value: 'certificate', label: 'Certificate' },
-  { value: 'agreement',   label: 'Agreement' },
-];
-
 function AssignDocModal({ userId, userName, onClose, onAssigned }: {
   userId:     number;
   userName:   string;
   onClose:    () => void;
   onAssigned: () => void;
 }) {
+  const { t } = useTranslation();
+  const CAT_OPTIONS: { value: DocCategory; label: string }[] = [
+    { value: 'required',    label: 'Required' },
+    { value: 'policy',      label: 'Policy' },
+    { value: 'form',        label: 'Form' },
+    { value: 'certificate', label: 'Certificate' },
+    { value: 'agreement',   label: 'Agreement' },
+  ];
   const [tab, setTab]                         = useState<'template' | 'create'>('template');
 
   // From Template tab
@@ -1332,6 +1335,7 @@ function exportMemberDocsCsv(docs: MemberDocument[], name: string) {
 }
 
 export default function OrgDocuments() {
+  const { t } = useTranslation();
   const { isSuperadmin, canManageMembers } = useOrg();
   const isAdmin = isSuperadmin || canManageMembers;
   const navigate = useNavigate();
@@ -1585,7 +1589,7 @@ export default function OrgDocuments() {
 
           {/* Header */}
           <div>
-            <h1 className="text-[16px] font-bold text-gray-900">Agreements</h1>
+            <h1 className="text-[16px] font-bold text-gray-900">{t('documents.title')}</h1>
             <p className="text-[12px] text-gray-500 mt-0.5">View, sign, and manage your organisation agreements</p>
           </div>
 
@@ -1635,7 +1639,7 @@ export default function OrgDocuments() {
             {pagedDocs.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-20">
                 <FileText size={36} className="text-gray-200 mb-3" />
-                <p className="text-[13px] font-semibold text-gray-600">No agreements found</p>
+                <p className="text-[13px] font-semibold text-gray-600">{t('documents.empty')}</p>
                 <p className="text-[12px] text-gray-400 mt-1">
                   {memberDocSearch || memberDocTypeFilter !== 'all'
                     ? 'Try adjusting your filters.'
@@ -1898,7 +1902,7 @@ export default function OrgDocuments() {
       <div className="flex items-start justify-between">
         <div>
           <div className="flex items-center gap-1.5">
-            <h1 className="text-[16px] font-bold text-gray-900">Agreements</h1>
+            <h1 className="text-[16px] font-bold text-gray-900">{t('documents.title')}</h1>
             <PageHelp title="How Agreements Work" sections={DOCUMENTS_HELP} />
           </div>
           <p className="text-[12px] text-gray-500 mt-0.5">Manage member agreements and track status</p>
@@ -1908,7 +1912,7 @@ export default function OrgDocuments() {
             onClick={() => docApi.exportDocuments().catch(() => {})}
             className="flex items-center gap-1.5 px-3 py-1.5 text-[12.5px] font-semibold text-gray-700 bg-white border border-gray-200 hover:bg-gray-50 rounded-lg transition-colors"
           >
-            <Download size={13} /> Export
+            <Download size={13} /> {t('common.export')}
           </button>
           <Link
             to="/org/doc-templates"
@@ -2419,7 +2423,7 @@ export default function OrgDocuments() {
                 onClick={() => setConfirmDeleteDoc(null)}
                 className="flex-1 px-4 py-2 text-[13px] font-semibold text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-xl transition-colors"
               >
-                Cancel
+                {t('common.cancel')}
               </button>
               <button
                 onClick={() => {
@@ -2429,7 +2433,7 @@ export default function OrgDocuments() {
                 }}
                 className="flex-1 px-4 py-2 text-[13px] font-semibold text-white bg-gray-900 hover:bg-gray-800 rounded-xl transition-colors"
               >
-                Yes, Delete
+                {t('common.delete')}
               </button>
             </div>
           </div>

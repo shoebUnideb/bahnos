@@ -106,7 +106,7 @@ CHANNEL_LAYERS = {
         'CONFIG': {
             'hosts': [config('REDIS_URL', default='redis://127.0.0.1:6379/0')],
             'capacity': 1500,
-            'expiry': 10,
+            'expiry': 60,
         },
     }
 }

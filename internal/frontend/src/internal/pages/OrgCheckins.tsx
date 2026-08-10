@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { CalendarCheck, CheckCircle2, Clock, ChevronDown, ChevronUp } from 'lucide-react';
 import {
   checkinsApi,
@@ -35,21 +36,23 @@ function getPeriodRange(periodType: CheckInPeriod): { start: string; end: string
   }
 }
 
-const WEEKLY_QUESTIONS = [
-  { key: 'went_well',   label: 'What went well this week?' },
-  { key: 'challenges',  label: 'What challenges did you face?' },
-  { key: 'support',     label: 'What support do you need?' },
-  { key: 'feedback',    label: 'Any feedback to share?' },
-];
-const MONTHLY_EXTRA = [
-  { key: 'accomplishments', label: 'What were your biggest accomplishments this month?' },
-  { key: 'goals',           label: 'What are your goals for next month?' },
-];
-
 // ── Past Check-in Card ────────────────────────────────────────────────────────
 
 function PastCheckinCard({ checkin }: { checkin: CheckIn }) {
+  const { t } = useTranslation();
   const [expanded, setExpanded] = useState(false);
+
+  const WEEKLY_QUESTIONS = [
+    { key: 'went_well',   label: 'What went well this week?' },
+    { key: 'challenges',  label: 'What challenges did you face?' },
+    { key: 'support',     label: 'What support do you need?' },
+    { key: 'feedback',    label: 'Any feedback to share?' },
+  ];
+  const MONTHLY_EXTRA = [
+    { key: 'accomplishments', label: 'What were your biggest accomplishments this month?' },
+    { key: 'goals',           label: 'What are your goals for next month?' },
+  ];
+
   const questions = checkin.period_type === 'weekly'
     ? WEEKLY_QUESTIONS
     : [...WEEKLY_QUESTIONS, ...MONTHLY_EXTRA];
@@ -78,8 +81,8 @@ function PastCheckinCard({ checkin }: { checkin: CheckIn }) {
             <p className="text-[11.5px] text-gray-400">
               Submitted {new Date(checkin.submitted_at).toLocaleDateString()} ·{' '}
               {checkin.reviewed_at
-                ? <span className="text-emerald-600">Reviewed</span>
-                : <span className="text-gray-400">Pending Review</span>
+                ? <span className="text-emerald-600">{t('checkins.status.approved')}</span>
+                : <span className="text-gray-400">{t('checkins.status.pending')}</span>
               }
             </p>
           </div>
@@ -112,10 +115,23 @@ function AdminCheckinRow({
   checkin: CheckIn;
   onReviewed: (updated: CheckIn) => void;
 }) {
+  const { t } = useTranslation();
   const [confirming, setConfirming] = useState(false);
   const [saving, setSaving]         = useState(false);
   const [reviewErr, setReviewErr]   = useState('');
   const [expanded, setExpanded]     = useState(false);
+
+  const WEEKLY_QUESTIONS = [
+    { key: 'went_well',   label: 'What went well this week?' },
+    { key: 'challenges',  label: 'What challenges did you face?' },
+    { key: 'support',     label: 'What support do you need?' },
+    { key: 'feedback',    label: 'Any feedback to share?' },
+  ];
+  const MONTHLY_EXTRA = [
+    { key: 'accomplishments', label: 'What were your biggest accomplishments this month?' },
+    { key: 'goals',           label: 'What are your goals for next month?' },
+  ];
+
   const questions = checkin.period_type === 'weekly'
     ? WEEKLY_QUESTIONS
     : [...WEEKLY_QUESTIONS, ...MONTHLY_EXTRA];
@@ -143,8 +159,8 @@ function AdminCheckinRow({
                 {checkin.period_type === 'weekly' ? 'Weekly' : 'Monthly'}
               </span>
               {checkin.reviewed_at
-                ? <span className="text-[10.5px] font-semibold text-emerald-600 flex items-center gap-0.5"><CheckCircle2 size={10} /> Reviewed</span>
-                : <span className="text-[10.5px] text-gray-400">Pending Review</span>
+                ? <span className="text-[10.5px] font-semibold text-emerald-600 flex items-center gap-0.5"><CheckCircle2 size={10} /> {t('checkins.status.approved')}</span>
+                : <span className="text-[10.5px] text-gray-400">{t('checkins.status.pending')}</span>
               }
             </div>
             <p className="text-[13px] font-semibold text-gray-900">{checkin.member_name}</p>
@@ -156,7 +172,7 @@ function AdminCheckinRow({
             onClick={() => setExpanded(e => !e)}
             className="shrink-0 text-[12px] font-semibold text-teal-600 hover:text-teal-700 flex items-center gap-1"
           >
-            {expanded ? 'Hide' : 'View'} {expanded ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
+            {expanded ? 'Hide' : t('common.view')} {expanded ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
           </button>
         </div>
 
@@ -180,13 +196,13 @@ function AdminCheckinRow({
                 <div className="flex items-center justify-between gap-3">
                   <p className="text-[12.5px] text-teal-800 font-medium">Mark this check-in as reviewed?</p>
                   <div className="flex items-center gap-2 shrink-0">
-                    <button onClick={() => { setConfirming(false); setReviewErr(''); }} disabled={saving} className="px-3 py-1.5 text-[12px] font-semibold text-gray-600 hover:bg-white rounded-lg disabled:opacity-60">Cancel</button>
+                    <button onClick={() => { setConfirming(false); setReviewErr(''); }} disabled={saving} className="px-3 py-1.5 text-[12px] font-semibold text-gray-600 hover:bg-white rounded-lg disabled:opacity-60">{t('common.cancel')}</button>
                     <button
                       onClick={doReview}
                       disabled={saving}
                       className="px-3 py-1.5 text-[12px] font-semibold text-white bg-teal-500 hover:bg-teal-600 disabled:opacity-60 rounded-lg"
                     >
-                      {saving ? 'Saving…' : 'Confirm'}
+                      {saving ? t('common.saving') : t('common.confirm')}
                     </button>
                   </div>
                 </div>
@@ -197,7 +213,7 @@ function AdminCheckinRow({
                 onClick={() => setConfirming(true)}
                 className="flex items-center gap-1.5 px-3 py-1.5 text-[12px] font-semibold text-teal-700 bg-teal-50 hover:bg-teal-100 border border-teal-200 rounded-xl"
               >
-                <CheckCircle2 size={12} /> Mark as Reviewed
+                <CheckCircle2 size={12} /> {t('checkins.review')}
               </button>
             )}
           </div>
@@ -216,7 +232,20 @@ function CheckinForm({
   periodType: CheckInPeriod;
   onSubmitted: (c: CheckIn) => void;
 }) {
+  const { t } = useTranslation();
   const range = getPeriodRange(periodType);
+
+  const WEEKLY_QUESTIONS = [
+    { key: 'went_well',   label: 'What went well this week?' },
+    { key: 'challenges',  label: 'What challenges did you face?' },
+    { key: 'support',     label: 'What support do you need?' },
+    { key: 'feedback',    label: 'Any feedback to share?' },
+  ];
+  const MONTHLY_EXTRA = [
+    { key: 'accomplishments', label: 'What were your biggest accomplishments this month?' },
+    { key: 'goals',           label: 'What are your goals for next month?' },
+  ];
+
   const questions = periodType === 'weekly'
     ? WEEKLY_QUESTIONS
     : [...WEEKLY_QUESTIONS, ...MONTHLY_EXTRA];
@@ -280,7 +309,7 @@ function CheckinForm({
           disabled={submitting}
           className="w-full py-2.5 text-[13px] font-semibold text-white bg-teal-500 hover:bg-teal-600 disabled:opacity-60 rounded-xl transition-colors"
         >
-          Submit Check-in
+          {t('checkins.new_checkin')}
         </button>
       ) : (
         <div className="px-3 py-2.5 bg-teal-50 border border-teal-100 rounded-xl space-y-2">
@@ -294,10 +323,10 @@ function CheckinForm({
               disabled={submitting}
               className="px-3 py-1.5 text-[12px] font-semibold text-white bg-teal-500 hover:bg-teal-600 disabled:opacity-60 rounded-lg"
             >
-              {submitting ? 'Submitting…' : 'Confirm'}
+              {submitting ? t('common.submitting') : t('common.confirm')}
             </button>
             <button onClick={() => setConfirm(false)} className="px-3 py-1.5 text-[12px] font-semibold text-gray-600 hover:bg-gray-100 rounded-lg">
-              Cancel
+              {t('common.cancel')}
             </button>
           </div>
         </div>
@@ -309,6 +338,7 @@ function CheckinForm({
 // ── Main Page ─────────────────────────────────────────────────────────────────
 
 export default function OrgCheckins() {
+  const { t } = useTranslation();
   const { isSuperadmin, canManageMembers } = useOrg();
   const isAdmin = isSuperadmin || canManageMembers;
 
@@ -350,7 +380,7 @@ export default function OrgCheckins() {
   return (
     <div>
       <div className="mb-6">
-        <h1 className="text-2xl font-bold text-gray-900 mb-1">Check-ins</h1>
+        <h1 className="text-2xl font-bold text-gray-900 mb-1">{t('checkins.title')}</h1>
         <p className="text-gray-500 text-sm">
           {isAdmin ? 'Review member check-ins and reflections' : 'Share your weekly or monthly reflections'}
         </p>
@@ -404,7 +434,7 @@ export default function OrgCheckins() {
             <div className="w-16 h-16 rounded-2xl bg-teal-50 flex items-center justify-center mb-4">
               <CalendarCheck size={28} className="text-teal-400" />
             </div>
-            <p className="text-[15px] font-semibold text-gray-700">No check-ins yet</p>
+            <p className="text-[15px] font-semibold text-gray-700">{t('checkins.empty')}</p>
             <p className="text-[13px] text-gray-400 mt-1">
               {!isAdmin ? 'Submit your first check-in using the form above.' : ''}
             </p>

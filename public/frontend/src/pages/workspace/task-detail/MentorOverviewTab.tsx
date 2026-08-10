@@ -1,10 +1,12 @@
 import { useState, useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   CheckCircle, Circle, Award, Users, Download, FileText,
-  ChevronRight, Check, Send,
+  ChevronRight, Check, Send, GitBranch,
 } from 'lucide-react';
 import { useApi } from '../../../hooks/useApi';
 import { workspacesApi } from '../../../api/workspaces';
+import { nodesApi } from '../../../api/nodes';
 import type { WorkspaceTask, TaskReport, Gradebook, GradebookCellScore } from '../../../types';
 import { MultiSegmentDonut } from '../../../components/workspace/task/MultiSegmentDonut';
 
@@ -14,9 +16,10 @@ const fmtDate = (d: string | null | undefined) =>
 const TYPE_LABEL_MAP: Record<string, string> = { assignment: 'Assignment', project: 'Project', resource: 'Resource', quiz: 'Quiz' };
 
 export function MentorOverviewTab({
-  workspaceId, task, workspaceName, onViewSubmissions, onViewReports,
+  workspaceId, workspaceSlug, task, workspaceName, onViewSubmissions, onViewReports,
 }: {
   workspaceId: number;
+  workspaceSlug: string;
   task: WorkspaceTask;
   workspaceName: string;
   onViewSubmissions: () => void;
@@ -24,6 +27,8 @@ export function MentorOverviewTab({
 }) {
   const { data: report }    = useApi<TaskReport>(() => workspacesApi.getTaskReport(workspaceId, task.id), [workspaceId, task.id]);
   const { data: gradebook } = useApi<Gradebook>(() => workspacesApi.getGradebook(workspaceId), [workspaceId]);
+  const { data: linkedNodes } = useApi(() => nodesApi.listByTask(workspaceId, task.id), [workspaceId, task.id]);
+  const navigate = useNavigate();
 
   const rubricTotal = (task.rubric_criteria ?? []).reduce((s, c) => s + c.max_points, 0);
   const hasRubric   = rubricTotal > 0;
@@ -382,6 +387,44 @@ export function MentorOverviewTab({
               </a>
             </div>
           </div>
+
+          {/* Canvas nodes linked to this task */}
+          {linkedNodes && linkedNodes.length > 0 && (
+            <div className="bg-white border border-gray-200 rounded-xl p-5">
+              <div className="flex items-center gap-2 mb-3">
+                <GitBranch size={14} className="text-gray-500" />
+                <p className="text-[13px] font-bold text-gray-900">Canvas Nodes</p>
+                <span className="ml-auto text-[11px] bg-gray-100 text-gray-500 rounded-full px-2 py-0.5">
+                  {linkedNodes.length}
+                </span>
+              </div>
+              <div className="space-y-1.5">
+                {linkedNodes.map(n => (
+                  <button
+                    key={n.id}
+                    onClick={() => navigate(`/w/${workspaceSlug}/canvas?node=${n.id}`)}
+                    className="w-full flex items-center gap-2.5 px-2 py-2 rounded-lg hover:bg-gray-50 text-left transition-colors group"
+                  >
+                    <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                      n.status === 'done' ? 'bg-green-500' :
+                      n.status === 'in_progress' ? 'bg-blue-500' :
+                      n.status === 'blocked' ? 'bg-red-500' : 'bg-gray-300'
+                    }`} />
+                    <span className="text-[12.5px] text-gray-700 flex-1 truncate group-hover:text-gray-900">
+                      {n.title}
+                    </span>
+                    <ChevronRight size={12} className="text-gray-300 group-hover:text-gray-500 shrink-0" />
+                  </button>
+                ))}
+              </div>
+              <button
+                onClick={() => navigate(`/w/${workspaceSlug}/canvas`)}
+                className="mt-3 w-full text-center text-[12px] text-primary-600 hover:text-primary-800 font-medium"
+              >
+                Open Canvas →
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </div>

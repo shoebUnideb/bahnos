@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import {
   BookOpen, Plus, Pencil, Trash2, Copy, X, Settings2,
   Info, FileText, Upload, CheckCircle2, Calendar,
@@ -18,10 +19,6 @@ import {
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
-const TASK_TYPE_LABELS: Record<TaskType, string> = {
-  info: 'Information', form: 'Form', upload: 'Upload',
-  approval: 'Approval', meeting: 'Meeting',
-};
 const TASK_TYPE_COLORS: Record<TaskType, string> = {
   info: 'bg-blue-50 text-blue-700', form: 'bg-purple-50 text-purple-700',
   upload: 'bg-amber-50 text-amber-700', approval: 'bg-emerald-50 text-emerald-700',
@@ -30,10 +27,6 @@ const TASK_TYPE_COLORS: Record<TaskType, string> = {
 const TASK_TYPE_ICONS: Record<TaskType, React.ReactNode> = {
   info: <Info size={13} />, form: <FileText size={13} />, upload: <Upload size={13} />,
   approval: <CheckCircle2 size={13} />, meeting: <Calendar size={13} />,
-};
-const ASSIGNEE_LABELS: Record<AssigneeType, string> = {
-  new_hire: 'New Hire', manager: 'Manager', buddy: 'Buddy',
-  hr: 'HR', it: 'IT', dept_admin: 'Dept Admin',
 };
 
 const CATEGORY_OPTIONS = ['General', 'Internship', 'Volunteer', 'Leadership', 'Offboarding', 'Technical', 'Remote'];
@@ -64,6 +57,22 @@ function TaskModal({
   templateId: number;
   nextOrder: number;
 }) {
+  const { t } = useTranslation();
+  const TASK_TYPE_LABELS: Record<TaskType, string> = {
+    info: t('task_templates.type_info', 'Information'),
+    form: t('task_templates.type_form', 'Form'),
+    upload: t('common.upload', 'Upload'),
+    approval: t('task_templates.type_approval', 'Approval'),
+    meeting: t('task_templates.type_meeting', 'Meeting'),
+  };
+  const ASSIGNEE_LABELS: Record<AssigneeType, string> = {
+    new_hire: t('task_templates.assignee_new_hire', 'New Hire'),
+    manager: t('task_templates.assignee_manager', 'Manager'),
+    buddy: t('task_templates.assignee_buddy', 'Buddy'),
+    hr: t('task_templates.assignee_hr', 'HR'),
+    it: t('task_templates.assignee_it', 'IT'),
+    dept_admin: t('task_templates.assignee_dept_admin', 'Dept Admin'),
+  };
   const editing = !!item;
   const [title, setTitle]             = useState(item?.title ?? '');
   const [desc, setDesc]               = useState(item?.description ?? '');
@@ -120,7 +129,7 @@ function TaskModal({
     <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 backdrop-blur-sm">
       <div className="bg-white rounded-2xl shadow-2xl border border-gray-100 w-[540px] max-h-[90vh] overflow-y-auto p-6">
         <div className="flex items-center justify-between mb-5">
-          <h3 className="text-[15px] font-bold text-gray-900">{editing ? 'Edit Task' : 'Add Task'}</h3>
+          <h3 className="text-[15px] font-bold text-gray-900">{editing ? t('task_templates.edit_task', 'Edit Task') : t('task_templates.add_task', 'Add Task')}</h3>
           <button onClick={onClose} className="p-1.5 rounded-lg text-gray-400 hover:bg-gray-100"><X size={15} /></button>
         </div>
         <div className="space-y-4">
@@ -245,10 +254,10 @@ function TaskModal({
         {error && <p className="mt-3 text-[12.5px] text-red-600 bg-red-50 px-3 py-2 rounded-lg">{error}</p>}
         <div className="flex gap-2.5 mt-5">
           <button onClick={onClose}
-            className="flex-1 px-4 py-2 text-[13px] font-semibold text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-xl">Cancel</button>
+            className="flex-1 px-4 py-2 text-[13px] font-semibold text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-xl">{t('common.cancel')}</button>
           <button onClick={handleSave} disabled={saving}
             className="flex-1 px-4 py-2 text-[13px] font-semibold text-white bg-teal-600 hover:bg-teal-700 rounded-xl disabled:opacity-50">
-            {saving ? 'Saving...' : editing ? 'Save Changes' : 'Add Task'}
+            {saving ? t('common.saving') : editing ? t('common.save_changes') : t('task_templates.add_task', 'Add Task')}
           </button>
         </div>
       </div>
@@ -408,6 +417,7 @@ function TemplateModal({ tmpl, departments, onClose, onSaved }: {
   tmpl: OnboardingTemplate | null; departments: Department[];
   onClose: () => void; onSaved: (t: OnboardingTemplate) => void;
 }) {
+  const { t } = useTranslation();
   const editing = !!tmpl;
   const [name, setName]       = useState(tmpl?.name ?? '');
   const [desc, setDesc]       = useState(tmpl?.description ?? '');
@@ -446,7 +456,7 @@ function TemplateModal({ tmpl, departments, onClose, onSaved }: {
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
       <div className="bg-white rounded-2xl shadow-2xl border border-gray-100 w-[520px] max-h-[90vh] overflow-y-auto p-6">
         <div className="flex items-center justify-between mb-5">
-          <h3 className="text-[16px] font-bold text-gray-900">{editing ? 'Edit Template' : 'Create Template'}</h3>
+          <h3 className="text-[16px] font-bold text-gray-900">{editing ? t('task_templates.edit_template', 'Edit Template') : t('task_templates.create_template', 'Create Template')}</h3>
           <button onClick={onClose} className="p-1.5 rounded-lg text-gray-400 hover:bg-gray-100"><X size={16} /></button>
         </div>
         <div className="space-y-4">
@@ -521,10 +531,10 @@ function TemplateModal({ tmpl, departments, onClose, onSaved }: {
         </div>
         {error && <p className="mt-3 text-[12.5px] text-red-600 bg-red-50 px-3 py-2 rounded-lg">{error}</p>}
         <div className="flex gap-2.5 mt-5">
-          <button onClick={onClose} className="flex-1 px-4 py-2 text-[13px] font-semibold text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-xl">Cancel</button>
+          <button onClick={onClose} className="flex-1 px-4 py-2 text-[13px] font-semibold text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-xl">{t('common.cancel')}</button>
           <button onClick={handleSave} disabled={saving}
             className="flex-1 px-4 py-2 text-[13px] font-semibold text-white bg-teal-600 hover:bg-teal-700 rounded-xl disabled:opacity-50">
-            {saving ? 'Saving...' : editing ? 'Save Changes' : 'Create'}
+            {saving ? t('common.saving') : editing ? t('common.save_changes') : t('common.create')}
           </button>
         </div>
       </div>
@@ -542,6 +552,22 @@ function TaskRow({
   onDelete: (id: number) => void; onFormBuilder: (t: TaskTemplateItem) => void;
   deleting: number | null;
 }) {
+  const { t } = useTranslation();
+  const TASK_TYPE_LABELS: Record<TaskType, string> = {
+    info: t('task_templates.type_info', 'Information'),
+    form: t('task_templates.type_form', 'Form'),
+    upload: t('common.upload', 'Upload'),
+    approval: t('task_templates.type_approval', 'Approval'),
+    meeting: t('task_templates.type_meeting', 'Meeting'),
+  };
+  const ASSIGNEE_LABELS: Record<AssigneeType, string> = {
+    new_hire: t('task_templates.assignee_new_hire', 'New Hire'),
+    manager: t('task_templates.assignee_manager', 'Manager'),
+    buddy: t('task_templates.assignee_buddy', 'Buddy'),
+    hr: t('task_templates.assignee_hr', 'HR'),
+    it: t('task_templates.assignee_it', 'IT'),
+    dept_admin: t('task_templates.assignee_dept_admin', 'Dept Admin'),
+  };
   return (
     <div className="bg-gray-50 rounded-xl border border-gray-200 p-3.5 flex items-start gap-3">
       <div className="flex flex-col gap-0.5 mt-0.5 shrink-0">
@@ -599,6 +625,22 @@ function ModalTaskCard({
   onDelete: (id: number) => void; onFormBuilder: (t: TaskTemplateItem) => void;
   deleting: number | null;
 }) {
+  const { t } = useTranslation();
+  const TASK_TYPE_LABELS: Record<TaskType, string> = {
+    info: t('task_templates.type_info', 'Information'),
+    form: t('task_templates.type_form', 'Form'),
+    upload: t('common.upload', 'Upload'),
+    approval: t('task_templates.type_approval', 'Approval'),
+    meeting: t('task_templates.type_meeting', 'Meeting'),
+  };
+  const ASSIGNEE_LABELS: Record<AssigneeType, string> = {
+    new_hire: t('task_templates.assignee_new_hire', 'New Hire'),
+    manager: t('task_templates.assignee_manager', 'Manager'),
+    buddy: t('task_templates.assignee_buddy', 'Buddy'),
+    hr: t('task_templates.assignee_hr', 'HR'),
+    it: t('task_templates.assignee_it', 'IT'),
+    dept_admin: t('task_templates.assignee_dept_admin', 'Dept Admin'),
+  };
   const [menuOpen, setMenuOpen]           = useState(false);
   const [menuPos, setMenuPos]             = useState({ top: 0, left: 0 });
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -638,7 +680,7 @@ function ModalTaskCard({
         <div className="w-7 h-7 rounded-lg bg-teal-100 flex items-center justify-center shrink-0">
           <Pencil size={13} className="text-teal-600" />
         </div>
-        Edit Task
+        {t('task_templates.edit_task', 'Edit Task')}
       </button>
       {task.task_type === 'form' && (
         <button onClick={() => act(() => onFormBuilder(task))}
@@ -646,7 +688,7 @@ function ModalTaskCard({
           <div className="w-7 h-7 rounded-lg bg-purple-100 flex items-center justify-center shrink-0">
             <ListChecks size={13} className="text-purple-600" />
           </div>
-          Build Form Questions
+          {t('task_templates.build_form_questions', 'Build Form Questions')}
         </button>
       )}
       {idx > 0 && (
@@ -655,7 +697,7 @@ function ModalTaskCard({
           <div className="w-7 h-7 rounded-lg bg-gray-100 flex items-center justify-center shrink-0">
             <ChevronUp size={13} className="text-gray-500" />
           </div>
-          Move Up
+          {t('task_templates.move_up', 'Move Up')}
         </button>
       )}
       {idx < total - 1 && (
@@ -664,7 +706,7 @@ function ModalTaskCard({
           <div className="w-7 h-7 rounded-lg bg-gray-100 flex items-center justify-center shrink-0">
             <ChevronDown size={13} className="text-gray-500" />
           </div>
-          Move Down
+          {t('task_templates.move_down', 'Move Down')}
         </button>
       )}
       <div className="my-1.5 border-t border-gray-100" />
@@ -686,8 +728,8 @@ function ModalTaskCard({
             <Trash2 size={18} className="text-red-500" />
           </div>
           <div>
-            <p className="text-[14px] font-bold text-gray-900">Delete this task?</p>
-            <p className="text-[12px] text-gray-500 mt-0.5">This action cannot be undone.</p>
+            <p className="text-[14px] font-bold text-gray-900">{t('task_templates.delete_task_title', 'Delete this task?')}</p>
+            <p className="text-[12px] text-gray-500 mt-0.5">{t('confirm_dialog.default_body', 'This action cannot be undone.')}</p>
           </div>
         </div>
         <div className="bg-gray-50 rounded-lg px-3 py-2 mb-4">
@@ -696,12 +738,12 @@ function ModalTaskCard({
         <div className="flex gap-2">
           <button onClick={() => setConfirmDelete(false)}
             className="flex-1 py-2 rounded-lg border border-gray-200 text-[12.5px] font-semibold text-gray-600 hover:bg-gray-50 transition-colors">
-            Cancel
+            {t('common.cancel')}
           </button>
           <button onClick={() => { setConfirmDelete(false); onDelete(task.id); }}
             disabled={deleting === task.id}
             className="flex-1 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white text-[12.5px] font-semibold disabled:opacity-50 transition-colors">
-            {deleting === task.id ? 'Deleting…' : 'Delete'}
+            {deleting === task.id ? t('task_templates.deleting', 'Deleting…') : t('common.delete')}
           </button>
         </div>
       </div>
@@ -1016,6 +1058,7 @@ function TasksPanel({ template, onClose, onTemplateUpdated }: {
 function DeleteConfirm({ tmpl, onClose, onDeleted }: {
   tmpl: OnboardingTemplate; onClose: () => void; onDeleted: () => void;
 }) {
+  const { t } = useTranslation();
   const [deleting, setDeleting] = useState(false);
   const [error, setError]       = useState('');
 
@@ -1036,17 +1079,17 @@ function DeleteConfirm({ tmpl, onClose, onDeleted }: {
             <AlertCircle size={18} className="text-red-500" />
           </div>
           <div>
-            <p className="text-[15px] font-bold text-gray-900">Delete template?</p>
-            <p className="text-[12.5px] text-gray-500 mt-0.5">This cannot be undone.</p>
+            <p className="text-[15px] font-bold text-gray-900">{t('task_templates.delete_template_title', 'Delete template?')}</p>
+            <p className="text-[12.5px] text-gray-500 mt-0.5">{t('confirm_dialog.default_body', 'This cannot be undone.')}</p>
           </div>
         </div>
         <p className="text-[13px] text-gray-600 mb-4">You are about to delete <strong>{tmpl.name}</strong>.</p>
         {error && <p className="text-[12.5px] text-red-600 bg-red-50 px-3 py-2 rounded-lg mb-4">{error}</p>}
         <div className="flex gap-2.5">
-          <button onClick={onClose} className="flex-1 py-2 text-[13px] font-semibold text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-xl">Cancel</button>
+          <button onClick={onClose} className="flex-1 py-2 text-[13px] font-semibold text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-xl">{t('common.cancel')}</button>
           <button onClick={handle} disabled={deleting}
             className="flex-1 py-2 text-[13px] font-semibold text-white bg-red-500 hover:bg-red-600 rounded-xl disabled:opacity-50">
-            {deleting ? 'Deleting...' : 'Delete'}
+            {deleting ? t('task_templates.deleting', 'Deleting...') : t('common.delete')}
           </button>
         </div>
       </div>
@@ -1063,6 +1106,7 @@ function RowMenu({ tmpl, onEdit, onDelete, onClone, onManageTasks, onToggleActiv
   onEdit: () => void; onDelete: () => void; onClone: () => void;
   onManageTasks: () => void; onToggleActive: () => void; cloning: boolean;
 }) {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [pos, setPos]   = useState({ top: 0, left: 0 });
   const btnRef = useRef<HTMLButtonElement>(null);
@@ -1091,26 +1135,26 @@ function RowMenu({ tmpl, onEdit, onDelete, onClone, onManageTasks, onToggleActiv
       style={{ top: pos.top, left: pos.left }}>
       <button onClick={() => act(onManageTasks)}
         className="w-full flex items-center gap-2.5 px-3.5 py-2 text-[12.5px] font-medium text-gray-700 hover:bg-gray-50">
-        <Settings2 size={13} className="text-gray-400" /> Manage Tasks
+        <Settings2 size={13} className="text-gray-400" /> {t('task_templates.manage_tasks', 'Manage Tasks')}
       </button>
       <button onClick={() => act(onEdit)}
         className="w-full flex items-center gap-2.5 px-3.5 py-2 text-[12.5px] font-medium text-gray-700 hover:bg-gray-50">
-        <Pencil size={13} className="text-gray-400" /> Edit Template
+        <Pencil size={13} className="text-gray-400" /> {t('task_templates.edit_template', 'Edit Template')}
       </button>
       <button onClick={() => act(onClone)} disabled={cloning}
         className="w-full flex items-center gap-2.5 px-3.5 py-2 text-[12.5px] font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50">
-        <Copy size={13} className="text-gray-400" /> Duplicate
+        <Copy size={13} className="text-gray-400" /> {t('task_templates.duplicate', 'Duplicate')}
       </button>
       <button onClick={() => act(onToggleActive)}
         className="w-full flex items-center gap-2.5 px-3.5 py-2 text-[12.5px] font-medium text-gray-700 hover:bg-gray-50">
         {tmpl.is_active
-          ? <><ToggleLeft size={13} className="text-amber-500" /> Deactivate</>
-          : <><ToggleRight size={13} className="text-teal-500" /> Activate</>}
+          ? <><ToggleLeft size={13} className="text-amber-500" /> {t('task_templates.deactivate', 'Deactivate')}</>
+          : <><ToggleRight size={13} className="text-teal-500" /> {t('common.active', 'Activate')}</>}
       </button>
       <div className="my-1 border-t border-gray-100" />
       <button onClick={() => act(onDelete)}
         className="w-full flex items-center gap-2.5 px-3.5 py-2 text-[12.5px] font-medium text-red-600 hover:bg-red-50">
-        <Trash2 size={13} /> Delete
+        <Trash2 size={13} /> {t('common.delete')}
       </button>
     </div>
   );
@@ -1133,11 +1177,12 @@ function TemplateDetailsPanel({ tmpl, onClose, onEdit, onManageTasks, onClone, o
   onEdit: () => void; onManageTasks: () => void; onClone: () => void;
   onToggleActive: () => void; onDelete: () => void;
 }) {
+  const { t } = useTranslation();
   return (
     <div className="w-[268px] shrink-0 bg-white border-l border-gray-200 flex flex-col overflow-y-auto">
       {/* Header */}
       <div className="px-4 py-3 border-b border-gray-100 flex items-center justify-between">
-        <p className="text-[12.5px] font-bold text-gray-900">Template Details</p>
+        <p className="text-[12.5px] font-bold text-gray-900">{t('task_templates.template_details', 'Template Details')}</p>
         <button onClick={onClose} className="p-1 rounded-lg text-gray-400 hover:bg-gray-100"><X size={13} /></button>
       </div>
 
@@ -1148,9 +1193,9 @@ function TemplateDetailsPanel({ tmpl, onClose, onEdit, onManageTasks, onClone, o
         {/* Meta grid */}
         <div className="space-y-2">
           {[
-            { label: 'Category', value: tmpl.category || '—' },
-            { label: 'Department', value: tmpl.department_name || 'All Departments' },
-            { label: 'Tasks', value: String(tmpl.task_count) },
+            { label: t('common.category', 'Category'), value: tmpl.category || '—' },
+            { label: t('common.department'), value: tmpl.department_name || t('task_templates.all_departments', 'All Departments') },
+            { label: t('task_templates.tasks', 'Tasks'), value: String(tmpl.task_count) },
             { label: 'Used In Onboardings', value: String(tmpl.used_in_count) },
             { label: 'Status', value: tmpl.is_active ? 'Active' : 'Inactive' },
             {
@@ -1386,6 +1431,7 @@ const TASK_TEMPLATES_HELP: PageHelpSection[] = [
 ];
 
 export default function OrgTaskTemplates() {
+  const { t } = useTranslation();
   const { isSuperadmin, canManageMembers } = useOrg();
   const canManage = isSuperadmin || canManageMembers;
   const navigate = useNavigate();
@@ -1494,8 +1540,8 @@ export default function OrgTaskTemplates() {
   if (!canManage) {
     return (
       <div className="flex flex-col items-center justify-center py-20 text-center">
-        <p className="text-[15px] font-semibold text-gray-700">Access restricted</p>
-        <p className="text-[13px] text-gray-400 mt-1">Only admins can manage onboarding templates.</p>
+        <p className="text-[15px] font-semibold text-gray-700">{t('task_templates.access_restricted', 'Access restricted')}</p>
+        <p className="text-[13px] text-gray-400 mt-1">{t('task_templates.access_restricted_body', 'Only admins can manage onboarding templates.')}</p>
       </div>
     );
   }
@@ -1510,35 +1556,35 @@ export default function OrgTaskTemplates() {
               onClick={() => navigate('/org/onboarding-mgmt')}
               className="font-medium text-gray-500 hover:text-gray-900 transition-colors"
             >
-              Onboarding Management
+              {t('topbar.page_labels.onboarding_mgmt', 'Onboarding Management')}
             </button>
             <CRight size={11} className="text-gray-300" />
-            <span className="font-semibold text-gray-900">Task Templates</span>
+            <span className="font-semibold text-gray-900">{t('task_templates.title')}</span>
           </nav>
           <div className="flex items-center gap-1.5">
-            <h1 className="text-[16px] font-bold text-gray-900">Task Templates</h1>
-            <PageHelp title="How Task Templates Work" sections={TASK_TEMPLATES_HELP} />
+            <h1 className="text-[16px] font-bold text-gray-900">{t('task_templates.title')}</h1>
+            <PageHelp title={t('task_templates.help_title', 'How Task Templates Work')} sections={TASK_TEMPLATES_HELP} />
           </div>
-          <p className="text-[12px] text-gray-500 mt-0.5">Create, manage and reuse onboarding task templates</p>
+          <p className="text-[12px] text-gray-500 mt-0.5">{t('task_templates.subtitle', 'Create, manage and reuse onboarding task templates')}</p>
         </div>
         <div className="flex items-center gap-2">
           <button
             onClick={() => navigate('/org/template-hub')}
             className="flex items-center gap-1.5 px-3 py-1.5 text-[12px] font-semibold text-gray-700 bg-white border border-gray-200 hover:bg-gray-50 rounded-lg transition-colors"
           >
-            <Sparkles size={13} /> Import from Template Hub
+            <Sparkles size={13} /> {t('task_templates.import_from_hub', 'Import from Template Hub')}
           </button>
           <button
             onClick={() => setShowImport(true)}
             className="flex items-center gap-1.5 px-3 py-1.5 text-[12px] font-semibold text-gray-700 bg-white border border-gray-200 hover:bg-gray-50 rounded-lg transition-colors"
           >
-            <Upload size={13} /> Import Template
+            <Upload size={13} /> {t('task_templates.import_template', 'Import Template')}
           </button>
           <button
             onClick={() => setEditTarget('new')}
             className="flex items-center gap-2 px-3 py-1.5 bg-gray-900 hover:bg-gray-800 text-white text-[12px] font-semibold rounded-lg transition-colors"
           >
-            <Plus size={13} /> Create New Template
+            <Plus size={13} /> {t('task_templates.create_new', 'Create New Template')}
           </button>
         </div>
       </div>

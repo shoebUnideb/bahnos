@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { createPortal } from 'react-dom';
 import { useNavigate, useLocation } from 'react-router-dom';
 import {
@@ -312,6 +313,7 @@ function TemplateModal({ template, departments, onClose, onSaved }: {
   const fileRef = useRef<HTMLInputElement>(null);
 
   const isEdit = !!template?.id;
+  const { t } = useTranslation();
 
   const submit = async () => {
     if (!name.trim()) { setError('Name is required.'); return; }
@@ -450,10 +452,10 @@ function TemplateModal({ template, departments, onClose, onSaved }: {
         </div>
 
         <div className="flex items-center justify-end gap-2 px-5 py-3 border-t border-gray-100 shrink-0">
-          <button onClick={onClose} className="px-4 py-2 text-[12.5px] font-semibold text-gray-600 hover:bg-gray-50 rounded-xl">Cancel</button>
+          <button onClick={onClose} className="px-4 py-2 text-[12.5px] font-semibold text-gray-600 hover:bg-gray-50 rounded-xl">{t('common.cancel')}</button>
           <button onClick={submit} disabled={saving}
             className="px-4 py-2 text-[12.5px] font-semibold text-white bg-teal-500 hover:bg-teal-600 disabled:opacity-50 rounded-xl">
-            {saving ? 'Saving…' : isEdit ? 'Save Changes' : 'Create Template'}
+            {saving ? t('common.saving') : isEdit ? t('common.save_changes') : t('documents.new_template')}
           </button>
         </div>
       </div>
@@ -464,6 +466,7 @@ function TemplateModal({ template, departments, onClose, onSaved }: {
 // ── Import Modal ──────────────────────────────────────────────────────────────
 
 function ImportModal({ onClose, onImported }: { onClose: () => void; onImported: (t: DocumentTemplate) => void }) {
+  const { t } = useTranslation();
   const [dragging, setDragging] = useState(false);
   const [preview, setPreview]   = useState<object | null>(null);
   const [error, setError]       = useState('');
@@ -549,10 +552,10 @@ function ImportModal({ onClose, onImported }: { onClose: () => void; onImported:
           )}
         </div>
         <div className="flex items-center justify-end gap-2 px-5 py-3 border-t border-gray-100">
-          <button onClick={onClose} className="px-4 py-2 text-[12.5px] font-semibold text-gray-600 hover:bg-gray-50 rounded-xl">Cancel</button>
+          <button onClick={onClose} className="px-4 py-2 text-[12.5px] font-semibold text-gray-600 hover:bg-gray-50 rounded-xl">{t('common.cancel')}</button>
           <button onClick={handleImport} disabled={!preview || saving}
             className="px-4 py-2 text-[12.5px] font-semibold text-white bg-teal-500 hover:bg-teal-600 disabled:opacity-40 rounded-xl">
-            {saving ? 'Importing…' : 'Import Template'}
+            {saving ? t('common.loading') : t('common.import')}
           </button>
         </div>
       </div>
@@ -566,6 +569,7 @@ function AssignModal({ template, members, departments, onClose, onAssigned }: {
   template: DocumentTemplate; members: OrgMember[];
   departments: Department[]; onClose: () => void; onAssigned: () => void;
 }) {
+  const { t } = useTranslation();
   const [mode, setMode]         = useState<'users' | 'dept' | 'all'>('users');
   const [search, setSearch]     = useState('');
   const [selected, setSelected] = useState<number[]>([]);
@@ -657,7 +661,7 @@ function AssignModal({ template, members, departments, onClose, onAssigned }: {
               )}
             </div>
             <div className="flex items-center justify-end gap-2 px-5 py-3 border-t border-gray-100">
-              <button onClick={onClose} className="px-4 py-2 text-[12.5px] font-semibold text-gray-600 hover:bg-gray-50 rounded-xl">Cancel</button>
+              <button onClick={onClose} className="px-4 py-2 text-[12.5px] font-semibold text-gray-600 hover:bg-gray-50 rounded-xl">{t('common.cancel')}</button>
               <button onClick={assign} disabled={saving || (mode === 'users' ? selected.length === 0 : mode === 'dept' ? !deptId : false)}
                 className="px-4 py-2 text-[12.5px] font-semibold text-white bg-teal-500 hover:bg-teal-600 disabled:opacity-50 rounded-xl">
                 {saving ? 'Assigning…' : 'Assign'}
@@ -673,6 +677,7 @@ function AssignModal({ template, members, departments, onClose, onAssigned }: {
 // ── Main Page ──────────────────────────────────────────────────────────────────
 
 export default function OrgDocTemplates() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
   const fromAgreements = (location.state as { from?: string } | null)?.from === 'agreements';
@@ -799,7 +804,7 @@ export default function OrgDocTemplates() {
             <span className="font-semibold text-gray-900">Doc Templates</span>
           </nav>
           <div className="flex items-center gap-1.5">
-            <h1 className="text-[16px] font-bold text-gray-900 leading-tight">Document Templates</h1>
+            <h1 className="text-[16px] font-bold text-gray-900 leading-tight">{t('documents.templates_title')}</h1>
             <PageHelp title="How Document Templates Work" sections={DOC_TEMPLATES_HELP} />
           </div>
           <p className="text-[12px] text-gray-500 mt-0.5">Create, manage and reuse document templates</p>
@@ -807,11 +812,11 @@ export default function OrgDocTemplates() {
         <div className="flex items-center gap-2">
           <button onClick={() => setImportOpen(true)}
             className="flex items-center gap-1.5 px-3 py-1.5 text-[12px] font-semibold text-gray-700 border border-gray-200 hover:bg-gray-50 rounded-lg transition-colors">
-            <Download size={12} /> Import Template
+            <Download size={12} /> {t('common.import')}
           </button>
           <button onClick={() => setCreating(true)}
             className="flex items-center gap-1.5 px-3 py-1.5 text-[12px] font-semibold text-white bg-teal-600 hover:bg-teal-700 rounded-lg transition-colors">
-            <Plus size={12} /> Create New Template
+            <Plus size={12} /> {t('documents.new_template')}
           </button>
         </div>
       </div>
@@ -872,7 +877,7 @@ export default function OrgDocTemplates() {
                 <div className="w-14 h-14 rounded-2xl bg-teal-50 flex items-center justify-center mb-3">
                   <FileText size={24} className="text-teal-400" />
                 </div>
-                <p className="text-[14px] font-semibold text-gray-700">No templates found</p>
+                <p className="text-[14px] font-semibold text-gray-700">{t('documents.templates_empty')}</p>
                 <p className="text-[12px] text-gray-400 mt-1">Try adjusting your filters or create a new template.</p>
               </div>
             ) : paginated.map(t => (
@@ -1018,9 +1023,9 @@ export default function OrgDocTemplates() {
             </div>
             <div className="flex gap-2">
               <button onClick={() => setDeletingTmpl(null)}
-                className="flex-1 py-2 rounded-xl border border-gray-200 text-[12.5px] font-semibold text-gray-600 hover:bg-gray-50">Cancel</button>
+                className="flex-1 py-2 rounded-xl border border-gray-200 text-[12.5px] font-semibold text-gray-600 hover:bg-gray-50">{t('common.cancel')}</button>
               <button onClick={handleDelete}
-                className="flex-1 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-[12.5px] font-semibold">Delete</button>
+                className="flex-1 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-[12.5px] font-semibold">{t('common.delete')}</button>
             </div>
           </div>
         </div>

@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
   RadialBarChart, RadialBar,
@@ -10,16 +11,6 @@ import {
 import { performanceApi, type MemberPerformanceData } from '../api/orgApi';
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
-
-function fmtMonth(ym: string) {
-  const [y, m] = ym.split('-');
-  return new Date(Number(y), Number(m) - 1, 1).toLocaleString('en-US', { month: 'short', year: '2-digit' });
-}
-
-function fmtMonthShort(ym: string) {
-  const [y, m] = ym.split('-');
-  return new Date(Number(y), Number(m) - 1, 1).toLocaleString('en-US', { month: 'short' });
-}
 
 function computeScore(data: MemberPerformanceData): number {
   let score = 0;
@@ -99,7 +90,12 @@ function ScoreRing({ score }: { score: number }) {
 interface MonthlyData { month: string; hours: number }
 
 function MonthlyChart({ data }: { data: MonthlyData[] }) {
-  const chartData = data.map(m => ({ ...m, label: fmtMonthShort(m.month) }));
+  const { i18n } = useTranslation();
+  const locale = i18n.language === 'hu' ? 'hu-HU' : i18n.language === 'de' ? 'de-DE' : 'en-GB';
+  const chartData = data.map(m => {
+    const [y, mo] = m.month.split('-');
+    return { ...m, label: new Date(Number(y), Number(mo) - 1, 1).toLocaleString(locale, { month: 'short' }) };
+  });
   return (
     <ResponsiveContainer width="100%" height={160}>
       <BarChart data={chartData} barSize={28} margin={{ top: 4, right: 0, bottom: 0, left: -20 }}>
@@ -194,8 +190,10 @@ function Skeleton() {
 // ── Main Page ─────────────────────────────────────────────────────────────────
 
 export default function OrgPerformance() {
+  const { t, i18n } = useTranslation();
   const [data, setData]       = useState<MemberPerformanceData | null>(null);
   const [loading, setLoading] = useState(true);
+  const locale = i18n.language === 'hu' ? 'hu-HU' : i18n.language === 'de' ? 'de-DE' : 'en-GB';
 
   useEffect(() => {
     performanceApi.getMyPerformance()
@@ -223,6 +221,11 @@ export default function OrgPerformance() {
   const avgMonthly    = data.contributions.monthly.length
     ? data.contributions.monthly.reduce((s, m) => s + m.hours, 0) / data.contributions.monthly.length
     : 0;
+
+  const fmtMonth = (ym: string) => {
+    const [y, m] = ym.split('-');
+    return new Date(Number(y), Number(m) - 1, 1).toLocaleString(locale, { month: 'short', year: '2-digit' });
+  };
 
   // ── Insights ──────────────────────────────────────────────────────────────
   const insights: { icon: React.ReactNode; text: string; accent: string }[] = [];
@@ -298,7 +301,7 @@ export default function OrgPerformance() {
       {/* ── Header ──────────────────────────────────────────────────────────── */}
       <div>
         <h1 className="text-2xl font-bold text-gray-900 mb-1 flex items-center gap-2">
-          <TrendingUp size={22} className="text-gray-700" /> My Performance
+          <TrendingUp size={22} className="text-gray-700" /> {t('performance.title')}
         </h1>
         <p className="text-gray-400 text-sm">Your personal activity and progress overview</p>
       </div>
@@ -317,7 +320,7 @@ export default function OrgPerformance() {
               {[
                 { label: 'Hours',     v: data.contributions.total_hours.toFixed(1) },
                 { label: 'Courses',   v: `${data.training.completed}/${data.training.enrolled}` },
-                { label: 'Check-ins', v: data.checkins.total },
+                { label: t('performance.metrics.checkins'), v: data.checkins.total },
               ].map(({ label, v }) => (
                 <div key={label} className="text-center">
                   <p className="text-[16px] font-bold text-gray-800 leading-none">{v}</p>
@@ -331,7 +334,7 @@ export default function OrgPerformance() {
 
       {/* ── Contributions ───────────────────────────────────────────────────── */}
       <div>
-        <p className="text-[12px] font-bold text-gray-400 uppercase tracking-widest mb-3">Contributions</p>
+        <p className="text-[12px] font-bold text-gray-400 uppercase tracking-widest mb-3">{t('performance.metrics.contributions')}</p>
         <div className="grid grid-cols-2 gap-3 mb-4">
           <StatCard
             icon={<Clock size={16} className="text-gray-600" />}
@@ -392,10 +395,10 @@ export default function OrgPerformance() {
 
       {/* ── Training ────────────────────────────────────────────────────────── */}
       <div>
-        <p className="text-[12px] font-bold text-gray-400 uppercase tracking-widest mb-3">Training</p>
+        <p className="text-[12px] font-bold text-gray-400 uppercase tracking-widest mb-3">{t('training.title')}</p>
         <div className="grid grid-cols-3 gap-3 mb-4">
           <StatCard icon={<GraduationCap size={16} className="text-gray-600" />} label="Enrolled"   value={data.training.enrolled} />
-          <StatCard icon={<CheckCircle2  size={16} className="text-gray-600" />} label="Completed"  value={data.training.completed} />
+          <StatCard icon={<CheckCircle2  size={16} className="text-gray-600" />} label={t('common.completed')}  value={data.training.completed} />
           <StatCard icon={<TrendingUp    size={16} className="text-gray-600" />} label="Completion" value={`${data.training.completion_rate}%`} />
         </div>
 
@@ -410,7 +413,7 @@ export default function OrgPerformance() {
               <div className="text-center py-3">
                 <p className="text-[28px] font-bold text-gray-900 leading-none">{data.training.completed}</p>
                 <p className="text-[11px] text-gray-400 mt-1 flex items-center justify-center gap-1">
-                  <CheckCircle2 size={11} /> Completed
+                  <CheckCircle2 size={11} /> {t('common.completed')}
                 </p>
               </div>
               <div className="text-center py-3">
@@ -418,7 +421,7 @@ export default function OrgPerformance() {
                   {data.training.enrolled - data.training.completed}
                 </p>
                 <p className="text-[11px] text-gray-400 mt-1 flex items-center justify-center gap-1">
-                  <BookOpen size={11} /> In Progress
+                  <BookOpen size={11} /> {t('common.in_progress')}
                 </p>
               </div>
             </div>
@@ -434,7 +437,7 @@ export default function OrgPerformance() {
 
       {/* ── Check-ins ───────────────────────────────────────────────────────── */}
       <div>
-        <p className="text-[12px] font-bold text-gray-400 uppercase tracking-widest mb-3">Check-ins</p>
+        <p className="text-[12px] font-bold text-gray-400 uppercase tracking-widest mb-3">{t('performance.metrics.checkins')}</p>
         <div className="grid grid-cols-2 gap-3 mb-4">
           <StatCard
             icon={<CheckCircle2 size={16} className="text-gray-600" />}
@@ -528,21 +531,21 @@ export default function OrgPerformance() {
         <div className="bg-white rounded-2xl border border-gray-200 divide-y divide-gray-50">
           {[
             {
-              label: 'Contributions',
+              label: t('performance.metrics.contributions'),
               icon: <Clock size={14} className="text-gray-500" />,
               score: Math.round(Math.min(40, (data.contributions.total_hours / 20) * 40)),
               max: 40,
               detail: `${data.contributions.total_hours.toFixed(1)} hrs logged`,
             },
             {
-              label: 'Training',
+              label: t('training.title'),
               icon: <GraduationCap size={14} className="text-gray-500" />,
               score: Math.round((data.training.completion_rate / 100) * 30),
               max: 30,
               detail: `${data.training.completion_rate}% completion rate`,
             },
             {
-              label: 'Check-ins',
+              label: t('performance.metrics.checkins'),
               icon: <CheckCircle2 size={14} className="text-gray-500" />,
               score: Math.round(Math.min(20, (data.checkins.streak / 6) * 20)),
               max: 20,

@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { FileText, CheckCircle2, ChevronDown, ChevronUp, Plus, X, Paperclip } from 'lucide-react';
 import { agreementsApi, type OrgAgreement, type AgreementSignature } from '../api/orgApi';
 import { useOrg } from '../context/OrgContext';
@@ -77,6 +78,7 @@ function AgreementsSkeleton() {
 // ── Main Page ─────────────────────────────────────────────────────────────────
 
 export default function OrgAgreements() {
+  const { t } = useTranslation();
   const { isSuperadmin, canManageMembers, orgMember, isLoading: orgLoading } = useOrg();
   const isAdmin = isSuperadmin || canManageMembers;
 
@@ -223,7 +225,7 @@ export default function OrgAgreements() {
         <div>
           <div className="flex items-center gap-2 mb-1">
             <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-              <FileText size={22} className="text-teal-500" /> Agreements
+              <FileText size={22} className="text-teal-500" /> {t('nav.agreements')}
             </h1>
             <PageHelp title="How Agreements Work" sections={AGREEMENTS_HELP} />
           </div>
@@ -312,14 +314,14 @@ export default function OrgAgreements() {
               disabled={creating || !formTitle.trim()}
               className="px-4 py-2 text-[13px] font-semibold text-white bg-teal-500 hover:bg-teal-600 disabled:opacity-60 rounded-xl transition-colors"
             >
-              {creating ? 'Creating…' : 'Create Agreement'}
+              {creating ? t('common.loading') : t('common.create')}
             </button>
             <button
               onClick={resetForm}
               disabled={creating}
               className="px-4 py-2 text-[13px] font-semibold text-gray-600 hover:bg-gray-100 rounded-xl disabled:opacity-60"
             >
-              Cancel
+              {t('common.cancel')}
             </button>
           </div>
         </div>
@@ -426,14 +428,14 @@ export default function OrgAgreements() {
                             disabled={deletingId === a.id}
                             className="px-3 py-1.5 text-[12px] font-semibold text-white bg-red-500 hover:bg-red-600 rounded-lg disabled:opacity-60"
                           >
-                            {deletingId === a.id ? 'Deleting…' : 'Confirm Delete'}
+                            {deletingId === a.id ? t('common.loading') : t('common.confirm')}
                           </button>
                           <button
                             onClick={() => setDeleteConfirm(null)}
                             disabled={deletingId === a.id}
                             className="px-3 py-1.5 text-[12px] font-semibold text-gray-600 hover:bg-gray-100 rounded-lg disabled:opacity-60"
                           >
-                            Cancel
+                            {t('common.cancel')}
                           </button>
                         </div>
                       ) : (
@@ -442,7 +444,7 @@ export default function OrgAgreements() {
                           disabled={togglingId === a.id}
                           className="px-3 py-1.5 text-[12px] font-semibold text-red-500 hover:bg-red-50 rounded-lg disabled:opacity-60"
                         >
-                          Delete
+                          {t('common.delete')}
                         </button>
                       )}
                     </>
@@ -479,13 +481,13 @@ export default function OrgAgreements() {
                           disabled={signingId === a.id}
                           className="px-3 py-1.5 text-[12px] font-semibold text-white bg-teal-500 hover:bg-teal-600 rounded-lg disabled:opacity-60"
                         >
-                          {signingId === a.id ? 'Signing…' : 'Confirm Sign'}
+                          {signingId === a.id ? t('common.loading') : t('common.confirm')}
                         </button>
                         <button
                           onClick={() => setSignConfirm(null)}
                           className="px-3 py-1.5 text-[12px] font-semibold text-gray-600 hover:bg-gray-100 rounded-lg"
                         >
-                          Cancel
+                          {t('common.cancel')}
                         </button>
                       </div>
                     ) : (

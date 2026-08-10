@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import {
   Mail, MessageSquare, Edit2, ChevronDown, ChevronRight,
   CheckCircle2, Clock, AlertCircle, Minus, BookOpen, FileText,
@@ -72,17 +73,6 @@ const MEMBER_PROFILE_HELP: PageHelpSection[] = [
 // ── Constants ─────────────────────────────────────────────────────────────────
 
 type TabKey = 'overview' | 'onboarding' | 'training' | 'documents' | 'checkins' | 'contributions' | 'agreements' | 'activity';
-
-const TABS: { key: TabKey; label: string }[] = [
-  { key: 'overview',      label: 'Overview' },
-  { key: 'onboarding',    label: 'Onboarding' },
-  { key: 'training',      label: 'Training' },
-  { key: 'documents',     label: 'Documents' },
-  { key: 'checkins',      label: 'Check-ins' },
-  { key: 'contributions', label: 'Contributions' },
-  { key: 'agreements',    label: 'Agreements' },
-  { key: 'activity',      label: 'Activity' },
-];
 
 const inputCls  = 'w-full px-3 py-1.5 text-[12.5px] border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-400 disabled:opacity-60';
 const selectCls = 'px-3 py-1.5 text-[12.5px] border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-400 bg-white appearance-none pr-7 cursor-pointer w-full';
@@ -191,6 +181,7 @@ function EditMemberModal({ member, roles, departments, onClose, onSaved }: {
   onClose: () => void;
   onSaved: () => void;
 }) {
+  const { t } = useTranslation();
   const [roleId,  setRoleId]  = useState(String(member.role.id));
   const [deptId,  setDeptId]  = useState(() => {
     const d = departments.find(d => d.name === member.department_name);
@@ -208,10 +199,10 @@ function EditMemberModal({ member, roles, departments, onClose, onSaved }: {
         status,
         department_id: deptId ? Number(deptId) : null,
       });
-      setMsg({ ok: true, text: 'Member updated.' });
+      setMsg({ ok: true, text: t('common.save_changes') + '…' });
       setTimeout(onSaved, 600);
     } catch {
-      setMsg({ ok: false, text: 'Failed to update. Please try again.' });
+      setMsg({ ok: false, text: t('common.error') });
     } finally { setSaving(false); }
   };
 
@@ -220,7 +211,7 @@ function EditMemberModal({ member, roles, departments, onClose, onSaved }: {
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
       <div className="bg-white rounded-xl shadow-2xl w-[420px]">
         <div className="flex items-center justify-between px-5 py-3 border-b border-gray-100">
-          <p className="text-[14px] font-bold text-gray-900">Edit Member</p>
+          <p className="text-[14px] font-bold text-gray-900">{t('common.edit')} Member</p>
           <button onClick={onClose} className="w-6 h-6 flex items-center justify-center rounded-md hover:bg-gray-100 text-gray-400"><X size={13} /></button>
         </div>
         <div className="px-5 py-4 space-y-3.5">
@@ -229,9 +220,9 @@ function EditMemberModal({ member, roles, departments, onClose, onSaved }: {
             <div><p className="text-[12.5px] font-semibold text-gray-800">{name}</p><p className="text-[11px] text-gray-400">{member.user.email}</p></div>
           </div>
           {([
-            { label: 'Role',       val: roleId, set: setRoleId,    opts: roles.map(r => ({ v: String(r.id), l: r.name })) },
-            { label: 'Department', val: deptId, set: setDeptId,    opts: [{ v: '', l: 'No department' }, ...departments.filter(d => d.is_active).map(d => ({ v: String(d.id), l: d.name }))] },
-            { label: 'Status',     val: status, set: (v: string) => setStatus(v as typeof status), opts: [{ v: 'active', l: 'Active' }, { v: 'inactive', l: 'Inactive' }, { v: 'suspended', l: 'Suspended' }] },
+            { label: t('common.role'),       val: roleId, set: setRoleId,    opts: roles.map(r => ({ v: String(r.id), l: r.name })) },
+            { label: t('common.department'), val: deptId, set: setDeptId,    opts: [{ v: '', l: 'No department' }, ...departments.filter(d => d.is_active).map(d => ({ v: String(d.id), l: d.name }))] },
+            { label: t('common.status'),     val: status, set: (v: string) => setStatus(v as typeof status), opts: [{ v: 'active', l: t('common.active') }, { v: 'inactive', l: t('common.inactive') }, { v: 'suspended', l: t('common.suspended') }] },
           ] as const).map(({ label, val, set, opts }) => (
             <div key={label}>
               <label className="block text-[11px] font-semibold text-gray-500 uppercase tracking-wide mb-1.5">{label}</label>
@@ -246,9 +237,9 @@ function EditMemberModal({ member, roles, departments, onClose, onSaved }: {
           {msg && <p className={`text-[12px] px-3 py-1.5 rounded-lg border ${msg.ok ? 'text-gray-800 bg-gray-50 border-gray-200' : 'text-red-600 bg-red-50 border-red-100'}`}>{msg.ok && <Check size={11} className="inline mr-1" />}{msg.text}</p>}
         </div>
         <div className="flex justify-end gap-2 px-5 py-3 border-t border-gray-100">
-          <button onClick={onClose} className="px-3 py-1.5 text-[12.5px] font-semibold text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg">Cancel</button>
+          <button onClick={onClose} className="px-3 py-1.5 text-[12.5px] font-semibold text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg">{t('common.cancel')}</button>
           <button onClick={handleSave} disabled={saving} className="px-3 py-1.5 text-[12.5px] font-semibold text-white bg-gray-900 hover:bg-gray-800 disabled:opacity-50 rounded-lg">
-            {saving ? 'Saving…' : 'Save Changes'}
+            {saving ? t('common.saving') : t('common.save_changes')}
           </button>
         </div>
       </div>
@@ -864,8 +855,20 @@ function ActivityTab({
 export default function OrgMemberFingerprint() {
   const { memberId } = useParams<{ memberId: string }>();
   const navigate     = useNavigate();
+  const { t } = useTranslation();
   const { isSuperadmin, canManageMembers } = useOrg();
   const isAdmin = isSuperadmin || canManageMembers;
+
+  const TABS: { key: TabKey; label: string }[] = [
+    { key: 'overview',      label: t('fingerprint.tabs.overview', 'Overview') },
+    { key: 'onboarding',    label: t('fingerprint.tabs.onboarding', 'Onboarding') },
+    { key: 'training',      label: t('fingerprint.tabs.training', 'Training') },
+    { key: 'documents',     label: t('fingerprint.tabs.documents', 'Documents') },
+    { key: 'checkins',      label: t('fingerprint.tabs.checkins', 'Check-ins') },
+    { key: 'contributions', label: t('fingerprint.tabs.contributions', 'Contributions') },
+    { key: 'agreements',    label: t('fingerprint.tabs.agreements', 'Agreements') },
+    { key: 'activity',      label: t('fingerprint.tabs.activity', 'Activity') },
+  ];
 
   const [member,        setMember]        = useState<OrgMember | null>(null);
   const [profile,       setProfile]       = useState<OrgMemberProfile | null>(null);
@@ -994,14 +997,14 @@ export default function OrgMemberFingerprint() {
           onClick={() => navigate('/org/members')}
           className="font-medium text-gray-500 hover:text-gray-900 transition-colors"
         >
-          Users & Roles
+          {t('topbar.page_labels.members', 'Users & Roles')}
         </button>
         <ChevronRight size={11} className="text-gray-300" />
         <button
           onClick={() => navigate('/org/directory')}
           className="font-medium text-gray-500 hover:text-gray-900 transition-colors"
         >
-          People Fingerprint
+          {t('fingerprint.title', 'People Fingerprint')}
         </button>
         <ChevronRight size={11} className="text-gray-300" />
         <span className="font-semibold text-gray-900 truncate max-w-[220px]">{name}</span>
@@ -1045,20 +1048,20 @@ export default function OrgMemberFingerprint() {
                 href={`mailto:${member.user.email}`}
                 className="flex items-center gap-1.5 px-3 py-1.5 text-[12px] font-semibold text-gray-700 border border-gray-200 rounded-lg hover:bg-gray-50 hover:border-gray-400 transition-colors"
               >
-                <Mail size={12} /> Email
+                <Mail size={12} /> {t('common.email', 'Email')}
               </a>
               <button
                 onClick={() => navigate(`/org/chat?dm=${member.user.id}`)}
                 className="flex items-center gap-1.5 px-3 py-1.5 text-[12px] font-semibold text-gray-700 border border-gray-200 rounded-lg hover:bg-gray-50 hover:border-gray-400 transition-colors"
               >
-                <MessageSquare size={12} /> Message
+                <MessageSquare size={12} /> {t('fingerprint.message', 'Message')}
               </button>
               {isAdmin && (
                 <button
                   onClick={() => setShowEdit(true)}
                   className="flex items-center gap-1.5 px-3 py-1.5 text-[12px] font-semibold text-white bg-gray-900 hover:bg-gray-800 rounded-lg transition-colors"
                 >
-                  <Edit2 size={12} /> Edit
+                  <Edit2 size={12} /> {t('common.edit')}
                 </button>
               )}
             </div>

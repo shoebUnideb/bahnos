@@ -3,8 +3,8 @@ import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import {
   Plus, Users, BookOpen, Globe, LayoutGrid, Star,
-  Calendar, ChevronRight, MoreHorizontal, ArrowUpRight,
-  Lock, EyeOff, CheckSquare, TrendingUp, List,
+  Calendar, ChevronRight, MoreHorizontal,
+  Lock, EyeOff, List,
   ExternalLink, Settings, LogOut, Trash2,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
@@ -603,7 +603,7 @@ export default function WorkspacesPage() {
   const [acceptingId, setAcceptingId] = useState<number | null>(null);
   const [decliningId, setDecliningId] = useState<number | null>(null);
   const [tab, setTab] = useState<'joined' | 'discover'>('joined');
-  const [viewMode, setViewMode]     = useState<'grid' | 'list'>('grid');
+  const [viewMode, setViewMode]     = useState<'grid' | 'list'>('list');
 
   const { data: workspaces, loading, refetch } = useApiList(workspacesApi.list);
 
@@ -620,17 +620,8 @@ export default function WorkspacesPage() {
     w.my_status !== 'mentor' && w.my_status !== 'mentor_invited'
   ), [workspaces]);
 
-  const totalWs        = memberWs.length;
-  const activeWs       = memberWs.filter(w => w.workspace_status === 'active').length;
-  const totalResources = memberWs.reduce((s, w) => s + w.resource_count, 0);
-  const totalMembers   = memberWs.reduce((s, w) => s + w.member_count, 0);
-
   const featured  = memberWs[0] ?? workspaces[0];
   const sideCards = workspaces.filter(w => w !== featured).slice(0, 2);
-
-  const recentActivity = [...workspaces]
-    .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
-    .slice(0, 4);
 
   const tabWs = tab === 'joined' ? memberWs : otherWs;
 
@@ -710,7 +701,6 @@ export default function WorkspacesPage() {
   };
   const firstName = user?.first_name || user?.username || 'there';
   const dashboardPath = user?.role === 'mentor' ? '/mentor/dashboard' : '/student/dashboard';
-  const firstMemberTasksPath = memberWs[0] ? `${workspacePath(memberWs[0])}/tasks` : '/workspaces';
 
   if (loading) return (
     <div className="flex items-center justify-center h-64">
@@ -918,106 +908,6 @@ export default function WorkspacesPage() {
           )}
         </div>
 
-        {/* ── Right sidebar ──────────────────────────────────────────────── */}
-        <div className="w-[272px] shrink-0 space-y-4">
-
-          {/* Tasks in Progress */}
-          <div className="bg-white border border-[#e0e0e0] rounded-xl p-4">
-            <div className="flex items-center justify-between mb-3">
-              <p className="text-[13.5px] font-bold text-gray-900">Tasks in Progress</p>
-              <button
-                onClick={() => navigate(firstMemberTasksPath)}
-                className="text-[12px] text-primary-600 font-medium hover:underline"
-              >
-                View all
-              </button>
-            </div>
-            {memberWs.length > 0 ? (
-              <div className="space-y-2.5">
-                {memberWs.slice(0, 4).map((ws, i) => {
-                  const priorities = [
-                    { label: 'High',   cls: 'bg-red-100 text-red-600' },
-                    { label: 'Medium', cls: 'bg-orange-100 text-orange-600' },
-                    { label: 'High',   cls: 'bg-red-100 text-red-600' },
-                    { label: 'Low',    cls: 'bg-green-100 text-green-700' },
-                  ];
-                  const p = priorities[i % priorities.length];
-                  const c = accent(ws);
-                  return (
-                    <div
-                      key={ws.id}
-                      className="flex items-start gap-2.5 cursor-pointer hover:opacity-80 transition-opacity"
-                      onClick={() => navigate(`${workspacePath(ws)}/tasks`)}
-                    >
-                      <div className={`w-5 h-5 ${c.iconBg} ${c.iconText} rounded flex items-center justify-center shrink-0 mt-0.5`}>
-                        <CheckSquare size={11} />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <p className="text-[12px] font-semibold text-gray-800 line-clamp-1">{ws.name}</p>
-                        <p className="text-[10.5px] text-gray-400">{ws.mentor_name}</p>
-                      </div>
-                      <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded-md shrink-0 ${p.cls}`}>
-                        {p.label}
-                      </span>
-                    </div>
-                  );
-                })}
-                <button
-                  onClick={() => navigate(firstMemberTasksPath)}
-                  className="text-[12px] text-primary-600 font-semibold flex items-center gap-1 hover:underline mt-1"
-                >
-                  {totalWs} tasks across all workspaces <ArrowUpRight size={12} />
-                </button>
-              </div>
-            ) : (
-              <p className="text-[12px] text-gray-400 text-center py-3">No active workspaces.</p>
-            )}
-          </div>
-
-          {/* Recent Activity */}
-          <div className="bg-white border border-[#e0e0e0] rounded-xl p-4">
-            <div className="flex items-center justify-between mb-1">
-              <p className="text-[13.5px] font-bold text-gray-900">Recent Activity</p>
-              <button
-                onClick={() => switchTab('joined')}
-                className="text-[12px] text-primary-600 font-medium hover:underline"
-              >
-                View all
-              </button>
-            </div>
-            {recentActivity.length > 0 ? (
-              <div>
-                {recentActivity.map(ws => {
-                  const c = accent(ws);
-                  return (
-                    <div
-                      key={ws.id}
-                      className="flex items-center gap-3 py-2.5 border-b border-gray-50 last:border-0 cursor-pointer hover:opacity-80 transition-opacity"
-                      onClick={() => navigate(workspacePath(ws))}
-                    >
-                      <div className="relative shrink-0">
-                        <Avatar name={ws.mentor_name} src={ws.mentor_picture} size="sm" />
-                        <div className={`absolute -bottom-0.5 -right-0.5 w-4 h-4 ${c.iconBg} ${c.iconText} rounded-full border-2 border-white flex items-center justify-center`}>
-                          <TrendingUp size={8} />
-                        </div>
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <p className="text-[12px] text-gray-800 leading-snug line-clamp-2">
-                          <span className="font-semibold">{ws.mentor_name}</span>
-                          {ws.my_status === 'owner' ? ' created ' : ' updated '}
-                          <span className="font-medium">{ws.name}</span>
-                        </p>
-                      </div>
-                      <p className="text-[10.5px] text-gray-400 shrink-0">{relativeTime(ws.created_at)}</p>
-                    </div>
-                  );
-                })}
-              </div>
-            ) : (
-              <p className="text-[12px] text-gray-400 text-center py-3">No recent activity.</p>
-            )}
-          </div>
-        </div>
       </div>
 
       {showCreate && (

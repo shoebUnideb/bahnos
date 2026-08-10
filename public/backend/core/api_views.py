@@ -19,14 +19,20 @@ from .models import (
     WorkspaceChatChannel, WorkspaceChatReaction, WorkspaceDMMessage,
     WorkspacePoll, WorkspacePollOption, WorkspaceTaskSubmission, WorkspaceTask,
     WorkspaceMentor, WorkspaceOnboardingQuestion, WorkspaceOnboardingAnswer,
+    WorkspaceNode, WorkspaceNodeActivity, WorkspaceNodeComment, WorkspaceNodeCommentReaction, NodeChecklistItem,
+    CanvasLabel, NodeWatcher, NodeTimeLog, NodeAttachment, NodeLink, WorkspaceNodeResource,
+    Project, CanvasFolder, Canvas, NodeStatus,
 )
 from .serializers import (
-    StudentProfileSerializer, MentorProfileSerializer,
     AssignmentSerializer, MessageSerializer,
     WorkspaceSerializer, WorkspaceMembershipSerializer, WorkspaceResourceSerializer,
     PersonalTaskSerializer, WorkspaceEventSerializer,
     WorkspaceOnboardingQuestionSerializer, WorkspaceOnboardingAnswerSerializer,
     WorkspaceOnboardingSubmissionSerializer,
+    WorkspaceNodeSerializer, WorkspaceNodeActivitySerializer, WorkspaceNodeCommentSerializer,
+    NodeChecklistItemSerializer, CanvasLabelSerializer, NodeWatcherSerializer, NodeTimeLogSerializer,
+    NodeAttachmentSerializer, NodeLinkSerializer, NodeLinkedResourceSerializer, NodeStatusSerializer,
+    ProjectSerializer, CanvasFolderSerializer, CanvasSerializer,
 )
 
 
@@ -3545,9 +3551,9 @@ def workspace_search_mentors(request, pk):
     q = request.query_params.get('q', '').strip()
     if len(q) < 2:
         return Response([])
-    existing_guest_user_ids = WorkspaceMentor.objects.filter(
+    existing_guest_user_ids = list(WorkspaceMentor.objects.filter(
         workspace=workspace
-    ).values_list('mentor__user_id', flat=True)
+    ).values_list('mentor__user_id', flat=True))
     mentors = CustomUser.objects.filter(
         Q(username__icontains=q) | Q(email__icontains=q) |
         Q(first_name__icontains=q) | Q(last_name__icontains=q),
@@ -4791,9 +4797,9 @@ def workspace_search_users(request, pk):
     if len(q) < 2:
         return Response([])
 
-    existing_member_user_ids = WorkspaceMembership.objects.filter(
+    existing_member_user_ids = list(WorkspaceMembership.objects.filter(
         workspace=workspace
-    ).values_list('student__user_id', flat=True)
+    ).values_list('student__user_id', flat=True))
 
     users = CustomUser.objects.filter(
         Q(username__icontains=q) | Q(email__icontains=q) |
@@ -5028,3 +5034,753 @@ def workspace_onboarding_submissions(request, pk):
     return Response(result)
 
 
+# ── Canvas: WorkspaceNode ─────────────────────────────────────────────────────
+
+def _get_canvas_workspace(request, workspace_id):
+    """Return (workspace, is_owner, is_mentor) or raise 404/403."""
+    workspace = get_object_or_404(Workspace, pk=workspace_id)
+    user = request.user
+    if user.role == 'superadmin':
+        return workspace, True, False
+    is_owner = workspace.mentor.user_id == user.id
+    is_mentor = (
+        not is_owner and
+        WorkspaceMentor.objects.filter(workspace=workspace, mentor__user=user).exists()
+    )
+    is_member = WorkspaceMembership.objects.filter(
+        workspace=workspace, student__user=user, status='approved'
+    ).exists()
+    if not (is_owner or is_mentor or is_member):
+        return None, False, False
+    return workspace, is_owner, is_mentor
+
+
+def _get_canvas_and_workspace(request, canvas_id):
+    """Return (canvas, workspace, is_owner, is_mentor) for canvas-scoped views."""
+    canvas = get_object_or_404(
+        Canvas.objects.select_related('folder__project__workspace'),
+        pk=canvas_id,
+    )
+    workspace = canvas.folder.project.workspace
+    workspace_obj, is_owner, is_mentor = _get_canvas_workspace(request, workspace.pk)
+    if workspace_obj is None:
+        return None, None, False, False
+    return canvas, workspace_obj, is_owner, is_mentor
+
+
+def _effective_permission(node, canvas):
+    return node.permission_override or canvas.permission_mode
+
+
+def _can_edit_node_fields(node, canvas, user, is_owner, is_mentor):
+    if _effective_permission(node, canvas) == 'open':
+        return True
+    return (
+        is_owner or is_mentor
+        or node.created_by_id == user.id
+        or (node.assignee_id is not None and node.assignee_id == user.id)
+    )
+
+
+# ── Canvas: Project / Folder / Canvas CRUD ────────────────────────────────────
+
+@api_view(['GET', 'POST'])
+@permission_classes([IsAuthenticated])
+def workspace_projects(request, workspace_id):
+    workspace, is_owner, is_mentor = _get_canvas_workspace(request, workspace_id)
+    if workspace is None:
+        return Response({'detail': 'Not a member of this workspace.'}, status=403)
+
+    if request.method == 'GET':
+        projects = Project.objects.filter(workspace=workspace).prefetch_related(
+            'folders__canvases', 'folders__children__canvases',
+        )
+        return Response(ProjectSerializer(projects, many=True).data)
+
+    if not (is_owner or is_mentor):
+        return Response({'detail': 'Only owners and mentors can create projects.'}, status=403)
+    name = (request.data.get('name') or '').strip()
+    if not name:
+        return Response({'detail': 'name is required.'}, status=400)
+    project = Project.objects.create(
+        workspace=workspace,
+        name=name,
+        description=request.data.get('description', ''),
+        color=request.data.get('color', 'gray'),
+        order=Project.objects.filter(workspace=workspace).count(),
+        created_by=request.user,
+    )
+    return Response(ProjectSerializer(project).data, status=201)
+
+
+@api_view(['PATCH', 'DELETE'])
+@permission_classes([IsAuthenticated])
+def workspace_project_detail(request, workspace_id, project_id):
+    workspace, is_owner, is_mentor = _get_canvas_workspace(request, workspace_id)
+    if workspace is None:
+        return Response({'detail': 'Not a member of this workspace.'}, status=403)
+    if not (is_owner or is_mentor):
+        return Response({'detail': 'Not allowed.'}, status=403)
+    project = get_object_or_404(Project, pk=project_id, workspace=workspace)
+
+    if request.method == 'DELETE':
+        if not is_owner:
+            return Response({'detail': 'Only the workspace owner can delete projects.'}, status=403)
+        project.delete()
+        return Response(status=204)
+
+    for field in ('name', 'description', 'color', 'order'):
+        if field in request.data:
+            setattr(project, field, request.data[field])
+    project.save()
+    return Response(ProjectSerializer(project).data)
+
+
+@api_view(['GET', 'POST'])
+@permission_classes([IsAuthenticated])
+def project_folders(request, workspace_id, project_id):
+    workspace, is_owner, is_mentor = _get_canvas_workspace(request, workspace_id)
+    if workspace is None:
+        return Response({'detail': 'Not a member of this workspace.'}, status=403)
+    project = get_object_or_404(Project, pk=project_id, workspace=workspace)
+
+    if request.method == 'GET':
+        roots = CanvasFolder.objects.filter(project=project, parent=None).prefetch_related('canvases', 'children__canvases')
+        return Response(CanvasFolderSerializer(roots, many=True).data)
+
+    if not (is_owner or is_mentor):
+        return Response({'detail': 'Only owners and mentors can create folders.'}, status=403)
+    name = (request.data.get('name') or '').strip()
+    if not name:
+        return Response({'detail': 'name is required.'}, status=400)
+    parent_id = request.data.get('parent')
+    parent = get_object_or_404(CanvasFolder, pk=parent_id, project=project) if parent_id else None
+    folder = CanvasFolder.objects.create(
+        project=project,
+        name=name,
+        parent=parent,
+        order=CanvasFolder.objects.filter(project=project, parent=parent).count(),
+        created_by=request.user,
+    )
+    return Response(CanvasFolderSerializer(folder).data, status=201)
+
+
+@api_view(['PATCH', 'DELETE'])
+@permission_classes([IsAuthenticated])
+def project_folder_detail(request, workspace_id, project_id, folder_id):
+    workspace, is_owner, is_mentor = _get_canvas_workspace(request, workspace_id)
+    if workspace is None:
+        return Response({'detail': 'Not a member of this workspace.'}, status=403)
+    if not (is_owner or is_mentor):
+        return Response({'detail': 'Not allowed.'}, status=403)
+    project = get_object_or_404(Project, pk=project_id, workspace=workspace)
+    folder = get_object_or_404(CanvasFolder, pk=folder_id, project=project)
+
+    if request.method == 'DELETE':
+        if not is_owner:
+            return Response({'detail': 'Only the workspace owner can delete folders.'}, status=403)
+        folder.delete()
+        return Response(status=204)
+
+    for field in ('name', 'order'):
+        if field in request.data:
+            setattr(folder, field, request.data[field])
+    folder.save()
+    return Response(CanvasFolderSerializer(folder).data)
+
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def folder_canvases(request, workspace_id, project_id, folder_id):
+    workspace, is_owner, is_mentor = _get_canvas_workspace(request, workspace_id)
+    if workspace is None:
+        return Response({'detail': 'Not a member of this workspace.'}, status=403)
+    if not (is_owner or is_mentor):
+        return Response({'detail': 'Only owners and mentors can create canvases.'}, status=403)
+    project = get_object_or_404(Project, pk=project_id, workspace=workspace)
+    folder = get_object_or_404(CanvasFolder, pk=folder_id, project=project)
+
+    name = (request.data.get('name') or '').strip()
+    if not name:
+        return Response({'detail': 'name is required.'}, status=400)
+    canvas = Canvas.objects.create(
+        folder=folder,
+        name=name,
+        description=request.data.get('description', ''),
+        order=Canvas.objects.filter(folder=folder).count(),
+        created_by=request.user,
+    )
+    return Response(CanvasSerializer(canvas).data, status=201)
+
+
+@api_view(['GET', 'PATCH', 'DELETE'])
+@permission_classes([IsAuthenticated])
+def canvas_detail(request, canvas_id):
+    canvas = get_object_or_404(Canvas.objects.select_related('folder__project__workspace'), pk=canvas_id)
+    workspace, is_owner, is_mentor = _get_canvas_workspace(request, canvas.folder.project.workspace_id)
+    if workspace is None:
+        return Response({'detail': 'Not a member of this workspace.'}, status=403)
+
+    if request.method == 'GET':
+        return Response(CanvasSerializer(canvas).data)
+
+    if not (is_owner or is_mentor):
+        return Response({'detail': 'Not allowed.'}, status=403)
+
+    if request.method == 'DELETE':
+        if not is_owner:
+            return Response({'detail': 'Only the workspace owner can delete canvases.'}, status=403)
+        canvas.delete()
+        return Response(status=204)
+
+    for field in ('name', 'description', 'order', 'permission_mode'):
+        if field in request.data:
+            setattr(canvas, field, request.data[field])
+    canvas.save()
+    return Response(CanvasSerializer(canvas).data)
+
+
+
+@api_view(['GET', 'POST'])
+@permission_classes([IsAuthenticated])
+def canvas_nodes_list(request, canvas_id):
+    canvas, workspace, is_owner, is_mentor = _get_canvas_and_workspace(request, canvas_id)
+    if canvas is None:
+        return Response({'detail': 'Not a member of this workspace.'}, status=403)
+
+    if request.method == 'GET':
+        nodes = WorkspaceNode.objects.filter(canvas=canvas).select_related(
+            'assignee', 'created_by', 'linked_task',
+        ).prefetch_related('children')
+        return Response(WorkspaceNodeSerializer(nodes, many=True, context={'request': request}).data)
+
+    # POST — create node; any member may create root nodes
+    # Adding a child requires edit access on the parent node
+    parent_id = request.data.get('parent')
+    if parent_id:
+        try:
+            parent_node = WorkspaceNode.objects.select_related('assignee').get(pk=parent_id, canvas=canvas)
+        except WorkspaceNode.DoesNotExist:
+            return Response({'detail': 'Parent node not found.'}, status=404)
+        if not _can_edit_node_fields(parent_node, canvas, request.user, is_owner, is_mentor):
+            return Response({'detail': 'You do not have permission to add children to this node.'}, status=403)
+
+    data = {**request.data, 'canvas': canvas.id}
+    serializer = WorkspaceNodeSerializer(data=data, context={'request': request})
+    serializer.is_valid(raise_exception=True)
+    node = serializer.save(canvas=canvas, created_by=request.user)
+    return Response(
+        WorkspaceNodeSerializer(node, context={'request': request}).data,
+        status=201,
+    )
+
+
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def workspace_nodes_search(request, workspace_id):
+    """Cross-canvas workspace-scoped node search (e.g. for listByTask)."""
+    workspace, _, _ = _get_canvas_workspace(request, workspace_id)
+    if workspace is None:
+        return Response({'detail': 'Not a member of this workspace.'}, status=403)
+    nodes = WorkspaceNode.objects.filter(
+        canvas__folder__project__workspace=workspace,
+    ).select_related('assignee', 'created_by', 'linked_task').prefetch_related('children')
+    linked_task_id = request.query_params.get('linked_task')
+    if linked_task_id:
+        nodes = nodes.filter(linked_task_id=linked_task_id)
+    return Response(WorkspaceNodeSerializer(nodes, many=True, context={'request': request}).data)
+
+
+@api_view(['PATCH', 'DELETE'])
+@permission_classes([IsAuthenticated])
+def canvas_node_detail(request, canvas_id, node_id):
+    canvas, workspace, is_owner, is_mentor = _get_canvas_and_workspace(request, canvas_id)
+    if canvas is None:
+        return Response({'detail': 'Not a member of this workspace.'}, status=403)
+
+    node = get_object_or_404(WorkspaceNode, pk=node_id, canvas=canvas)
+    user = request.user
+
+    if request.method == 'DELETE':
+        if not (is_owner or node.created_by_id == user.id):
+            return Response({'detail': 'Only the creator or owner can delete nodes.'}, status=403)
+        node.delete()
+        return Response(status=204)
+
+    # PATCH — status is always allowed for any member;
+    # other fields require _can_edit_node_fields;
+    # permission_override requires creator/mentor/owner
+    ALWAYS_ALLOWED  = {'status', 'position_x', 'position_y', 'order'}
+    PERMISSION_FIELD = 'permission_override'
+    restricted_data = {k: v for k, v in request.data.items() if k not in ALWAYS_ALLOWED and k != PERMISSION_FIELD}
+
+    if restricted_data and not _can_edit_node_fields(node, canvas, user, is_owner, is_mentor):
+        return Response({'detail': 'You do not have permission to edit this node.'}, status=403)
+
+    if PERMISSION_FIELD in request.data:
+        can_set_perm = is_owner or is_mentor or node.created_by_id == user.id
+        if not can_set_perm:
+            return Response({'detail': 'Only the node creator or a mentor can change node permissions.'}, status=403)
+
+    serializer = WorkspaceNodeSerializer(node, data=request.data, partial=True, context={'request': request})
+    serializer.is_valid(raise_exception=True)
+    serializer.save()
+    return Response(WorkspaceNodeSerializer(node, context={'request': request}).data)
+
+
+@api_view(['POST', 'DELETE'])
+@permission_classes([IsAuthenticated])
+def canvas_node_link_task(request, canvas_id, node_id):
+    canvas, workspace, is_owner, is_mentor = _get_canvas_and_workspace(request, canvas_id)
+    if canvas is None:
+        return Response({'detail': 'Not a member of this workspace.'}, status=403)
+
+    node = get_object_or_404(WorkspaceNode.objects.select_related('assignee'), pk=node_id, canvas=canvas)
+
+    if not _can_edit_node_fields(node, canvas, request.user, is_owner, is_mentor):
+        return Response({'detail': 'You do not have permission to edit this node.'}, status=403)
+
+    if request.method == 'DELETE':
+        node.linked_task = None
+        node.save(update_fields=['linked_task'])
+        return Response(WorkspaceNodeSerializer(node, context={'request': request}).data)
+
+    task_id = request.data.get('task_id')
+    if not task_id:
+        return Response({'detail': 'task_id is required.'}, status=400)
+    task = get_object_or_404(WorkspaceTask, pk=task_id, workspace=workspace)
+    node.linked_task = task
+    node.save(update_fields=['linked_task'])
+    return Response(WorkspaceNodeSerializer(node, context={'request': request}).data)
+
+
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def canvas_node_activity_list(request, canvas_id, node_id):
+    canvas, _, _, _ = _get_canvas_and_workspace(request, canvas_id)
+    if canvas is None:
+        return Response({'detail': 'Not a member of this workspace.'}, status=403)
+    node = get_object_or_404(WorkspaceNode, pk=node_id, canvas=canvas)
+    activities = WorkspaceNodeActivity.objects.filter(node=node).select_related('user')[:50]
+    return Response(WorkspaceNodeActivitySerializer(activities, many=True).data)
+
+
+@api_view(['GET', 'POST'])
+@permission_classes([IsAuthenticated])
+def canvas_node_comments(request, canvas_id, node_id):
+    canvas, _, _, _ = _get_canvas_and_workspace(request, canvas_id)
+    if canvas is None:
+        return Response({'detail': 'Not a member of this workspace.'}, status=403)
+    node = get_object_or_404(WorkspaceNode, pk=node_id, canvas=canvas)
+
+    if request.method == 'GET':
+        comments = WorkspaceNodeComment.objects.filter(node=node, parent=None).select_related('author').prefetch_related('replies__author', 'replies__reactions', 'reactions')
+        return Response(WorkspaceNodeCommentSerializer(comments, many=True, context={'request': request}).data)
+
+    body = (request.data.get('body') or '').strip()
+    if not body:
+        return Response({'detail': 'Comment body is required.'}, status=400)
+    parent_id = request.data.get('parent_id')
+    parent = None
+    if parent_id:
+        parent = get_object_or_404(WorkspaceNodeComment, pk=parent_id, node=node)
+    comment = WorkspaceNodeComment.objects.create(node=node, author=request.user, body=body, parent=parent, is_edited=False)
+    return Response(WorkspaceNodeCommentSerializer(comment, context={'request': request}).data, status=201)
+
+
+@api_view(['PATCH', 'DELETE'])
+@permission_classes([IsAuthenticated])
+def canvas_node_comment_detail(request, canvas_id, node_id, comment_id):
+    canvas, _, is_owner, _ = _get_canvas_and_workspace(request, canvas_id)
+    if canvas is None:
+        return Response({'detail': 'Not a member of this workspace.'}, status=403)
+    node = get_object_or_404(WorkspaceNode, pk=node_id, canvas=canvas)
+    comment = get_object_or_404(WorkspaceNodeComment, pk=comment_id, node=node)
+    if comment.author != request.user and not is_owner:
+        return Response({'detail': 'Not allowed.'}, status=403)
+    if request.method == 'PATCH':
+        body = (request.data.get('body') or '').strip()
+        if not body:
+            return Response({'detail': 'Body is required.'}, status=400)
+        comment.body = body
+        comment.is_edited = True
+        comment.save(update_fields=['body', 'is_edited', 'updated_at'])
+        return Response(WorkspaceNodeCommentSerializer(comment, context={'request': request}).data)
+    comment.delete()
+    return Response(status=204)
+
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def canvas_node_comment_reactions(request, canvas_id, node_id, comment_id):
+    canvas, _, _, _ = _get_canvas_and_workspace(request, canvas_id)
+    if canvas is None:
+        return Response({'detail': 'Not a member of this workspace.'}, status=403)
+    node = get_object_or_404(WorkspaceNode, pk=node_id, canvas=canvas)
+    comment = get_object_or_404(WorkspaceNodeComment, pk=comment_id, node=node)
+    emoji = (request.data.get('emoji') or '').strip()
+    if not emoji:
+        return Response({'detail': 'Emoji is required.'}, status=400)
+    reaction, created = WorkspaceNodeCommentReaction.objects.get_or_create(
+        comment=comment, user=request.user, emoji=emoji
+    )
+    if not created:
+        reaction.delete()
+    comment.refresh_from_db()
+    comment_with_reactions = WorkspaceNodeComment.objects.prefetch_related('reactions').get(pk=comment.pk)
+    return Response(WorkspaceNodeCommentSerializer(comment_with_reactions, context={'request': request}).data)
+
+
+@api_view(['GET', 'POST'])
+@permission_classes([IsAuthenticated])
+def canvas_node_checklist(request, canvas_id, node_id):
+    canvas, _, is_owner, is_mentor = _get_canvas_and_workspace(request, canvas_id)
+    if canvas is None:
+        return Response({'detail': 'Not a member of this workspace.'}, status=403)
+    node = get_object_or_404(WorkspaceNode, pk=node_id, canvas=canvas)
+
+    if request.method == 'GET':
+        items = node.checklist_items.all()
+        return Response(NodeChecklistItemSerializer(items, many=True).data)
+
+    text = (request.data.get('text') or '').strip()
+    if not text:
+        return Response({'detail': 'text is required.'}, status=400)
+    item = NodeChecklistItem.objects.create(
+        node=node,
+        text=text,
+        order=node.checklist_items.count(),
+    )
+    return Response(NodeChecklistItemSerializer(item).data, status=201)
+
+
+@api_view(['PATCH', 'DELETE'])
+@permission_classes([IsAuthenticated])
+def canvas_node_checklist_detail(request, canvas_id, node_id, item_id):
+    canvas, _, is_owner, is_mentor = _get_canvas_and_workspace(request, canvas_id)
+    if canvas is None:
+        return Response({'detail': 'Not a member of this workspace.'}, status=403)
+    node = get_object_or_404(WorkspaceNode, pk=node_id, canvas=canvas)
+    item = get_object_or_404(NodeChecklistItem, pk=item_id, node=node)
+
+    if request.method == 'DELETE':
+        item.delete()
+        return Response(status=204)
+
+    for field in ('text', 'is_done', 'order'):
+        if field in request.data:
+            setattr(item, field, request.data[field])
+    item.save()
+    return Response(NodeChecklistItemSerializer(item).data)
+
+
+# ── Labels ────────────────────────────────────────────────────────────────────
+
+@api_view(['GET', 'POST'])
+@permission_classes([IsAuthenticated])
+def workspace_labels(request, workspace_id):
+    workspace, is_owner, is_mentor = _get_canvas_workspace(request, workspace_id)
+    if workspace is None:
+        return Response({'detail': 'Not a member of this workspace.'}, status=403)
+
+    if request.method == 'GET':
+        labels = CanvasLabel.objects.filter(workspace=workspace)
+        return Response(CanvasLabelSerializer(labels, many=True).data)
+
+    if not (is_owner or is_mentor):
+        return Response({'detail': 'Only owners and mentors can create labels.'}, status=403)
+    name = (request.data.get('name') or '').strip()
+    if not name:
+        return Response({'detail': 'name is required.'}, status=400)
+    color = request.data.get('color', 'gray')
+    label, _ = CanvasLabel.objects.get_or_create(workspace=workspace, name=name, defaults={'color': color})
+    return Response(CanvasLabelSerializer(label).data, status=201)
+
+
+@api_view(['PATCH', 'DELETE'])
+@permission_classes([IsAuthenticated])
+def workspace_label_detail(request, workspace_id, label_id):
+    workspace, is_owner, is_mentor = _get_canvas_workspace(request, workspace_id)
+    if workspace is None:
+        return Response({'detail': 'Not a member.'}, status=403)
+    if not (is_owner or is_mentor):
+        return Response({'detail': 'Not allowed.'}, status=403)
+    label = get_object_or_404(CanvasLabel, pk=label_id, workspace=workspace)
+
+    if request.method == 'DELETE':
+        label.delete()
+        return Response(status=204)
+
+    for field in ('name', 'color'):
+        if field in request.data:
+            setattr(label, field, request.data[field])
+    label.save()
+    return Response(CanvasLabelSerializer(label).data)
+
+
+@api_view(['POST', 'DELETE'])
+@permission_classes([IsAuthenticated])
+def canvas_node_label(request, canvas_id, node_id, label_id):
+    canvas, workspace, is_owner, is_mentor = _get_canvas_and_workspace(request, canvas_id)
+    if canvas is None:
+        return Response({'detail': 'Not a member.'}, status=403)
+    node = get_object_or_404(WorkspaceNode, pk=node_id, canvas=canvas)
+    label = get_object_or_404(CanvasLabel, pk=label_id, workspace=workspace)
+
+    if request.method == 'POST':
+        node.labels.add(label)
+    else:
+        node.labels.remove(label)
+    return Response(WorkspaceNodeSerializer(node, context={'request': request}).data)
+
+
+# ── Watchers ──────────────────────────────────────────────────────────────────
+
+@api_view(['GET', 'POST', 'DELETE'])
+@permission_classes([IsAuthenticated])
+def canvas_node_watchers(request, canvas_id, node_id):
+    canvas, _, _, _ = _get_canvas_and_workspace(request, canvas_id)
+    if canvas is None:
+        return Response({'detail': 'Not a member.'}, status=403)
+    node = get_object_or_404(WorkspaceNode, pk=node_id, canvas=canvas)
+
+    if request.method == 'GET':
+        watchers = node.watchers.select_related('user')
+        return Response(NodeWatcherSerializer(watchers, many=True, context={'request': request}).data)
+
+    if request.method == 'POST':
+        watcher, _ = NodeWatcher.objects.get_or_create(node=node, user=request.user)
+        return Response(NodeWatcherSerializer(watcher, context={'request': request}).data, status=201)
+
+    NodeWatcher.objects.filter(node=node, user=request.user).delete()
+    return Response(status=204)
+
+
+# ── Time Logs ─────────────────────────────────────────────────────────────────
+
+@api_view(['GET', 'POST'])
+@permission_classes([IsAuthenticated])
+def canvas_node_time_logs(request, canvas_id, node_id):
+    canvas, _, _, _ = _get_canvas_and_workspace(request, canvas_id)
+    if canvas is None:
+        return Response({'detail': 'Not a member.'}, status=403)
+    node = get_object_or_404(WorkspaceNode, pk=node_id, canvas=canvas)
+
+    if request.method == 'GET':
+        logs = node.time_logs.select_related('user').all()
+        return Response(NodeTimeLogSerializer(logs, many=True).data)
+
+    hours = request.data.get('hours')
+    try:
+        hours = float(hours)
+        if hours <= 0:
+            raise ValueError
+    except (TypeError, ValueError):
+        return Response({'detail': 'hours must be a positive number.'}, status=400)
+    note = (request.data.get('note') or '').strip()
+    log = NodeTimeLog.objects.create(node=node, user=request.user, hours=hours, note=note)
+    return Response(NodeTimeLogSerializer(log).data, status=201)
+
+
+@api_view(['DELETE'])
+@permission_classes([IsAuthenticated])
+def canvas_node_time_log_detail(request, canvas_id, node_id, log_id):
+    canvas, _, is_owner, _ = _get_canvas_and_workspace(request, canvas_id)
+    if canvas is None:
+        return Response({'detail': 'Not a member.'}, status=403)
+    node = get_object_or_404(WorkspaceNode, pk=node_id, canvas=canvas)
+    log = get_object_or_404(NodeTimeLog, pk=log_id, node=node)
+    if log.user_id != request.user.id and not is_owner:
+        return Response({'detail': 'Not allowed.'}, status=403)
+    log.delete()
+    return Response(status=204)
+
+
+# ── Attachments ───────────────────────────────────────────────────────────────
+
+@api_view(['GET', 'POST'])
+@permission_classes([IsAuthenticated])
+@parser_classes([MultiPartParser, FormParser, JSONParser])
+def canvas_node_attachments(request, canvas_id, node_id):
+    canvas, _, _, _ = _get_canvas_and_workspace(request, canvas_id)
+    if canvas is None:
+        return Response({'detail': 'Not a member.'}, status=403)
+    node = get_object_or_404(WorkspaceNode, pk=node_id, canvas=canvas)
+
+    if request.method == 'GET':
+        return Response(NodeAttachmentSerializer(
+            node.attachments.all(), many=True, context={'request': request}
+        ).data)
+
+    file = request.FILES.get('file')
+    if not file:
+        return Response({'detail': 'file is required.'}, status=400)
+    attachment = NodeAttachment.objects.create(
+        node=node,
+        uploaded_by=request.user,
+        file=file,
+        name=file.name,
+        size=file.size,
+    )
+    return Response(NodeAttachmentSerializer(attachment, context={'request': request}).data, status=201)
+
+
+@api_view(['DELETE'])
+@permission_classes([IsAuthenticated])
+def canvas_node_attachment_detail(request, canvas_id, node_id, attachment_id):
+    canvas, _, is_owner, _ = _get_canvas_and_workspace(request, canvas_id)
+    if canvas is None:
+        return Response({'detail': 'Not a member.'}, status=403)
+    node = get_object_or_404(WorkspaceNode, pk=node_id, canvas=canvas)
+    attachment = get_object_or_404(NodeAttachment, pk=attachment_id, node=node)
+    if attachment.uploaded_by_id != request.user.id and not is_owner:
+        return Response({'detail': 'Not allowed.'}, status=403)
+    attachment.file.delete(save=False)
+    attachment.delete()
+    return Response(status=204)
+
+
+@api_view(['GET', 'POST'])
+def canvas_node_links(request, canvas_id, node_id):
+    canvas, _, _, _ = _get_canvas_and_workspace(request, canvas_id)
+    if canvas is None:
+        return Response({'detail': 'Not a member.'}, status=403)
+    node = get_object_or_404(WorkspaceNode, pk=node_id, canvas=canvas)
+    if request.method == 'GET':
+        outgoing = NodeLink.objects.filter(source=node).select_related('target')
+        incoming = NodeLink.objects.filter(target=node).select_related('source')
+        return Response({
+            'outgoing': NodeLinkSerializer(outgoing, many=True).data,
+            'incoming': NodeLinkSerializer(incoming, many=True).data,
+        })
+    # POST — create a link
+    target_id = request.data.get('target_id')
+    relation  = request.data.get('relation')
+    if not target_id or relation not in dict(NodeLink.RELATION_CHOICES):
+        return Response({'detail': 'target_id and valid relation required.'}, status=400)
+    target = get_object_or_404(WorkspaceNode, pk=target_id, canvas=canvas)
+    if target.id == node.id:
+        return Response({'detail': 'Cannot link a node to itself.'}, status=400)
+    link, _ = NodeLink.objects.get_or_create(
+        source=node, target=target, relation=relation,
+        defaults={'created_by': request.user},
+    )
+    return Response(NodeLinkSerializer(link).data, status=201)
+
+
+@api_view(['DELETE'])
+def canvas_node_link_detail(request, canvas_id, node_id, link_id):
+    canvas, _, _, _ = _get_canvas_and_workspace(request, canvas_id)
+    if canvas is None:
+        return Response({'detail': 'Not a member.'}, status=403)
+    node = get_object_or_404(WorkspaceNode, pk=node_id, canvas=canvas)
+    link = get_object_or_404(NodeLink, pk=link_id)
+    if link.source_id != node.id and link.target_id != node.id:
+        return Response({'detail': 'Not found.'}, status=404)
+    link.delete()
+    return Response(status=204)
+
+
+
+# ── Canvas: Node ↔ Resource links ─────────────────────────────────────────────
+
+@api_view(['GET', 'POST'])
+@permission_classes([IsAuthenticated])
+def canvas_node_resources(request, canvas_id, node_id):
+    canvas, workspace, _, _ = _get_canvas_and_workspace(request, canvas_id)
+    if canvas is None:
+        return Response({'detail': 'Not a member.'}, status=403)
+    node = get_object_or_404(WorkspaceNode, pk=node_id, canvas=canvas)
+
+    if request.method == 'GET':
+        links = WorkspaceNodeResource.objects.filter(node=node).select_related('resource')
+        resources = [lr.resource for lr in links]
+        return Response(NodeLinkedResourceSerializer(resources, many=True, context={'request': request}).data)
+
+    # POST — link a resource
+    resource_id = request.data.get('resource_id')
+    if not resource_id:
+        return Response({'detail': 'resource_id required.'}, status=400)
+    resource = get_object_or_404(WorkspaceResource, pk=resource_id, workspace=workspace)
+    _, created = WorkspaceNodeResource.objects.get_or_create(node=node, resource=resource, defaults={'linked_by': request.user})
+    if not created:
+        return Response({'detail': 'Already linked.'}, status=400)
+    return Response(NodeLinkedResourceSerializer(resource, context={'request': request}).data, status=201)
+
+
+@api_view(['DELETE'])
+@permission_classes([IsAuthenticated])
+def canvas_node_resource_detail(request, canvas_id, node_id, resource_id):
+    canvas, _, _, _ = _get_canvas_and_workspace(request, canvas_id)
+    if canvas is None:
+        return Response({'detail': 'Not a member.'}, status=403)
+    node = get_object_or_404(WorkspaceNode, pk=node_id, canvas=canvas)
+    link = get_object_or_404(WorkspaceNodeResource, node=node, resource_id=resource_id)
+    link.delete()
+    return Response(status=204)
+
+
+# ── Node Statuses ─────────────────────────────────────────────────────────────
+
+@api_view(['GET', 'POST'])
+@permission_classes([IsAuthenticated])
+def workspace_node_statuses(request, pk):
+    workspace, is_owner, is_mentor = _get_canvas_workspace(request, pk)
+    if workspace is None:
+        return Response({'detail': 'Not a member.'}, status=403)
+
+    if request.method == 'GET':
+        canvas_id = request.query_params.get('canvas_id')
+        qs = NodeStatus.objects.filter(workspace=workspace, canvas__isnull=True)
+        if canvas_id:
+            canvas_specific = NodeStatus.objects.filter(workspace=workspace, canvas_id=canvas_id)
+            qs = (qs | canvas_specific).order_by('order', 'id')
+        return Response(NodeStatusSerializer(qs, many=True).data)
+
+    # POST — create custom status (owner/mentor only)
+    if not (is_owner or is_mentor):
+        return Response({'detail': 'Only owner/mentors can manage statuses.'}, status=403)
+    canvas_id = request.data.get('canvas_id')
+    slug = request.data.get('slug', '').strip().lower().replace(' ', '_')
+    if not slug:
+        return Response({'detail': 'slug is required.'}, status=400)
+    if NodeStatus.objects.filter(workspace=workspace, slug=slug).exists():
+        return Response({'detail': 'A status with this slug already exists.'}, status=400)
+    from django.db.models import Max
+    max_order = NodeStatus.objects.filter(workspace=workspace).aggregate(m=Max('order'))['m'] or 0
+    status_obj = NodeStatus.objects.create(
+        workspace=workspace,
+        canvas_id=canvas_id,
+        slug=slug,
+        name=request.data.get('name', slug),
+        color=request.data.get('color', '#6B7280'),
+        category=request.data.get('category', 'todo'),
+        order=max_order + 1,
+        is_default=False,
+    )
+    return Response(NodeStatusSerializer(status_obj).data, status=201)
+
+
+@api_view(['PATCH', 'DELETE'])
+@permission_classes([IsAuthenticated])
+def workspace_node_status_detail(request, pk, sid):
+    workspace, is_owner, is_mentor = _get_canvas_workspace(request, pk)
+    if workspace is None:
+        return Response({'detail': 'Not a member.'}, status=403)
+    if not (is_owner or is_mentor):
+        return Response({'detail': 'Only owner/mentors can manage statuses.'}, status=403)
+
+    status_obj = get_object_or_404(NodeStatus, pk=sid, workspace=workspace)
+
+    if request.method == 'DELETE':
+        if status_obj.is_default:
+            return Response({'detail': 'Default statuses cannot be deleted.'}, status=400)
+        status_obj.delete()
+        return Response(status=204)
+
+    # PATCH
+    for field in ['name', 'color', 'category', 'order']:
+        if field in request.data:
+            setattr(status_obj, field, request.data[field])
+    status_obj.save()
+    return Response(NodeStatusSerializer(status_obj).data)

@@ -347,7 +347,7 @@ class OrgMemberListView(APIView):
         )
         _notify(
             user, 'access_granted',
-            title='Welcome to GILE Internal Portal',
+            title='Welcome to bahnos Internal Portal',
             body=f'You have been granted access as {role.name}.',
             link='/org/dashboard',
         )

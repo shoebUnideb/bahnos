@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Calendar, MapPin, Video, Users, Plus, Pencil, Trash2,
   X, CheckCircle2, Clock, ChevronLeft, ChevronRight,
@@ -246,6 +247,7 @@ function EventModal({
   onClose: () => void;
   onSaved: (e: OrgEvent) => void;
 }) {
+  const { t } = useTranslation();
   const [form, setForm] = useState<Partial<OrgEvent>>(initial ?? {
     ...BLANK,
     event_type: defaultType ?? 'meeting',
@@ -308,7 +310,7 @@ function EventModal({
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4">
       <div className="bg-white rounded-2xl shadow-xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
         <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
-          <h2 className="text-[14px] font-bold text-gray-900">{initial ? 'Edit Event' : 'New Event'}</h2>
+          <h2 className="text-[14px] font-bold text-gray-900">{initial ? t('events.actions.edit') : t('events.new_event')}</h2>
           <button onClick={onClose} className="text-gray-400 hover:text-gray-600"><X size={15} /></button>
         </div>
         <div className="px-5 py-4 space-y-3">
@@ -324,8 +326,8 @@ function EventModal({
               <label className="block text-[10.5px] font-semibold text-gray-500 uppercase tracking-wide mb-1">Type</label>
               <select value={form.event_type} onChange={e => set('event_type', e.target.value)}
                 className="w-full px-3 py-1.5 text-[13px] border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-300">
-                {eventTypes.filter(t => t.is_active).map(t => (
-                  <option key={t.slug} value={t.slug}>{t.label}</option>
+                {eventTypes.filter(et => et.is_active).map(et => (
+                  <option key={et.slug} value={et.slug}>{et.label}</option>
                 ))}
               </select>
             </div>
@@ -445,10 +447,10 @@ function EventModal({
           </div>
         </div>
         <div className="flex items-center justify-end gap-2 px-5 py-3 border-t border-gray-100">
-          <button onClick={onClose} className="px-4 py-1.5 text-[12.5px] font-semibold text-gray-600 hover:bg-gray-100 rounded-lg">Cancel</button>
+          <button onClick={onClose} className="px-4 py-1.5 text-[12.5px] font-semibold text-gray-600 hover:bg-gray-100 rounded-lg">{t('common.cancel')}</button>
           <button onClick={submit} disabled={saving}
             className="px-4 py-1.5 text-[12.5px] font-semibold text-white bg-gray-900 hover:bg-gray-700 disabled:opacity-60 rounded-lg">
-            {saving ? 'Saving…' : initial ? 'Save Changes' : 'Create Event'}
+            {saving ? t('common.saving') : initial ? t('common.save_changes') : t('events.new_event')}
           </button>
         </div>
       </div>
@@ -467,6 +469,7 @@ function EventDrawer({
   onUpdated: (e: OrgEvent) => void;
   onDeleted: (id: number) => void;
 }) {
+  const { t } = useTranslation();
   const [detail, setDetail]     = useState<OrgEvent>(event);
   const [loading, setLoading]   = useState(true);
   const [editing, setEditing]   = useState(false);
@@ -731,10 +734,10 @@ function EventDrawer({
                 <div className="px-7 py-3.5 bg-gray-50 flex items-center gap-3">
                   <p className="text-[12.5px] text-gray-700 font-medium flex-1">Delete this event? This cannot be undone.</p>
                   <button onClick={() => { setConfirmDel(false); setDeleteErr(''); }} disabled={deleting}
-                    className="px-3 py-1.5 text-[12px] font-semibold text-gray-600 hover:bg-white rounded-lg border border-gray-200">Cancel</button>
+                    className="px-3 py-1.5 text-[12px] font-semibold text-gray-600 hover:bg-white rounded-lg border border-gray-200">{t('common.cancel')}</button>
                   <button onClick={handleDelete} disabled={deleting}
                     className="px-3 py-1.5 text-[12px] font-semibold text-white bg-gray-900 hover:bg-gray-700 disabled:opacity-60 rounded-lg">
-                    {deleting ? 'Deleting…' : 'Confirm Delete'}
+                    {deleting ? t('common.loading') : t('common.confirm')}
                   </button>
                   {deleteErr && <p className="text-[11px] text-red-600">{deleteErr}</p>}
                 </div>
@@ -742,11 +745,11 @@ function EventDrawer({
                 <div className="flex items-center gap-2 px-7 py-3.5">
                   <button onClick={() => setEditing(true)}
                     className="flex items-center gap-1.5 px-4 py-2 text-[12.5px] font-semibold text-gray-700 bg-white hover:bg-gray-50 border border-gray-200 rounded-lg">
-                    <Pencil size={12} /> Edit Event
+                    <Pencil size={12} /> {t('events.actions.edit')}
                   </button>
                   <button onClick={() => setConfirmDel(true)}
                     className="flex items-center gap-1.5 px-4 py-2 text-[12.5px] font-semibold text-red-600 hover:bg-red-50 border border-red-200 rounded-lg">
-                    <Trash2 size={12} /> Delete
+                    <Trash2 size={12} /> {t('events.actions.delete')}
                   </button>
                 </div>
               )}
@@ -786,6 +789,7 @@ function EventTable({
   onEdit: (e: OrgEvent) => void;
   onDelete: (e: OrgEvent) => void;
 }) {
+  const { t } = useTranslation();
   const [page, setPage] = useState(1);
   const [openMenu, setOpenMenu] = useState<number | null>(null);
 
@@ -814,12 +818,12 @@ function EventTable({
           <tr className="border-b border-gray-100">
             <th className="py-2 pr-4 text-[10.5px] font-semibold text-gray-400 uppercase tracking-wide w-14" />
             <th className="py-2 pr-4 text-[10.5px] font-semibold text-gray-400 uppercase tracking-wide">Event Name</th>
-            <th className="py-2 pr-4 text-[10.5px] font-semibold text-gray-400 uppercase tracking-wide">Type</th>
+            <th className="py-2 pr-4 text-[10.5px] font-semibold text-gray-400 uppercase tracking-wide">{t('events.table.type')}</th>
             <th className="py-2 pr-4 text-[10.5px] font-semibold text-gray-400 uppercase tracking-wide">Date & Time</th>
             <th className="py-2 pr-4 text-[10.5px] font-semibold text-gray-400 uppercase tracking-wide">Organized By</th>
             <th className="py-2 pr-4 text-[10.5px] font-semibold text-gray-400 uppercase tracking-wide">Target Audience</th>
-            <th className="py-2 pr-4 text-[10.5px] font-semibold text-gray-400 uppercase tracking-wide">Status</th>
-            <th className="py-2 pr-4 text-[10.5px] font-semibold text-gray-400 uppercase tracking-wide">{isAdmin ? 'Registered' : 'My RSVP'}</th>
+            <th className="py-2 pr-4 text-[10.5px] font-semibold text-gray-400 uppercase tracking-wide">{t('common.status')}</th>
+            <th className="py-2 pr-4 text-[10.5px] font-semibold text-gray-400 uppercase tracking-wide">{isAdmin ? 'Registered' : `My ${t('events.actions.rsvp')}`}</th>
             {isAdmin && <th className="py-2 text-[10.5px] font-semibold text-gray-400 uppercase tracking-wide w-10" />}
           </tr>
         </thead>
@@ -889,8 +893,8 @@ function EventTable({
                       e.my_rsvp === 'maybe'       ? 'bg-amber-100 text-amber-700' :
                                                     'bg-gray-100 text-gray-500'
                     }`}>
-                      {e.my_rsvp === 'accepted' ? '✓ Going' :
-                       e.my_rsvp === 'declined' ? '✗ Declined' :
+                      {e.my_rsvp === 'accepted' ? `✓ ${t('events.rsvp_yes')}` :
+                       e.my_rsvp === 'declined' ? `✗ ${t('events.rsvp_no')}` :
                        e.my_rsvp === 'maybe'    ? '? Maybe' :
                                                   'Not yet'}
                     </span>
@@ -909,11 +913,11 @@ function EventTable({
                       <div className="absolute right-0 top-8 z-20 w-32 bg-white border border-gray-200 rounded-xl shadow-lg overflow-hidden">
                         <button onClick={() => { setOpenMenu(null); onEdit(e); }}
                           className="flex items-center gap-2 w-full px-3 py-2 text-[12px] text-gray-700 hover:bg-gray-50">
-                          <Pencil size={11} /> Edit
+                          <Pencil size={11} /> {t('events.actions.edit')}
                         </button>
                         <button onClick={() => { setOpenMenu(null); onDelete(e); }}
                           className="flex items-center gap-2 w-full px-3 py-2 text-[12px] text-gray-600 hover:bg-gray-50">
-                          <Trash2 size={11} /> Delete
+                          <Trash2 size={11} /> {t('events.actions.delete')}
                         </button>
                       </div>
                     )}
@@ -971,6 +975,7 @@ function DeleteConfirmModal({
   onCancel: () => void;
   onConfirm: () => void;
 }) {
+  const { t } = useTranslation();
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState('');
 
@@ -984,16 +989,16 @@ function DeleteConfirmModal({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4">
       <div className="bg-white rounded-2xl shadow-xl w-full max-w-sm p-5">
-        <h2 className="text-[14px] font-bold text-gray-900 mb-1">Delete Event</h2>
+        <h2 className="text-[14px] font-bold text-gray-900 mb-1">{t('common.delete')}</h2>
         <p className="text-[12.5px] text-gray-500 mb-4">
           Delete "<span className="font-semibold text-gray-700">{event.title}</span>"? This cannot be undone.
         </p>
         {error && <p className="text-[12px] text-red-600 mb-3">{error}</p>}
         <div className="flex items-center justify-end gap-2">
-          <button onClick={onCancel} className="px-4 py-1.5 text-[12.5px] font-semibold text-gray-600 hover:bg-gray-100 rounded-lg">Cancel</button>
+          <button onClick={onCancel} className="px-4 py-1.5 text-[12.5px] font-semibold text-gray-600 hover:bg-gray-100 rounded-lg">{t('common.cancel')}</button>
           <button onClick={handleConfirm} disabled={deleting}
             className="px-4 py-1.5 text-[12.5px] font-semibold text-white bg-gray-900 hover:bg-gray-700 disabled:opacity-60 rounded-lg">
-            {deleting ? 'Deleting…' : 'Delete'}
+            {deleting ? t('common.loading') : t('common.delete')}
           </button>
         </div>
       </div>
@@ -1014,6 +1019,7 @@ function ManageEventTypesModal({
   onClose: () => void;
   onUpdated: (types: EventTypeConfig[]) => void;
 }) {
+  const { t } = useTranslation();
   const [types, setTypes] = useState<EventTypeConfig[]>(eventTypes);
   const [editingId, setEditingId]   = useState<number | null>(null);
   const [editForm, setEditForm]     = useState({ label: '', description: '' });
@@ -1111,11 +1117,11 @@ function ManageEventTypesModal({
           <table className="w-full text-left border-collapse">
             <thead className="sticky top-0 bg-white">
               <tr className="border-b border-gray-100">
-                <th className="px-5 py-2.5 text-[10.5px] font-semibold text-gray-400 uppercase tracking-wide">Name</th>
+                <th className="px-5 py-2.5 text-[10.5px] font-semibold text-gray-400 uppercase tracking-wide">{t('common.name')}</th>
                 <th className="px-5 py-2.5 text-[10.5px] font-semibold text-gray-400 uppercase tracking-wide">Slug</th>
                 <th className="px-5 py-2.5 text-[10.5px] font-semibold text-gray-400 uppercase tracking-wide text-center">Events</th>
-                <th className="px-5 py-2.5 text-[10.5px] font-semibold text-gray-400 uppercase tracking-wide text-center">Active</th>
-                <th className="px-5 py-2.5 text-[10.5px] font-semibold text-gray-400 uppercase tracking-wide">Actions</th>
+                <th className="px-5 py-2.5 text-[10.5px] font-semibold text-gray-400 uppercase tracking-wide text-center">{t('common.active')}</th>
+                <th className="px-5 py-2.5 text-[10.5px] font-semibold text-gray-400 uppercase tracking-wide">{t('common.actions')}</th>
               </tr>
             </thead>
             <tbody>
@@ -1144,20 +1150,20 @@ function ManageEventTypesModal({
                     <div className="flex items-center gap-1.5">
                       <button onClick={addType} disabled={saving}
                         className="flex items-center gap-1 px-2.5 py-1 text-[11.5px] font-semibold text-white bg-gray-900 hover:bg-gray-700 disabled:opacity-50 rounded-lg">
-                        <Check size={10} /> Add
+                        <Check size={10} /> {t('common.add')}
                       </button>
                       <button onClick={() => { setAddingNew(false); setNewForm({ slug: '', label: '' }); setError(''); }}
                         className="px-2.5 py-1 text-[11.5px] font-semibold text-gray-500 hover:bg-gray-100 rounded-lg">
-                        Cancel
+                        {t('common.cancel')}
                       </button>
                     </div>
                   </td>
                 </tr>
               )}
 
-              {types.map(t => (
-                <tr key={t.id} className="border-b border-gray-50 hover:bg-gray-50 transition-colors">
-                  {editingId === t.id ? (
+              {types.map(evType => (
+                <tr key={evType.id} className="border-b border-gray-50 hover:bg-gray-50 transition-colors">
+                  {editingId === evType.id ? (
                     <>
                       <td className="px-5 py-2.5">
                         <input
@@ -1166,18 +1172,18 @@ function ManageEventTypesModal({
                           className="w-full px-2 py-1 text-[12.5px] border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-300"
                         />
                       </td>
-                      <td className="px-5 py-2.5 text-[12px] text-gray-400">{t.slug}</td>
-                      <td className="px-5 py-2.5 text-center text-[12px] text-gray-600">{t.event_count}</td>
+                      <td className="px-5 py-2.5 text-[12px] text-gray-400">{evType.slug}</td>
+                      <td className="px-5 py-2.5 text-center text-[12px] text-gray-600">{evType.event_count}</td>
                       <td className="px-5 py-2.5 text-center">—</td>
                       <td className="px-5 py-2.5">
                         <div className="flex items-center gap-1.5">
-                          <button onClick={() => saveEdit(t)} disabled={saving}
+                          <button onClick={() => saveEdit(evType)} disabled={saving}
                             className="flex items-center gap-1 px-2.5 py-1 text-[11.5px] font-semibold text-white bg-gray-900 hover:bg-gray-700 disabled:opacity-50 rounded-lg">
-                            <Check size={10} /> Save
+                            <Check size={10} /> {t('common.save')}
                           </button>
                           <button onClick={() => setEditingId(null)}
                             className="px-2.5 py-1 text-[11.5px] font-semibold text-gray-500 hover:bg-gray-100 rounded-lg">
-                            Cancel
+                            {t('common.cancel')}
                           </button>
                         </div>
                       </td>
@@ -1185,38 +1191,38 @@ function ManageEventTypesModal({
                   ) : (
                     <>
                       <td className="px-5 py-3">
-                        <p className="text-[13px] font-semibold text-gray-800">{t.label}</p>
-                        {t.description && <p className="text-[11px] text-gray-400 mt-0.5">{t.description}</p>}
+                        <p className="text-[13px] font-semibold text-gray-800">{evType.label}</p>
+                        {evType.description && <p className="text-[11px] text-gray-400 mt-0.5">{evType.description}</p>}
                       </td>
                       <td className="px-5 py-3">
-                        <span className="text-[11.5px] text-gray-500 font-mono bg-gray-50 px-1.5 py-0.5 rounded">{t.slug}</span>
-                        {t.is_default && <span className="ml-1.5 text-[10px] text-gray-400">default</span>}
+                        <span className="text-[11.5px] text-gray-500 font-mono bg-gray-50 px-1.5 py-0.5 rounded">{evType.slug}</span>
+                        {evType.is_default && <span className="ml-1.5 text-[10px] text-gray-400">default</span>}
                       </td>
-                      <td className="px-5 py-3 text-center text-[12.5px] text-gray-600">{t.event_count}</td>
+                      <td className="px-5 py-3 text-center text-[12.5px] text-gray-600">{evType.event_count}</td>
                       <td className="px-5 py-3 text-center">
                         <button
-                          onClick={() => toggleActive(t)}
+                          onClick={() => toggleActive(evType)}
                           disabled={saving}
-                          title={t.is_active ? 'Click to deactivate' : 'Click to activate'}
+                          title={evType.is_active ? 'Click to deactivate' : 'Click to activate'}
                           className={`inline-flex items-center justify-center w-8 h-5 rounded-full transition-colors disabled:opacity-50 ${
-                            t.is_active ? 'bg-gray-900' : 'bg-gray-200'
+                            evType.is_active ? 'bg-gray-900' : 'bg-gray-200'
                           }`}
                         >
                           <span className={`w-3.5 h-3.5 rounded-full bg-white shadow transition-transform ${
-                            t.is_active ? 'translate-x-1.5' : '-translate-x-1.5'
+                            evType.is_active ? 'translate-x-1.5' : '-translate-x-1.5'
                           }`} />
                         </button>
                       </td>
                       <td className="px-5 py-3">
                         <div className="flex items-center gap-1.5">
-                          <button onClick={() => startEdit(t)}
+                          <button onClick={() => startEdit(evType)}
                             className="flex items-center gap-1 px-2 py-1 text-[11.5px] text-gray-600 hover:bg-gray-100 rounded-lg border border-gray-200">
-                            <Pencil size={10} /> Edit
+                            <Pencil size={10} /> {t('common.edit')}
                           </button>
                           <button
-                            onClick={() => deleteType(t)}
-                            disabled={saving || t.is_default || t.event_count > 0}
-                            title={t.is_default ? 'Default type' : t.event_count > 0 ? 'In use' : 'Delete'}
+                            onClick={() => deleteType(evType)}
+                            disabled={saving || evType.is_default || evType.event_count > 0}
+                            title={evType.is_default ? 'Default type' : evType.event_count > 0 ? 'In use' : t('common.delete')}
                             className="flex items-center gap-1 px-2 py-1 text-[11.5px] text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded-lg border border-gray-200 disabled:opacity-30 disabled:cursor-not-allowed"
                           >
                             <Trash2 size={10} />
@@ -1232,7 +1238,7 @@ function ManageEventTypesModal({
         </div>
 
         <div className="px-5 py-3 border-t border-gray-100 shrink-0 flex justify-end">
-          <button onClick={onClose} className="px-4 py-1.5 text-[12.5px] font-semibold text-gray-700 hover:bg-gray-100 rounded-lg">Close</button>
+          <button onClick={onClose} className="px-4 py-1.5 text-[12.5px] font-semibold text-gray-700 hover:bg-gray-100 rounded-lg">{t('common.close')}</button>
         </div>
       </div>
     </div>
@@ -1249,6 +1255,7 @@ const SETTINGS_DEFAULTS: EventSettingsData = {
 };
 
 function EventSettingsModal({ onClose }: { onClose: () => void }) {
+  const { t } = useTranslation();
   const [form, setForm]       = useState<EventSettingsData>(SETTINGS_DEFAULTS);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving]   = useState(false);
@@ -1279,7 +1286,7 @@ function EventSettingsModal({ onClose }: { onClose: () => void }) {
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4">
       <div className="bg-white rounded-2xl shadow-xl w-full max-w-lg max-h-[90vh] flex flex-col">
         <div className="flex items-center justify-between px-5 py-3.5 border-b border-gray-100 shrink-0">
-          <h2 className="text-[14px] font-bold text-gray-900">Event Settings</h2>
+          <h2 className="text-[14px] font-bold text-gray-900">{t('common.settings')}</h2>
           <button onClick={onClose} className="text-gray-400 hover:text-gray-600"><X size={15} /></button>
         </div>
 
@@ -1414,10 +1421,10 @@ function EventSettingsModal({ onClose }: { onClose: () => void }) {
             {success && <p className="text-[12px] text-gray-500">Settings saved.</p>}
           </div>
           <div className="flex items-center gap-2">
-            <button onClick={onClose} className="px-4 py-1.5 text-[12.5px] font-semibold text-gray-600 hover:bg-gray-100 rounded-lg">Cancel</button>
+            <button onClick={onClose} className="px-4 py-1.5 text-[12.5px] font-semibold text-gray-600 hover:bg-gray-100 rounded-lg">{t('common.cancel')}</button>
             <button onClick={save} disabled={saving || loading}
               className="px-4 py-1.5 text-[12.5px] font-semibold text-white bg-gray-900 hover:bg-gray-700 disabled:opacity-60 rounded-lg">
-              {saving ? 'Saving…' : 'Save Changes'}
+              {saving ? t('common.saving') : t('common.save_changes')}
             </button>
           </div>
         </div>
@@ -1430,17 +1437,18 @@ function EventSettingsModal({ onClose }: { onClose: () => void }) {
 
 type FilterTab = 'upcoming' | 'all' | 'past' | 'meetings' | 'my_rsvps';
 
-const FILTER_TABS: { id: FilterTab; label: string; memberOnly?: boolean }[] = [
-  { id: 'upcoming',  label: 'Upcoming Events' },
-  { id: 'all',       label: 'All Events' },
-  { id: 'past',      label: 'Past Events' },
-  { id: 'meetings',  label: 'Meetings' },
-  { id: 'my_rsvps',  label: 'My RSVPs', memberOnly: true },
-];
-
 export default function OrgEvents() {
+  const { t } = useTranslation();
   const { isSuperadmin, canManageMembers } = useOrg();
   const isAdmin = isSuperadmin || canManageMembers;
+
+  const FILTER_TABS: { id: FilterTab; label: string; memberOnly?: boolean }[] = [
+    { id: 'upcoming',  label: t('events.filter.upcoming') + ' Events' },
+    { id: 'all',       label: t('common.all') + ' Events' },
+    { id: 'past',      label: t('events.filter.past') + ' Events' },
+    { id: 'meetings',  label: 'Meetings' },
+    { id: 'my_rsvps',  label: 'My RSVPs', memberOnly: true },
+  ];
 
   const [events, setEvents]           = useState<OrgEvent[]>([]);
   const [eventTypes, setEventTypes]   = useState<EventTypeConfig[]>([]);
@@ -1547,7 +1555,7 @@ export default function OrgEvents() {
       <div className="flex items-start justify-between mb-5">
         <div>
           <div className="flex items-center gap-1.5">
-            <h1 className="text-[16px] font-bold text-gray-900 leading-tight">Events & Meetings Overview</h1>
+            <h1 className="text-[16px] font-bold text-gray-900 leading-tight">{t('events.title')}</h1>
             <PageHelp title="How Events & Meetings Work" sections={EVENTS_HELP} />
           </div>
           <p className="text-[12px] text-gray-500 mt-0.5">
@@ -1563,7 +1571,7 @@ export default function OrgEvents() {
               onClick={() => exportCsv(events, eventTypes)}
               className="flex items-center gap-1.5 px-3 py-1.5 text-[12px] font-semibold text-gray-700 border border-gray-200 rounded-lg hover:bg-gray-50"
             >
-              <Download size={13} /> Export Report
+              <Download size={13} /> {t('common.export')} Report
             </button>
           )}
           {isAdmin && (
@@ -1571,7 +1579,7 @@ export default function OrgEvents() {
               onClick={() => { setCreateType(undefined); setCreating(true); }}
               className="flex items-center gap-1.5 px-3 py-1.5 text-[12px] font-semibold text-white bg-gray-900 hover:bg-gray-700 rounded-lg"
             >
-              <Plus size={13} /> Create New Event
+              <Plus size={13} /> {t('events.new_event')}
             </button>
           )}
         </div>
@@ -1584,17 +1592,17 @@ export default function OrgEvents() {
         <div className="flex-1 min-w-0 bg-white border border-gray-200 rounded-xl overflow-hidden">
           {/* Tabs */}
           <div className="flex border-b border-gray-100">
-            {FILTER_TABS.filter(t => !t.memberOnly || !isAdmin).map(t => (
+            {FILTER_TABS.filter(filterTab => !filterTab.memberOnly || !isAdmin).map(filterTab => (
               <button
-                key={t.id}
-                onClick={() => setTab(t.id)}
+                key={filterTab.id}
+                onClick={() => setTab(filterTab.id)}
                 className={`px-4 py-2.5 text-[12px] font-semibold transition-colors border-b-2 -mb-px ${
-                  tab === t.id
+                  tab === filterTab.id
                     ? 'border-gray-900 text-gray-900'
                     : 'border-transparent text-gray-400 hover:text-gray-700'
                 }`}
               >
-                {t.label}
+                {filterTab.label}
               </button>
             ))}
           </div>
@@ -1606,7 +1614,7 @@ export default function OrgEvents() {
               <input
                 value={search}
                 onChange={e => setSearch(e.target.value)}
-                placeholder="Search events by name or description..."
+              placeholder={t('events.search_placeholder')}
                 className="flex-1 text-[12.5px] bg-transparent focus:outline-none text-gray-700 placeholder-gray-400"
               />
             </div>
@@ -1615,9 +1623,9 @@ export default function OrgEvents() {
               onChange={e => setTypeFilter(e.target.value)}
               className="px-2.5 py-1.5 text-[12px] border border-gray-200 rounded-lg bg-white text-gray-600 focus:outline-none cursor-pointer"
             >
-              <option value="">All Types</option>
-              {eventTypes.filter(t => t.is_active).map(t => (
-                <option key={t.slug} value={t.slug}>{t.label}</option>
+              <option value="">{t('events.filter.all_types')}</option>
+              {eventTypes.filter(et => et.is_active).map(et => (
+                <option key={et.slug} value={et.slug}>{et.label}</option>
               ))}
             </select>
             <select
@@ -1626,9 +1634,9 @@ export default function OrgEvents() {
               className="px-2.5 py-1.5 text-[12px] border border-gray-200 rounded-lg bg-white text-gray-600 focus:outline-none cursor-pointer"
             >
               <option value="">All Status</option>
-              <option value="Upcoming">Upcoming</option>
+              <option value="Upcoming">{t('events.filter.upcoming')}</option>
               <option value="Ongoing">Ongoing</option>
-              <option value="Completed">Completed</option>
+              <option value="Completed">{t('common.completed')}</option>
             </select>
             <button className="flex items-center gap-1.5 px-2.5 py-1.5 text-[12px] text-gray-500 border border-gray-200 rounded-lg hover:bg-gray-50">
               <SlidersHorizontal size={12} /> Filters
@@ -1765,18 +1773,18 @@ export default function OrgEvents() {
             </div>
             <div className="space-y-2">
               {eventTypes
-                .filter(t => (typeCounts[t.slug] ?? 0) > 0)
-                .map(t => (
-                  <div key={t.slug} className="flex items-center justify-between">
+                .filter(evType => (typeCounts[evType.slug] ?? 0) > 0)
+                .map(evType => (
+                  <div key={evType.slug} className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
                       <Users size={12} className="text-gray-400" />
-                      <span className="text-[12px] text-gray-600">{t.label}</span>
+                      <span className="text-[12px] text-gray-600">{evType.label}</span>
                     </div>
-                    <span className="text-[11.5px] text-gray-400">{typeCounts[t.slug]} events</span>
+                    <span className="text-[11.5px] text-gray-400">{typeCounts[evType.slug]} events</span>
                   </div>
                 ))}
               {Object.keys(typeCounts).length === 0 && (
-                <p className="text-[12px] text-gray-400">No events yet.</p>
+                <p className="text-[12px] text-gray-400">{t('events.empty')}</p>
               )}
             </div>
           </div>

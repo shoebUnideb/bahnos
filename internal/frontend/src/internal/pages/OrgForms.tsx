@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   X, ChevronDown, ChevronRight, ChevronLeft,
   GripVertical, Search, MoreHorizontal, Plus,
@@ -231,6 +232,7 @@ function FormBuilderModal({
   onClose: () => void;
   onSaved: (f: StandaloneForm) => void;
 }) {
+  const { t } = useTranslation();
   const [title, setTitle]         = useState(existing?.title ?? '');
   const [description, setDesc]    = useState(existing?.description ?? '');
   const [formType, setFormType]   = useState<'form' | 'survey'>(existing?.form_type ?? 'form');
@@ -289,13 +291,13 @@ function FormBuilderModal({
           <div>
             <p className="text-[11px] text-gray-400 mb-1.5">Type</p>
             <div className="flex gap-2">
-              {(['form', 'survey'] as const).map(t => (
-                <button key={t} type="button" onClick={() => setFormType(t)}
+              {(['form', 'survey'] as const).map(formType_ => (
+                <button key={formType_} type="button" onClick={() => setFormType(formType_)}
                   className={`flex-1 py-1.5 rounded-lg text-xs font-medium border capitalize transition-colors ${
-                    formType === t ? 'bg-gray-900 text-white border-gray-900' : 'bg-white text-gray-500 border-gray-200 hover:border-gray-400'
+                    formType === formType_ ? 'bg-gray-900 text-white border-gray-900' : 'bg-white text-gray-500 border-gray-200 hover:border-gray-400'
                   }`}
                 >
-                  {t}
+                  {formType_}
                 </button>
               ))}
             </div>
@@ -353,10 +355,10 @@ function FormBuilderModal({
           </div>
         </div>
         <div className="flex justify-end gap-2 px-4 py-2.5 border-t border-gray-100">
-          <button onClick={onClose} className="text-xs text-gray-400 hover:text-gray-600 px-3 py-1.5">Cancel</button>
+          <button onClick={onClose} className="text-xs text-gray-400 hover:text-gray-600 px-3 py-1.5">{t('common.cancel')}</button>
           <button onClick={handleSave} disabled={saving}
             className="bg-gray-900 text-white text-xs px-4 py-1.5 rounded-lg hover:bg-gray-800 disabled:opacity-50">
-            {saving ? 'Saving…' : 'Save Draft'}
+            {saving ? t('common.saving') : t('common.save')}
           </button>
         </div>
       </div>
@@ -367,6 +369,7 @@ function FormBuilderModal({
 // ── Import Form Modal ─────────────────────────────────────────────────────────
 
 function ImportFormModal({ onClose, onImported }: { onClose: () => void; onImported: (f: StandaloneForm) => void }) {
+  const { t } = useTranslation();
   const [json, setJson]             = useState('');
   const [importing, setImporting]   = useState(false);
   const [error, setError]           = useState('');
@@ -433,10 +436,10 @@ function ImportFormModal({ onClose, onImported }: { onClose: () => void; onImpor
           />
         </div>
         <div className="flex justify-end gap-2 px-4 py-2.5 border-t border-gray-100">
-          <button onClick={onClose} className="text-xs text-gray-400 hover:text-gray-600 px-3 py-1.5">Cancel</button>
+          <button onClick={onClose} className="text-xs text-gray-400 hover:text-gray-600 px-3 py-1.5">{t('common.cancel')}</button>
           <button onClick={handleImport} disabled={importing || !json.trim()}
             className="bg-gray-900 text-white text-xs px-4 py-1.5 rounded-lg hover:bg-gray-800 disabled:opacity-50">
-            {importing ? 'Importing…' : 'Import'}
+            {importing ? t('common.loading') : t('common.import')}
           </button>
         </div>
       </div>
@@ -447,6 +450,7 @@ function ImportFormModal({ onClose, onImported }: { onClose: () => void; onImpor
 // ── Distribute Modal ──────────────────────────────────────────────────────────
 
 function DistributeModal({ form, onClose, onDistributed }: { form: StandaloneForm; onClose: () => void; onDistributed: (n: number) => void }) {
+  const { t } = useTranslation();
   const [targetType, setTargetType]   = useState<'org' | 'department' | 'members'>('org');
   const [deptId, setDeptId]           = useState<number | null>(null);
   const [departments, setDepartments] = useState<{ id: number; name: string }[]>([]);
@@ -525,12 +529,12 @@ function DistributeModal({ form, onClose, onDistributed }: { form: StandaloneFor
           )}
         </div>
         <div className="flex justify-end gap-2 px-4 py-2.5 border-t border-gray-100">
-          <button onClick={onClose} className="text-xs text-gray-400 hover:text-gray-600 px-3 py-1.5">Cancel</button>
+          <button onClick={onClose} className="text-xs text-gray-400 hover:text-gray-600 px-3 py-1.5">{t('common.cancel')}</button>
           <button
             onClick={handleSend}
             disabled={sending || (targetType === 'department' && !deptId) || (targetType === 'members' && selectedMembers.length === 0)}
             className="bg-gray-900 text-white text-xs px-4 py-1.5 rounded-lg hover:bg-gray-800 disabled:opacity-50">
-            {sending ? 'Sending…' : 'Send'}
+            {sending ? t('common.loading') : t('common.submit')}
           </button>
         </div>
       </div>
@@ -544,6 +548,7 @@ function FormDrawer({ form, initialTab, onClose, onEdit, onDelete, onDistribute 
   form: StandaloneForm; initialTab?: 'fields' | 'responses' | 'distribute';
   onClose: () => void; onEdit: () => void; onDelete: () => void; onDistribute: () => void;
 }) {
+  const { t } = useTranslation();
   const [drawerTab, setDrawerTab]         = useState<'fields' | 'responses' | 'distribute'>(initialTab ?? 'fields');
   const [report, setReport]               = useState<FormResponsesReport | null>(null);
   const [reportLoading, setReportLoading] = useState(false);
@@ -556,7 +561,7 @@ function FormDrawer({ form, initialTab, onClose, onEdit, onDelete, onDistribute 
     }
   }, [drawerTab, form.id, report]);
 
-  const STATUS_LABEL: Record<string, string> = { draft: 'Draft', published: 'Active', closed: 'Closed' };
+  const STATUS_LABEL: Record<string, string> = { draft: t('forms.status.draft'), published: t('common.active'), closed: t('forms.status.closed') };
 
   return (
     <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/40" onClick={onClose}>
@@ -574,10 +579,10 @@ function FormDrawer({ form, initialTab, onClose, onEdit, onDelete, onDistribute 
           </div>
           <div className="flex items-center gap-1 ml-4 shrink-0">
             {form.status === 'draft' && (
-              <button onClick={onEdit} className="text-xs text-gray-400 hover:text-gray-700 px-2 py-1 rounded hover:bg-gray-100">Edit</button>
+              <button onClick={onEdit} className="text-xs text-gray-400 hover:text-gray-700 px-2 py-1 rounded hover:bg-gray-100">{t('common.edit')}</button>
             )}
             {form.status === 'draft' && (
-              <button onClick={onDelete} className="text-xs text-gray-400 hover:text-red-500 px-2 py-1 rounded hover:bg-gray-100">Delete</button>
+              <button onClick={onDelete} className="text-xs text-gray-400 hover:text-red-500 px-2 py-1 rounded hover:bg-gray-100">{t('common.delete')}</button>
             )}
             <button onClick={onClose} className="p-1 text-gray-400 hover:text-gray-600 rounded"><X size={15} /></button>
           </div>
@@ -585,13 +590,13 @@ function FormDrawer({ form, initialTab, onClose, onEdit, onDelete, onDistribute 
 
         {/* Tabs */}
         <div className="flex border-b border-gray-100 px-6 shrink-0">
-          {(['fields', 'responses', 'distribute'] as const).map(t => (
-            <button key={t} onClick={() => setDrawerTab(t)}
+          {(['fields', 'responses', 'distribute'] as const).map(drawerTabKey => (
+            <button key={drawerTabKey} onClick={() => setDrawerTab(drawerTabKey)}
               className={`py-2.5 px-4 text-xs capitalize font-medium border-b-2 transition-colors ${
-                drawerTab === t ? 'border-gray-800 text-gray-800' : 'border-transparent text-gray-400 hover:text-gray-600'
+                drawerTab === drawerTabKey ? 'border-gray-800 text-gray-800' : 'border-transparent text-gray-400 hover:text-gray-600'
               }`}
             >
-              {t}
+              {drawerTabKey}
             </button>
           ))}
         </div>
@@ -649,7 +654,7 @@ function FormDrawer({ form, initialTab, onClose, onEdit, onDelete, onDistribute 
                     </div>
                     <button onClick={() => window.open(formsApi.exportCsvUrl(form.id), '_blank')}
                       className="text-xs border border-gray-200 rounded-lg px-3 py-1.5 text-gray-600 hover:bg-gray-50">
-                      Export CSV
+                      {t('common.export')} CSV
                     </button>
                   </div>
 
@@ -865,6 +870,7 @@ function RowActions({ form, onView, onViewResponses, onExportCsv, onEdit, onDist
   onDuplicate: () => void;
   onDelete: () => void;
 }) {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -892,45 +898,45 @@ function RowActions({ form, onView, onViewResponses, onExportCsv, onEdit, onDist
       </button>
       {open && (
         <div className="absolute right-0 top-full mt-1 bg-white border border-gray-200 rounded-lg shadow-lg z-20 py-1 min-w-[160px]">
-          {item('Open', onView)}
+          {item(t('common.view'), onView)}
 
           {form.status === 'draft' && (
             <>
-              {item('Edit', onEdit)}
+              {item(t('forms.actions.edit'), onEdit)}
               {sep}
               {item('Distribute', onDistribute)}
               {sep}
               {item('Duplicate', onDuplicate)}
               {sep}
-              {item('Delete', onDelete, true)}
+              {item(t('forms.actions.delete'), onDelete, true)}
             </>
           )}
 
           {form.status === 'published' && (
             <>
-              {item('Edit', onEdit)}
-              {item('View Responses', onViewResponses)}
-              {item('Export CSV', onExportCsv)}
+              {item(t('forms.actions.edit'), onEdit)}
+              {item(t('forms.actions.view_responses'), onViewResponses)}
+              {item(`${t('common.export')} CSV`, onExportCsv)}
               {sep}
               {item('Distribute Again', onDistribute)}
-              {item('Close Form', onCloseForm)}
+              {item(t('forms.actions.close'), onCloseForm)}
               {sep}
               {item('Duplicate', onDuplicate)}
               {sep}
-              {item('Delete', onDelete, true)}
+              {item(t('forms.actions.delete'), onDelete, true)}
             </>
           )}
 
           {form.status === 'closed' && (
             <>
-              {item('Edit', onEdit)}
-              {item('View Responses', onViewResponses)}
-              {item('Export CSV', onExportCsv)}
+              {item(t('forms.actions.edit'), onEdit)}
+              {item(t('forms.actions.view_responses'), onViewResponses)}
+              {item(`${t('common.export')} CSV`, onExportCsv)}
               {sep}
               {item('Reopen', onReopen)}
               {sep}
               {item('Duplicate', onDuplicate)}
-              {item('Delete', onDelete, true)}
+              {item(t('forms.actions.delete'), onDelete, true)}
             </>
           )}
         </div>
@@ -970,10 +976,16 @@ type TabFilter    = 'all' | 'draft' | 'published' | 'closed';
 type CatFilter    = 'all' | 'form' | 'survey';
 type StatusFilter = 'all' | 'active' | 'draft' | 'closed';
 
-const STATUS_LABEL: Record<string, string> = { draft: 'Draft', published: 'Active', closed: 'Closed' };
 const STATUS_COLOR: Record<string, string> = { draft: 'text-gray-400', published: 'text-gray-800', closed: 'text-gray-400' };
 
 export default function OrgForms() {
+  const { t } = useTranslation();
+  const STATUS_LABEL: Record<string, string> = {
+    draft: t('forms.status.draft'),
+    published: t('common.published'),
+    closed: t('forms.status.closed'),
+  };
+
   const { canManageMembers, isSuperadmin } = useOrg();
   const isAdmin = isSuperadmin || canManageMembers;
 
@@ -1105,7 +1117,7 @@ export default function OrgForms() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
           <div className="bg-white rounded-2xl shadow-xl p-6 w-[380px] mx-4">
             <div className="flex items-start justify-between mb-3">
-              <p className="text-[14px] font-bold text-gray-900">Delete Form</p>
+                <p className="text-[14px] font-bold text-gray-900">Delete Form</p>
               <button onClick={() => setDeleteTarget(null)} className="text-gray-400 hover:text-gray-700 transition-colors">
                 <X size={16} />
               </button>
@@ -1117,14 +1129,14 @@ export default function OrgForms() {
                 onClick={() => setDeleteTarget(null)}
                 className="px-4 py-2 text-[12.5px] font-semibold text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
               >
-                Cancel
+                {t('common.cancel')}
               </button>
               <button
                 onClick={confirmDelete}
                 disabled={deleting}
                 className="px-4 py-2 text-[12.5px] font-semibold text-white bg-red-600 hover:bg-red-700 disabled:opacity-60 rounded-lg transition-colors"
               >
-                {deleting ? 'Deleting…' : 'Delete Form'}
+                {deleting ? t('common.loading') : t('common.delete')}
               </button>
             </div>
           </div>
@@ -1168,7 +1180,7 @@ export default function OrgForms() {
       <div className="flex items-start justify-between mb-4">
         <div>
           <div className="flex items-center gap-1.5">
-            <h1 className="text-[16px] font-bold text-gray-900">Forms &amp; Surveys</h1>
+            <h1 className="text-[16px] font-bold text-gray-900">{t('forms.title')}</h1>
             <PageHelp title="How Forms & Surveys Work" sections={FORMS_HELP} />
           </div>
           <p className="text-xs text-gray-400 mt-0.5">Create, manage and analyze forms and surveys</p>
@@ -1176,11 +1188,11 @@ export default function OrgForms() {
         <div className="flex items-center gap-2">
           <button onClick={() => setShowImport(true)}
             className="text-xs border border-gray-200 rounded-lg px-3 py-1.5 text-gray-600 bg-white hover:bg-gray-50 transition-colors">
-            Import Form
+            {t('common.import')}
           </button>
           <button onClick={() => { setEditingForm(null); setShowBuilder(true); }}
             className="flex items-center gap-1 bg-gray-900 text-white text-xs px-3 py-1.5 rounded-lg hover:bg-gray-800 transition-colors">
-            <Plus size={12} /> Create New Form
+            <Plus size={12} /> {t('forms.new_form')}
           </button>
         </div>
       </div>
@@ -1214,8 +1226,8 @@ export default function OrgForms() {
               />
               <Dropdown label="All Statuses" value={statusFilter} onChange={v => setStatusFilter(v as StatusFilter)}
                 options={[
-                  { value: 'all', label: 'All Statuses' }, { value: 'active', label: 'Active' },
-                  { value: 'draft', label: 'Draft' }, { value: 'closed', label: 'Closed' },
+                  { value: 'all', label: 'All Statuses' }, { value: 'active', label: t('common.active') },
+                  { value: 'draft', label: t('forms.status.draft') }, { value: 'closed', label: t('forms.status.closed') },
                 ]}
               />
               <button
@@ -1237,16 +1249,16 @@ export default function OrgForms() {
             <div className="flex border-b border-gray-100 px-4">
               {([
                 { key: 'all',       label: 'All Forms',  count: forms.length },
-                { key: 'draft',     label: 'Draft',      count: forms.filter(f => f.status === 'draft').length },
-                { key: 'published', label: 'Published',  count: forms.filter(f => f.status === 'published').length },
-                { key: 'closed',    label: 'Closed',     count: forms.filter(f => f.status === 'closed').length },
-              ] as { key: TabFilter; label: string; count: number }[]).map(t => (
-                <button key={t.key} onClick={() => setTab(t.key)}
+                { key: 'draft',     label: t('forms.status.draft'),      count: forms.filter(f => f.status === 'draft').length },
+                { key: 'published', label: t('common.published'),  count: forms.filter(f => f.status === 'published').length },
+                { key: 'closed',    label: t('forms.status.closed'),     count: forms.filter(f => f.status === 'closed').length },
+              ] as { key: TabFilter; label: string; count: number }[]).map(tabItem => (
+                <button key={tabItem.key} onClick={() => setTab(tabItem.key)}
                   className={`py-2 px-3 text-xs font-medium border-b-2 transition-colors whitespace-nowrap ${
-                    tab === t.key ? 'border-gray-900 text-gray-900' : 'border-transparent text-gray-400 hover:text-gray-600'
+                    tab === tabItem.key ? 'border-gray-900 text-gray-900' : 'border-transparent text-gray-400 hover:text-gray-600'
                   }`}
                 >
-                  {t.label}{t.count > 0 ? <span className="ml-1 text-gray-400">{t.count}</span> : null}
+                  {tabItem.label}{tabItem.count > 0 ? <span className="ml-1 text-gray-400">{tabItem.count}</span> : null}
                 </button>
               ))}
             </div>
@@ -1268,11 +1280,11 @@ export default function OrgForms() {
                       <input type="checkbox" checked={selectAll} onChange={e => { setSelectAll(e.target.checked); setSelectedRows(e.target.checked ? new Set(paginated.map(f => f.id)) : new Set()); }} className="rounded" />
                     </th>
                     <th className="text-left px-3 py-2 text-[10px] font-semibold text-gray-400 uppercase tracking-wider">Form Name</th>
-                    <th className="text-left px-3 py-2 text-[10px] font-semibold text-gray-400 uppercase tracking-wider">Type</th>
-                    <th className="text-left px-3 py-2 text-[10px] font-semibold text-gray-400 uppercase tracking-wider">Responses</th>
-                    <th className="text-left px-3 py-2 text-[10px] font-semibold text-gray-400 uppercase tracking-wider">Status</th>
+                    <th className="text-left px-3 py-2 text-[10px] font-semibold text-gray-400 uppercase tracking-wider">{t('forms.table.type')}</th>
+                    <th className="text-left px-3 py-2 text-[10px] font-semibold text-gray-400 uppercase tracking-wider">{t('forms.table.responses')}</th>
+                    <th className="text-left px-3 py-2 text-[10px] font-semibold text-gray-400 uppercase tracking-wider">{t('forms.table.status')}</th>
                     <th className="text-left px-3 py-2 text-[10px] font-semibold text-gray-400 uppercase tracking-wider">Last Updated</th>
-                    <th className="w-10 px-3 py-2 text-[10px] font-semibold text-gray-400 uppercase tracking-wider text-right">Actions</th>
+                    <th className="w-10 px-3 py-2 text-[10px] font-semibold text-gray-400 uppercase tracking-wider text-right">{t('forms.table.actions')}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-50">

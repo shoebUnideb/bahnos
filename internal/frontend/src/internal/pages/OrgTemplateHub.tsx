@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import {
   Sparkles, Rocket, Target, Globe, Phone, Wifi, Briefcase, Users, Heart, GraduationCap, Handshake, BarChart3, MapPin, Megaphone,
   Share2, Backpack, Compass, Network, ClipboardList, FolderOpen, Layers, MessageSquare, Coins, UserCheck,
@@ -773,25 +774,12 @@ const BLUEPRINTS: Blueprint[] = [
 
 // ── Helpers ────────────────────────────────────────────────────────────────────
 
-const TYPE_LABEL: Record<TaskType, string> = {
-  info: 'Read',
-  form: 'Form',
-  upload: 'Upload',
-  approval: 'Approval',
-  meeting: 'Meeting',
-};
-
 const TYPE_ICON: Record<TaskType, React.ReactNode> = {
   info: <Info size={12} className="text-gray-500" />,
   form: <FileText size={12} className="text-gray-500" />,
   upload: <Upload size={12} className="text-gray-500" />,
   approval: <CheckCircle2 size={12} className="text-gray-500" />,
   meeting: <Calendar size={12} className="text-gray-500" />,
-};
-
-const ASSIGNEE_LABEL: Record<AssigneeType, string> = {
-  new_hire: 'You', manager: 'Manager', buddy: 'Buddy',
-  hr: 'HR', it: 'IT', dept_admin: 'Dept Admin',
 };
 
 function fmtDate(iso: string) {
@@ -889,6 +877,7 @@ function RowMenu({
   onToggle: () => void;
   onDelete: () => void;
 }) {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const btnRef = useRef<HTMLButtonElement>(null);
   const [pos, setPos] = useState<{ top: number; left: number }>({ top: 0, left: 0 });
@@ -923,26 +912,26 @@ function RowMenu({
             onClick={() => { setOpen(false); onEdit(); }}
             className="w-full flex items-center gap-2 px-3 py-1.5 text-[12px] text-gray-700 hover:bg-gray-50"
           >
-            <Pencil size={12} className="text-gray-500" /> Edit
+            <Pencil size={12} className="text-gray-500" /> {t('common.edit')}
           </button>
           <button
             onClick={() => { setOpen(false); onClone(); }}
             className="w-full flex items-center gap-2 px-3 py-1.5 text-[12px] text-gray-700 hover:bg-gray-50"
           >
-            <Copy size={12} className="text-gray-500" /> Duplicate
+            <Copy size={12} className="text-gray-500" /> {t('task_templates.duplicate', 'Duplicate')}
           </button>
           <button
             onClick={() => { setOpen(false); onToggle(); }}
             className="w-full flex items-center gap-2 px-3 py-1.5 text-[12px] text-gray-700 hover:bg-gray-50"
           >
-            <Eye size={12} className="text-gray-500" /> {tmpl.is_active ? 'Deactivate' : 'Activate'}
+            <Eye size={12} className="text-gray-500" /> {tmpl.is_active ? t('task_templates.deactivate', 'Deactivate') : t('common.active', 'Activate')}
           </button>
           <div className="h-px bg-gray-100 my-1" />
           <button
             onClick={() => { setOpen(false); onDelete(); }}
             className="w-full flex items-center gap-2 px-3 py-1.5 text-[12px] text-red-600 hover:bg-red-50"
           >
-            <Trash2 size={12} /> Delete
+            <Trash2 size={12} /> {t('common.delete')}
           </button>
         </div>
       )}
@@ -953,6 +942,22 @@ function RowMenu({
 // ── Phase Accordion (for Preview) ──────────────────────────────────────────────
 
 function PhaseAccordion({ tasks, defaultOpen = false }: { tasks: BlueprintTask[]; defaultOpen?: boolean }) {
+  const { t } = useTranslation();
+  const TYPE_LABEL: Record<TaskType, string> = {
+    info: t('template_hub.type_read', 'Read'),
+    form: t('task_templates.type_form', 'Form'),
+    upload: t('common.upload', 'Upload'),
+    approval: t('task_templates.type_approval', 'Approval'),
+    meeting: t('task_templates.type_meeting', 'Meeting'),
+  };
+  const ASSIGNEE_LABEL: Record<AssigneeType, string> = {
+    new_hire: t('template_hub.assignee_you', 'You'),
+    manager: t('task_templates.assignee_manager', 'Manager'),
+    buddy: t('task_templates.assignee_buddy', 'Buddy'),
+    hr: t('task_templates.assignee_hr', 'HR'),
+    it: t('task_templates.assignee_it', 'IT'),
+    dept_admin: t('task_templates.assignee_dept_admin', 'Dept Admin'),
+  };
   const phases = [...new Set(tasks.map(t => t.phase))];
   const [open, setOpen] = useState<string | null>(defaultOpen ? phases[0] : null);
 
@@ -1297,6 +1302,7 @@ function TemplateFormModal({
   onClose: () => void;
   onSaved: () => void;
 }) {
+  const { t } = useTranslation();
   const isEdit = !!tmpl;
   const [name, setName] = useState(tmpl?.name ?? '');
   const [description, setDescription] = useState(tmpl?.description ?? '');
@@ -1341,7 +1347,7 @@ function TemplateFormModal({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm">
       <div className="bg-white w-full max-w-md rounded-xl shadow-2xl overflow-hidden">
         <div className="px-5 pt-5 pb-3 border-b border-gray-100">
-          <h3 className="text-[15px] font-bold text-gray-900">{isEdit ? 'Edit Template' : 'Create New Template'}</h3>
+          <h3 className="text-[15px] font-bold text-gray-900">{isEdit ? t('task_templates.edit_template', 'Edit Template') : t('task_templates.create_template', 'Create New Template')}</h3>
           <p className="text-[12px] text-gray-500 mt-0.5">
             {isEdit ? 'Update template details below.' : 'Set up a new onboarding template. Add tasks afterwards.'}
           </p>
@@ -1430,7 +1436,7 @@ function TemplateFormModal({
             disabled={saving}
             className="px-3 py-1.5 text-[12px] font-medium text-gray-700 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 disabled:opacity-50"
           >
-            Cancel
+            {t('common.cancel')}
           </button>
           <button
             onClick={save}
@@ -1438,7 +1444,7 @@ function TemplateFormModal({
             className="px-4 py-1.5 text-[12px] font-semibold text-white bg-gray-900 hover:bg-gray-800 rounded-lg disabled:opacity-40 flex items-center gap-1.5"
           >
             {saving && <Loader2 size={11} className="animate-spin" />}
-            {isEdit ? 'Save Changes' : 'Create Template'}
+            {isEdit ? t('common.save_changes') : t('task_templates.create_template', 'Create Template')}
           </button>
         </div>
       </div>
@@ -1455,6 +1461,7 @@ function DeleteConfirm({
   onCancel: () => void;
   onConfirm: () => void;
 }) {
+  const { t } = useTranslation();
   const [busy, setBusy] = useState(false);
   async function go() {
     setBusy(true);
@@ -1464,9 +1471,9 @@ function DeleteConfirm({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm">
       <div className="bg-white w-full max-w-sm rounded-xl shadow-2xl p-5">
-        <h3 className="text-[14px] font-bold text-gray-900 mb-1">Delete Template?</h3>
+        <h3 className="text-[14px] font-bold text-gray-900 mb-1">{t('task_templates.delete_template_title', 'Delete Template?')}</h3>
         <p className="text-[12px] text-gray-600 mb-4">
-          Are you sure you want to delete <span className="font-semibold text-gray-900">"{tmpl.name}"</span>? This cannot be undone.
+          {t('template_hub.delete_confirm_body', 'Are you sure you want to delete')} <span className="font-semibold text-gray-900">"{tmpl.name}"</span>? {t('confirm_dialog.default_body', 'This cannot be undone.')}
         </p>
         <div className="flex justify-end gap-2">
           <button
@@ -1474,7 +1481,7 @@ function DeleteConfirm({
             disabled={busy}
             className="px-3 py-1.5 text-[12px] font-medium text-gray-700 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 disabled:opacity-50"
           >
-            Cancel
+            {t('common.cancel')}
           </button>
           <button
             onClick={go}
@@ -1482,7 +1489,7 @@ function DeleteConfirm({
             className="px-4 py-1.5 text-[12px] font-semibold text-white bg-red-600 hover:bg-red-700 rounded-lg disabled:opacity-50 flex items-center gap-1.5"
           >
             {busy && <Loader2 size={11} className="animate-spin" />}
-            Delete
+            {t('common.delete')}
           </button>
         </div>
       </div>
@@ -1557,6 +1564,7 @@ const PAGE_SIZE = 10;
 const BLUEPRINT_PAGE_SIZE = 6;
 
 export default function OrgTemplateHub() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
 
   // Data
@@ -1817,17 +1825,17 @@ export default function OrgTemplateHub() {
             onClick={() => navigate('/org/onboarding-mgmt')}
             className="font-medium text-gray-500 hover:text-gray-900 transition-colors"
           >
-            Onboarding Management
+            {t('topbar.page_labels.onboarding_mgmt', 'Onboarding Management')}
           </button>
           <ChevronRight size={11} className="text-gray-300" />
           <button
             onClick={() => navigate('/org/task-templates')}
             className="font-medium text-gray-500 hover:text-gray-900 transition-colors"
           >
-            Task Templates
+            {t('task_templates.title', 'Task Templates')}
           </button>
           <ChevronRight size={11} className="text-gray-300" />
-          <span className="font-semibold text-gray-900">Template Hub</span>
+          <span className="font-semibold text-gray-900">{t('template_hub.title')}</span>
         </nav>
 
         {/* ── Page Header ─────────────────────────────────────────────────── */}
@@ -1835,11 +1843,11 @@ export default function OrgTemplateHub() {
           <div>
             <div className="flex items-center gap-1.5 mb-1">
               <Sparkles size={12} className="text-gray-500" />
-              <span className="text-[10.5px] font-bold text-gray-500 uppercase tracking-widest">Template Hub</span>
+              <span className="text-[10.5px] font-bold text-gray-500 uppercase tracking-widest">{t('template_hub.title')}</span>
             </div>
-            <h1 className="text-[16px] font-bold text-gray-900">Onboarding Blueprints</h1>
+            <h1 className="text-[16px] font-bold text-gray-900">{t('template_hub.blueprints_title', 'Onboarding Blueprints')}</h1>
             <p className="text-[12px] text-gray-500 mt-0.5">
-              Professionally designed onboarding templates — ready to customise and launch in seconds.
+              {t('template_hub.blueprints_subtitle', 'Professionally designed onboarding templates — ready to customise and launch in seconds.')}
             </p>
           </div>
           <div className="flex items-center gap-2">
@@ -1850,13 +1858,13 @@ export default function OrgTemplateHub() {
               onClick={() => fileInputRef.current?.click()}
               className="flex items-center gap-1.5 px-3 py-1.5 text-[12px] font-semibold text-gray-700 bg-white border border-gray-200 hover:bg-gray-50 rounded-lg transition-colors"
             >
-              <Upload size={13} /> Import Template
+              <Upload size={13} /> {t('common.import')}
             </button>
             <button
               onClick={() => setCreateOpen(true)}
               className="flex items-center gap-1.5 px-3 py-1.5 text-[12px] font-semibold text-white bg-gray-900 hover:bg-gray-800 rounded-lg transition-colors"
             >
-              <Plus size={13} /> Create New Template
+              <Plus size={13} /> {t('task_templates.create_new', 'Create New Template')}
             </button>
           </div>
         </div>

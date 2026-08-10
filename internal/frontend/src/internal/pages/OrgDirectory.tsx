@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate, useLocation } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import {
   Search, Users, Grid3x3, List, Download, Plus, X, Mail, MessageSquare,
   ChevronDown, ChevronLeft, ChevronRight, MoreHorizontal, Check,
@@ -94,14 +95,22 @@ function StatusDot({ status }: { status: string }) {
 }
 
 function StatusPill({ status }: { status: string }) {
+  const { t } = useTranslation();
   const cfg: Record<string, string> = {
     active:    'bg-gray-100 text-gray-700',
     inactive:  'bg-gray-100 text-gray-400',
     suspended: 'bg-red-50 text-red-600',
   };
+  const label = status === 'active'
+    ? t('common.active')
+    : status === 'inactive'
+    ? t('common.inactive')
+    : status === 'suspended'
+    ? t('common.suspended')
+    : status.charAt(0).toUpperCase() + status.slice(1);
   return (
     <span className={`text-[10.5px] font-semibold px-2 py-0.5 rounded-full ${cfg[status] ?? 'bg-gray-100 text-gray-500'}`}>
-      {status.charAt(0).toUpperCase() + status.slice(1)}
+      {label}
     </span>
   );
 }
@@ -131,6 +140,7 @@ interface RowMenuProps {
 }
 
 function RowMenu({ member, isAdmin, onView, onMessage, onEdit, onSuspend, onActivate, onDelete }: RowMenuProps) {
+  const { t } = useTranslation();
   const [open, setOpen]   = useState(false);
   const [pos, setPos]     = useState({ top: 0, right: 0 });
   const btnRef            = useRef<HTMLButtonElement>(null);
@@ -179,14 +189,14 @@ function RowMenu({ member, isAdmin, onView, onMessage, onEdit, onSuspend, onActi
           className="w-44 bg-white border border-gray-200 rounded-xl shadow-xl py-1"
           onMouseDown={e => e.stopPropagation()}
         >
-          {item(<Eye size={13} />, 'View Profile', onView)}
-          {item(<MessageSquare size={13} />, 'Message', onMessage)}
-          {isAdmin && item(<Edit2 size={13} />, 'Edit Member', onEdit)}
-          {isAdmin && member.status === 'active'    && item(<UserX size={13} />, 'Suspend', onSuspend, true)}
-          {isAdmin && member.status === 'suspended' && item(<UserCheck size={13} />, 'Activate', onActivate)}
-          {isAdmin && member.status === 'inactive'  && item(<UserCheck size={13} />, 'Activate', onActivate)}
+          {item(<Eye size={13} />, t('common.view'), onView)}
+          {item(<MessageSquare size={13} />, t('directory.actions.message'), onMessage)}
+          {isAdmin && item(<Edit2 size={13} />, t('directory.actions.edit_profile'), onEdit)}
+          {isAdmin && member.status === 'active'    && item(<UserX size={13} />, t('members.actions.suspend'), onSuspend, true)}
+          {isAdmin && member.status === 'suspended' && item(<UserCheck size={13} />, t('members.actions.activate'), onActivate)}
+          {isAdmin && member.status === 'inactive'  && item(<UserCheck size={13} />, t('members.actions.activate'), onActivate)}
           {isAdmin && <div className="h-px bg-gray-100 my-1" />}
-          {isAdmin && item(<Trash2 size={13} />, 'Remove Access', onDelete, true)}
+          {isAdmin && item(<Trash2 size={13} />, t('directory.actions.delete'), onDelete, true)}
         </div>,
         document.body,
       )}
@@ -206,6 +216,7 @@ function GridCard({ member, isAdmin, onView, onMessage, onEdit, onSuspend, onAct
   onActivate: () => void;
   onDelete: () => void;
 }) {
+  const { t } = useTranslation();
   const name = displayName(member);
   return (
     <div
@@ -252,7 +263,11 @@ function GridCard({ member, isAdmin, onView, onMessage, onEdit, onSuspend, onAct
             member.status === 'active' ? 'bg-emerald-500' : member.status === 'suspended' ? 'bg-red-400' : 'bg-gray-300'
           }`} />
           <span className="text-[11.5px] text-gray-500">
-            {member.status === 'active' ? 'Active member' : member.status === 'suspended' ? 'Suspended' : 'Inactive'}
+            {member.status === 'active'
+              ? t('directory.status.active')
+              : member.status === 'suspended'
+              ? t('common.suspended')
+              : t('directory.status.inactive')}
           </span>
         </div>
 
@@ -262,7 +277,7 @@ function GridCard({ member, isAdmin, onView, onMessage, onEdit, onSuspend, onAct
             onClick={e => { e.stopPropagation(); onView(); }}
             className="flex-1 h-8 text-[12px] font-semibold text-gray-800 border border-gray-200 rounded-xl hover:border-gray-400 hover:bg-gray-50 transition-colors"
           >
-            View Profile
+            {t('common.view')}
           </button>
           <button
             onClick={e => { e.stopPropagation(); onMessage(); }}
@@ -334,6 +349,7 @@ function ProfileDrawer({ member, profile, loading, isAdmin, onClose, onMessage }
   onClose: () => void;
   onMessage: () => void;
 }) {
+  const { t } = useTranslation();
   const name = displayName(member);
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm" onClick={onClose}>
@@ -343,7 +359,7 @@ function ProfileDrawer({ member, profile, loading, isAdmin, onClose, onMessage }
       >
         {/* Header */}
         <div className="flex items-center justify-between px-5 py-3 border-b border-gray-100 sticky top-0 bg-white z-10 rounded-t-2xl">
-          <p className="text-[13px] font-bold text-gray-900">Member Profile</p>
+          <p className="text-[13px] font-bold text-gray-900">{t('fingerprint.title')}</p>
           <button onClick={onClose} className="w-6 h-6 flex items-center justify-center rounded-md hover:bg-gray-100 text-gray-400">
             <X size={13} />
           </button>
@@ -368,13 +384,13 @@ function ProfileDrawer({ member, profile, loading, isAdmin, onClose, onMessage }
               href={`mailto:${member.user.email}`}
               className="flex-1 flex items-center justify-center gap-1.5 py-1.5 text-[12px] font-semibold border border-gray-200 rounded-lg hover:border-gray-400 hover:bg-gray-50 text-gray-700 transition-colors"
             >
-              <Mail size={12} /> Email
+              <Mail size={12} /> {t('common.email')}
             </a>
             <button
               onClick={onMessage}
               className="flex-1 flex items-center justify-center gap-1.5 py-1.5 text-[12px] font-semibold border border-gray-200 rounded-lg hover:border-gray-400 hover:bg-gray-50 text-gray-700 transition-colors"
             >
-              <MessageSquare size={12} /> Message
+              <MessageSquare size={12} /> {t('directory.actions.message')}
             </button>
           </div>
         </div>
@@ -382,13 +398,13 @@ function ProfileDrawer({ member, profile, loading, isAdmin, onClose, onMessage }
         {/* Details */}
         <div className="px-5 py-4 space-y-4">
           <div>
-            <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wide mb-2">Details</p>
+            <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wide mb-2">{t('common.details')}</p>
             <div className="space-y-2">
               {[
-                { label: 'Email',       value: member.user.email },
-                { label: 'Department',  value: member.department_name ?? '—' },
-                { label: 'Role',        value: member.role.name },
-                { label: 'Joined',      value: new Date(member.joined_date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) },
+                { label: t('common.email'),      value: member.user.email },
+                { label: t('common.department'), value: member.department_name ?? '—' },
+                { label: t('common.role'),       value: member.role.name },
+                { label: t('members.table.joined'), value: new Date(member.joined_date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) },
                 ...(isAdmin ? [{ label: 'Employee ID', value: member.employee_id || '—' }] : []),
               ].map(row => (
                 <div key={row.label} className="flex justify-between gap-4">
@@ -455,6 +471,7 @@ function MemberProfileModal({
   onClose: () => void;
   onMessage: () => void;
 }) {
+  const { t } = useTranslation();
   const name = displayName(member);
   const joined = new Date(member.joined_date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 
@@ -492,13 +509,13 @@ function MemberProfileModal({
               href={`mailto:${member.user.email}`}
               className="flex items-center gap-1.5 px-3.5 py-1.5 text-[12.5px] font-semibold border border-gray-200 rounded-lg hover:bg-gray-50 text-gray-700 transition-colors"
             >
-              <Mail size={13} /> Email
+              <Mail size={13} /> {t('common.email')}
             </a>
             <button
               onClick={onMessage}
               className="flex items-center gap-1.5 px-3.5 py-1.5 text-[12.5px] font-semibold border border-gray-200 rounded-lg hover:bg-gray-50 text-gray-700 transition-colors"
             >
-              <MessageSquare size={13} /> Message
+              <MessageSquare size={13} /> {t('directory.actions.message')}
             </button>
             <button
               onClick={onClose}
@@ -515,13 +532,13 @@ function MemberProfileModal({
           {/* Left sidebar */}
           <div className="w-72 shrink-0 border-r border-gray-100 bg-gray-50 overflow-y-auto px-6 py-6 space-y-6">
             <div>
-              <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-3">Details</p>
+              <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-3">{t('common.details')}</p>
               <div className="space-y-3">
                 {[
-                  { label: 'Department', value: member.department_name ?? '—' },
-                  { label: 'Role',       value: member.role.name },
-                  { label: 'Joined',     value: joined },
-                  { label: 'Status',     value: <span className="capitalize">{member.status}</span> },
+                  { label: t('common.department'), value: member.department_name ?? '—' },
+                  { label: t('common.role'),       value: member.role.name },
+                  { label: t('members.table.joined'), value: joined },
+                  { label: t('common.status'),     value: <span className="capitalize">{member.status}</span> },
                 ].map(row => (
                   <div key={row.label} className="flex flex-col gap-0.5">
                     <span className="text-[10.5px] text-gray-400">{row.label}</span>
@@ -621,7 +638,7 @@ function MemberProfileModal({
             {!loading && !profile && (
               <div className="flex flex-col items-center justify-center py-16 text-center">
                 <Users size={36} className="text-gray-200 mb-3" />
-                <p className="text-[13px] text-gray-400">No extended profile data available.</p>
+                <p className="text-[13px] text-gray-400">{t('directory.empty')}</p>
               </div>
             )}
           </div>
@@ -640,6 +657,7 @@ function AddMemberModal({ roles, departments, onClose, onAdded }: {
   onClose: () => void;
   onAdded: () => void;
 }) {
+  const { t } = useTranslation();
   const [query,    setQuery]    = useState('');
   const [results,  setResults]  = useState<{ id: number; username: string; email: string; display_name: string; role: string; profile_picture: string | null }[]>([]);
   const [selected, setSelected] = useState<typeof results[0] | null>(null);
@@ -679,13 +697,13 @@ function AddMemberModal({ roles, departments, onClose, onAdded }: {
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
       <div className="bg-white rounded-xl shadow-2xl w-[460px] max-h-[90vh] overflow-y-auto">
         <div className="flex items-center justify-between px-5 py-3 border-b border-gray-100">
-          <p className="text-[14px] font-bold text-gray-900">Add Portal Member</p>
+          <p className="text-[14px] font-bold text-gray-900">{t('members.add_user')}</p>
           <button onClick={onClose} className="w-6 h-6 flex items-center justify-center rounded-md hover:bg-gray-100 text-gray-400"><X size={13} /></button>
         </div>
         <div className="px-5 py-4 space-y-4">
           {!selected ? (
             <div>
-              <label className="block text-[11px] font-semibold text-gray-500 uppercase tracking-wide mb-1.5">Search User</label>
+              <label className="block text-[11px] font-semibold text-gray-500 uppercase tracking-wide mb-1.5">{t('common.search')}</label>
               <div className="relative">
                 <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
                 <input
@@ -696,7 +714,7 @@ function AddMemberModal({ roles, departments, onClose, onAdded }: {
                   autoFocus
                 />
               </div>
-              {searching && <p className="text-[11.5px] text-gray-400 mt-1.5">Searching…</p>}
+              {searching && <p className="text-[11.5px] text-gray-400 mt-1.5">{t('common.loading')}</p>}
               {results.length > 0 && (
                 <div className="mt-1.5 border border-gray-200 rounded-lg overflow-hidden divide-y divide-gray-100">
                   {results.map(u => (
@@ -712,7 +730,7 @@ function AddMemberModal({ roles, departments, onClose, onAdded }: {
                 </div>
               )}
               {query.length >= 2 && !searching && results.length === 0 && (
-                <p className="text-[11.5px] text-gray-400 mt-1.5">No users found.</p>
+                <p className="text-[11.5px] text-gray-400 mt-1.5">{t('common.no_results')}</p>
               )}
             </div>
           ) : (
@@ -726,10 +744,10 @@ function AddMemberModal({ roles, departments, onClose, onAdded }: {
           )}
 
           <div>
-            <label className="block text-[11px] font-semibold text-gray-500 uppercase tracking-wide mb-1.5">Role</label>
+            <label className="block text-[11px] font-semibold text-gray-500 uppercase tracking-wide mb-1.5">{t('common.role')}</label>
             <div className="relative">
               <select value={roleId} onChange={e => setRoleId(e.target.value)} className={`${selectCls} w-full`}>
-                <option value="">Select a role…</option>
+                <option value="">{t('common.select_option')}</option>
                 {roles.map(r => <option key={r.id} value={r.id}>{r.name}</option>)}
               </select>
               <ChevronDown size={11} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
@@ -737,10 +755,10 @@ function AddMemberModal({ roles, departments, onClose, onAdded }: {
           </div>
 
           <div>
-            <label className="block text-[11px] font-semibold text-gray-500 uppercase tracking-wide mb-1.5">Department <span className="text-gray-300 font-normal normal-case">(optional)</span></label>
+            <label className="block text-[11px] font-semibold text-gray-500 uppercase tracking-wide mb-1.5">{t('common.department')} <span className="text-gray-300 font-normal normal-case">({t('common.optional')})</span></label>
             <div className="relative">
               <select value={deptId} onChange={e => setDeptId(e.target.value)} className={`${selectCls} w-full`}>
-                <option value="">No department</option>
+                <option value="">{t('common.none')}</option>
                 {departments.filter(d => d.is_active).map(d => <option key={d.id} value={d.id}>{d.name}</option>)}
               </select>
               <ChevronDown size={11} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
@@ -754,9 +772,9 @@ function AddMemberModal({ roles, departments, onClose, onAdded }: {
           )}
         </div>
         <div className="flex justify-end gap-2 px-5 py-3 border-t border-gray-100">
-          <button onClick={onClose} className="px-3 py-1.5 text-[12.5px] font-semibold text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors">Cancel</button>
+          <button onClick={onClose} className="px-3 py-1.5 text-[12.5px] font-semibold text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors">{t('common.cancel')}</button>
           <button onClick={handleSubmit} disabled={saving || !selected || !roleId} className="px-3 py-1.5 text-[12.5px] font-semibold text-white bg-gray-900 hover:bg-gray-800 disabled:opacity-50 rounded-lg transition-colors">
-            {saving ? 'Adding…' : 'Add Member'}
+            {saving ? t('common.saving') : t('members.add_user')}
           </button>
         </div>
       </div>
@@ -773,6 +791,7 @@ function EditMemberModal({ member, roles, departments, onClose, onSaved }: {
   onClose: () => void;
   onSaved: () => void;
 }) {
+  const { t } = useTranslation();
   const [roleId,  setRoleId]  = useState(String(member.role.id));
   const [deptId,  setDeptId]  = useState(() => {
     const d = departments.find(d => d.name === member.department_name);
@@ -802,7 +821,7 @@ function EditMemberModal({ member, roles, departments, onClose, onSaved }: {
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
       <div className="bg-white rounded-xl shadow-2xl w-[420px]">
         <div className="flex items-center justify-between px-5 py-3 border-b border-gray-100">
-          <p className="text-[14px] font-bold text-gray-900">Edit Member</p>
+          <p className="text-[14px] font-bold text-gray-900">{t('directory.actions.edit_profile')}</p>
           <button onClick={onClose} className="w-6 h-6 flex items-center justify-center rounded-md hover:bg-gray-100 text-gray-400"><X size={13} /></button>
         </div>
         <div className="px-5 py-4 space-y-3.5">
@@ -811,9 +830,9 @@ function EditMemberModal({ member, roles, departments, onClose, onSaved }: {
             <div><p className="text-[12.5px] font-semibold text-gray-800">{name}</p><p className="text-[11px] text-gray-400">{member.user.email}</p></div>
           </div>
           {[
-            { label: 'Role', val: roleId, set: setRoleId, opts: roles.map(r => ({ v: String(r.id), l: r.name })) },
-            { label: 'Department', val: deptId, set: setDeptId, opts: [{ v: '', l: 'No department' }, ...departments.filter(d => d.is_active).map(d => ({ v: String(d.id), l: d.name }))] },
-            { label: 'Status', val: status, set: (v: string) => setStatus(v as OrgMember['status']), opts: [{ v: 'active', l: 'Active' }, { v: 'inactive', l: 'Inactive' }, { v: 'suspended', l: 'Suspended' }] },
+            { label: t('common.role'),       val: roleId, set: setRoleId, opts: roles.map(r => ({ v: String(r.id), l: r.name })) },
+            { label: t('common.department'), val: deptId, set: setDeptId, opts: [{ v: '', l: t('common.none') }, ...departments.filter(d => d.is_active).map(d => ({ v: String(d.id), l: d.name }))] },
+            { label: t('common.status'),     val: status, set: (v: string) => setStatus(v as OrgMember['status']), opts: [{ v: 'active', l: t('common.active') }, { v: 'inactive', l: t('common.inactive') }, { v: 'suspended', l: t('common.suspended') }] },
           ].map(({ label, val, set, opts }) => (
             <div key={label}>
               <label className="block text-[11px] font-semibold text-gray-500 uppercase tracking-wide mb-1.5">{label}</label>
@@ -828,9 +847,9 @@ function EditMemberModal({ member, roles, departments, onClose, onSaved }: {
           {msg && <p className={`text-[12px] px-3 py-1.5 rounded-lg border ${msg.ok ? 'text-gray-800 bg-gray-50 border-gray-200' : 'text-red-600 bg-red-50 border-red-100'}`}>{msg.ok && <Check size={11} className="inline mr-1" />}{msg.text}</p>}
         </div>
         <div className="flex justify-end gap-2 px-5 py-3 border-t border-gray-100">
-          <button onClick={onClose} className="px-3 py-1.5 text-[12.5px] font-semibold text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors">Cancel</button>
+          <button onClick={onClose} className="px-3 py-1.5 text-[12.5px] font-semibold text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors">{t('common.cancel')}</button>
           <button onClick={handleSave} disabled={saving} className="px-3 py-1.5 text-[12.5px] font-semibold text-white bg-gray-900 hover:bg-gray-800 disabled:opacity-50 rounded-lg transition-colors">
-            {saving ? 'Saving…' : 'Save Changes'}
+            {saving ? t('common.saving') : t('common.save_changes')}
           </button>
         </div>
       </div>
@@ -845,6 +864,7 @@ function ConfirmDeleteModal({ member, onClose, onDeleted }: {
   onClose: () => void;
   onDeleted: () => void;
 }) {
+  const { t } = useTranslation();
   const [saving, setSaving] = useState(false);
   const name = displayName(member);
 
@@ -862,13 +882,13 @@ function ConfirmDeleteModal({ member, onClose, onDeleted }: {
             <Trash2 size={18} className="text-red-500" />
           </div>
           <div>
-            <p className="text-[14px] font-bold text-gray-900">Remove Portal Access?</p>
+            <p className="text-[14px] font-bold text-gray-900">{t('confirm_dialog.default_title')}</p>
             <p className="text-[12px] text-gray-500 mt-0.5"><span className="font-semibold">{name}</span> will lose access to the portal.</p>
           </div>
         </div>
         <div className="flex gap-2.5 mt-4">
-          <button onClick={onClose} className="flex-1 px-3 py-2 text-[12.5px] font-semibold text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors">Cancel</button>
-          <button onClick={handleDelete} disabled={saving} className="flex-1 px-3 py-2 text-[12.5px] font-semibold text-white bg-red-500 hover:bg-red-600 disabled:opacity-50 rounded-lg transition-colors">{saving ? 'Removing…' : 'Remove Access'}</button>
+          <button onClick={onClose} className="flex-1 px-3 py-2 text-[12.5px] font-semibold text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors">{t('common.cancel')}</button>
+          <button onClick={handleDelete} disabled={saving} className="flex-1 px-3 py-2 text-[12.5px] font-semibold text-white bg-red-500 hover:bg-red-600 disabled:opacity-50 rounded-lg transition-colors">{saving ? t('common.loading') : t('common.remove')}</button>
         </div>
       </div>
     </div>
@@ -911,23 +931,24 @@ function Skeleton({ view }: { view: 'grid' | 'list' }) {
 
 type SortKey = 'name-asc' | 'name-desc' | 'role-asc' | 'joined-desc' | 'joined-asc' | 'dept-asc';
 
-const SORT_OPTS: { value: SortKey; label: string }[] = [
-  { value: 'name-asc',    label: 'Name A–Z' },
-  { value: 'name-desc',   label: 'Name Z–A' },
-  { value: 'role-asc',    label: 'Role A–Z' },
-  { value: 'dept-asc',    label: 'Department A–Z' },
-  { value: 'joined-desc', label: 'Newest First' },
-  { value: 'joined-asc',  label: 'Oldest First' },
-];
-
 // ── Main ──────────────────────────────────────────────────────────────────────
 
 export default function OrgDirectory() {
+  const { t } = useTranslation();
   const { isSuperadmin, canManageMembers } = useOrg();
   const isAdmin = isSuperadmin || canManageMembers;
   const navigate = useNavigate();
   const location = useLocation();
   const fromAnalytics = (location.state as { from?: string } | null)?.from === 'analytics';
+
+  const SORT_OPTS: { value: SortKey; label: string }[] = [
+    { value: 'name-asc',    label: t('directory.sort.name_az') },
+    { value: 'name-desc',   label: 'Name Z–A' },
+    { value: 'role-asc',    label: t('directory.sort.role') },
+    { value: 'dept-asc',    label: t('directory.sort.department') },
+    { value: 'joined-desc', label: t('directory.sort.recently_joined') },
+    { value: 'joined-asc',  label: 'Oldest First' },
+  ];
 
   const [members,     setMembers]     = useState<OrgMember[]>([]);
   const [stats,       setStats]       = useState<MemberStats | null>(null);
@@ -1077,17 +1098,17 @@ export default function OrgDirectory() {
                 onClick={() => navigate(fromAnalytics ? '/org/analytics' : '/org/members')}
                 className="font-medium text-gray-500 hover:text-gray-900 transition-colors"
               >
-                {fromAnalytics ? 'Reports & Analytics' : 'Users & Roles'}
+                {fromAnalytics ? t('nav.reports_analytics') : t('nav.users_roles')}
               </button>
               <ChevronRight size={11} className="text-gray-300" />
-              <span className="font-semibold text-gray-900">People Fingerprint</span>
+              <span className="font-semibold text-gray-900">{t('fingerprint.title')}</span>
             </nav>
           )}
           <div className="flex items-center gap-1.5">
-            <h1 className="text-[16px] font-bold text-gray-900">People Directory</h1>
+            <h1 className="text-[16px] font-bold text-gray-900">{t('directory.title')}</h1>
             <PageHelp title="How the People Directory Works" sections={DIRECTORY_HELP} />
           </div>
-          <p className="text-[12px] text-gray-400 mt-0.5">Browse and search your organisation's members</p>
+          <p className="text-[12px] text-gray-400 mt-0.5">{t('fingerprint.subtitle')}</p>
         </div>
         {isAdmin && (
           <div className="flex items-center gap-2 flex-wrap">
@@ -1096,7 +1117,7 @@ export default function OrgDirectory() {
               disabled={exporting}
               className="flex items-center gap-1.5 px-3 py-1.5 text-[12.5px] font-semibold text-gray-700 bg-white border border-gray-200 hover:border-gray-400 hover:bg-gray-50 disabled:opacity-50 rounded-lg transition-colors"
             >
-              <Download size={13} />{exporting ? 'Exporting…' : 'Export'}
+              <Download size={13} />{exporting ? t('common.loading') : t('common.export')}
             </button>
           </div>
         )}
@@ -1109,37 +1130,37 @@ export default function OrgDirectory() {
           <input
             value={search}
             onChange={e => setSearch(e.target.value)}
-            placeholder="Search by name, role, department or email…"
+            placeholder={t('directory.search_placeholder')}
             className={`${inputCls} pl-8`}
           />
         </div>
         <div className="flex gap-2 flex-wrap">
           <div className="relative">
             <select value={deptFilter} onChange={e => setDeptFilter(e.target.value)} className={`${selectCls} min-w-[130px]`}>
-              <option value="">All Departments</option>
+              <option value="">{t('directory.filter.all_departments')}</option>
               {departments.filter(d => d.is_active).map(d => <option key={d.id} value={d.id}>{d.name}</option>)}
             </select>
             <ChevronDown size={11} className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
           </div>
           <div className="relative">
             <select value={roleFilter} onChange={e => setRoleFilter(e.target.value)} className={`${selectCls} min-w-[110px]`}>
-              <option value="">All Roles</option>
+              <option value="">{t('directory.filter.all_roles')}</option>
               {roles.map(r => <option key={r.id} value={r.id}>{r.name}</option>)}
             </select>
             <ChevronDown size={11} className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
           </div>
           <div className="relative">
             <select value={statusFilter} onChange={e => setStatusFilter(e.target.value)} className={`${selectCls} min-w-[110px]`}>
-              <option value="">All Status</option>
-              <option value="active">Active</option>
-              <option value="inactive">Inactive</option>
-              <option value="suspended">Suspended</option>
+              <option value="">{t('directory.filter.all_status')}</option>
+              <option value="active">{t('common.active')}</option>
+              <option value="inactive">{t('common.inactive')}</option>
+              <option value="suspended">{t('common.suspended')}</option>
             </select>
             <ChevronDown size={11} className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
           </div>
           {hasFilters && (
             <button onClick={clearFilters} className="px-3 py-1.5 text-[12px] font-semibold text-gray-500 hover:text-gray-800 transition-colors">
-              Clear
+              {t('common.clear')}
             </button>
           )}
         </div>
@@ -1148,11 +1169,15 @@ export default function OrgDirectory() {
       {/* Sort + View Toggle */}
       <div className="flex items-center justify-between gap-3">
         <p className="text-[12px] text-gray-400">
-          Showing <span className="font-semibold text-gray-600">{Math.min((page - 1) * perPage + 1, sorted.length)}</span> – <span className="font-semibold text-gray-600">{Math.min(page * perPage, sorted.length)}</span> of <span className="font-semibold text-gray-600">{sorted.length}</span> member{sorted.length !== 1 ? 's' : ''}
+          {t('common.showing', {
+            from: Math.min((page - 1) * perPage + 1, sorted.length),
+            to: Math.min(page * perPage, sorted.length),
+            total: sorted.length,
+          })}
         </p>
         <div className="flex items-center gap-2">
           <div className="flex items-center gap-1.5">
-            <span className="text-[11.5px] text-gray-400 hidden sm:block">Sort by:</span>
+            <span className="text-[11.5px] text-gray-400 hidden sm:block">{t('directory.sort.label')}:</span>
             <div className="relative">
               <select value={sortKey} onChange={e => setSortKey(e.target.value as SortKey)} className={`${selectCls} text-[11.5px] min-w-[110px]`}>
                 {SORT_OPTS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
@@ -1161,10 +1186,18 @@ export default function OrgDirectory() {
             </div>
           </div>
           <div className="flex border border-gray-200 rounded-lg overflow-hidden">
-            <button onClick={() => setView('grid')} className={`p-1.5 transition-colors ${view === 'grid' ? 'bg-gray-900 text-white' : 'text-gray-400 hover:bg-gray-50'}`}>
+            <button
+              onClick={() => setView('grid')}
+              title={t('directory.view.grid')}
+              className={`p-1.5 transition-colors ${view === 'grid' ? 'bg-gray-900 text-white' : 'text-gray-400 hover:bg-gray-50'}`}
+            >
               <Grid3x3 size={13} />
             </button>
-            <button onClick={() => setView('list')} className={`p-1.5 transition-colors ${view === 'list' ? 'bg-gray-900 text-white' : 'text-gray-400 hover:bg-gray-50'}`}>
+            <button
+              onClick={() => setView('list')}
+              title={t('directory.view.list')}
+              className={`p-1.5 transition-colors ${view === 'list' ? 'bg-gray-900 text-white' : 'text-gray-400 hover:bg-gray-50'}`}
+            >
               <List size={13} />
             </button>
           </div>
@@ -1180,11 +1213,11 @@ export default function OrgDirectory() {
             <Users size={22} className="text-gray-400" />
           </div>
           <p className="text-[13.5px] font-semibold text-gray-700">
-            {hasFilters ? 'No members match your filters' : 'No members yet'}
+            {hasFilters ? t('common.no_results') : t('directory.empty')}
           </p>
           {hasFilters && (
             <button onClick={clearFilters} className="mt-2 text-[12px] font-semibold text-gray-500 hover:text-gray-800 transition-colors">
-              Clear filters
+              {t('common.clear')}
             </button>
           )}
         </div>
@@ -1199,11 +1232,11 @@ export default function OrgDirectory() {
           <table className="w-full">
             <thead>
               <tr className="border-b border-gray-100 bg-gray-50">
-                <th className="text-left px-3 py-2 text-[10px] font-semibold text-gray-400 uppercase tracking-wide">Member</th>
-                <th className="text-left px-3 py-2 text-[10px] font-semibold text-gray-400 uppercase tracking-wide">Role</th>
-                <th className="text-left px-3 py-2 text-[10px] font-semibold text-gray-400 uppercase tracking-wide">Department</th>
-                <th className="text-left px-3 py-2 text-[10px] font-semibold text-gray-400 uppercase tracking-wide">Status</th>
-                <th className="text-left px-3 py-2 text-[10px] font-semibold text-gray-400 uppercase tracking-wide">Joined</th>
+                <th className="text-left px-3 py-2 text-[10px] font-semibold text-gray-400 uppercase tracking-wide">{t('members.table.user')}</th>
+                <th className="text-left px-3 py-2 text-[10px] font-semibold text-gray-400 uppercase tracking-wide">{t('common.role')}</th>
+                <th className="text-left px-3 py-2 text-[10px] font-semibold text-gray-400 uppercase tracking-wide">{t('common.department')}</th>
+                <th className="text-left px-3 py-2 text-[10px] font-semibold text-gray-400 uppercase tracking-wide">{t('common.status')}</th>
+                <th className="text-left px-3 py-2 text-[10px] font-semibold text-gray-400 uppercase tracking-wide">{t('members.table.joined')}</th>
                 <th className="px-3 py-2" />
               </tr>
             </thead>

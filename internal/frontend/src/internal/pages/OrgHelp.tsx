@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   HelpCircle, ExternalLink, Eye, Upload, Pencil, Trash2, Plus,
 } from 'lucide-react';
@@ -10,14 +11,6 @@ import { useOrg } from '../context/OrgContext';
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
-const CAT_LABEL: Record<ResourceCategory | 'all', string> = {
-  all:              'All',
-  handbook:         'Handbook',
-  guide:            'Guide',
-  faq:              'FAQ',
-  policy:           'Policy',
-  training_material:'Training Material',
-};
 const CAT_BADGE: Record<ResourceCategory, string> = {
   handbook:          'bg-blue-50 text-blue-700',
   guide:             'bg-teal-50 text-teal-700',
@@ -25,7 +18,6 @@ const CAT_BADGE: Record<ResourceCategory, string> = {
   policy:            'bg-purple-50 text-purple-700',
   training_material: 'bg-emerald-50 text-emerald-700',
 };
-const TABS: (ResourceCategory | 'all')[] = ['all', 'handbook', 'guide', 'faq', 'policy', 'training_material'];
 
 // ── Resource Card ─────────────────────────────────────────────────────────────
 
@@ -34,12 +26,15 @@ function ResourceCard({
   isAdmin,
   onEdit,
   onDeleted,
+  catLabel,
 }: {
   resource: OrgResource;
   isAdmin: boolean;
   onEdit: (r: OrgResource) => void;
   onDeleted: (id: number) => void;
+  catLabel: Record<ResourceCategory | 'all', string>;
 }) {
+  const { t } = useTranslation();
   const [confirming, setConfirming] = useState(false);
   const [deleting, setDeleting]     = useState(false);
 
@@ -58,7 +53,7 @@ function ResourceCard({
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5 mb-1.5 flex-wrap">
             <span className={`text-[10.5px] font-semibold px-2 py-0.5 rounded-full ${CAT_BADGE[resource.category]}`}>
-              {CAT_LABEL[resource.category]}
+              {catLabel[resource.category]}
             </span>
             {isAdmin && !resource.is_published && (
               <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-gray-100 text-gray-500">Draft</span>
@@ -95,7 +90,7 @@ function ResourceCard({
             rel="noopener noreferrer"
             className="flex items-center gap-1.5 px-3 py-1.5 text-[12px] font-semibold text-gray-700 bg-gray-50 hover:bg-gray-100 border border-gray-200 rounded-xl transition-colors"
           >
-            <Eye size={12} /> View File
+            <Eye size={12} /> {t('common.view')} File
           </a>
         )}
         {resource.external_url && (
@@ -122,10 +117,10 @@ function ResourceCard({
               disabled={deleting}
               className="px-3 py-1.5 text-[12px] font-semibold text-white bg-red-500 hover:bg-red-600 disabled:opacity-60 rounded-lg"
             >
-              {deleting ? 'Deleting…' : 'Delete'}
+              {deleting ? t('common.loading') : t('common.delete')}
             </button>
             <button onClick={() => setConfirming(false)} className="px-3 py-1.5 text-[12px] font-semibold text-gray-600 hover:bg-white rounded-lg">
-              Cancel
+              {t('common.cancel')}
             </button>
           </div>
         </div>
@@ -140,11 +135,14 @@ function ResourceForm({
   initial,
   onSaved,
   onCancel,
+  catLabel,
 }: {
   initial?: OrgResource;
   onSaved: (r: OrgResource) => void;
   onCancel: () => void;
+  catLabel: Record<ResourceCategory | 'all', string>;
 }) {
+  const { t } = useTranslation();
   const [title, setTitle]           = useState(initial?.title ?? '');
   const [desc, setDesc]             = useState(initial?.description ?? '');
   const [category, setCategory]     = useState<ResourceCategory>(initial?.category ?? 'guide');
@@ -211,7 +209,7 @@ function ResourceForm({
           className="w-full px-3 py-2 text-[13px] border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-400"
         >
           {(['handbook', 'guide', 'faq', 'policy', 'training_material'] as ResourceCategory[]).map(c => (
-            <option key={c} value={c}>{CAT_LABEL[c]}</option>
+            <option key={c} value={c}>{catLabel[c]}</option>
           ))}
         </select>
       </div>
@@ -246,9 +244,9 @@ function ResourceForm({
               onClick={() => fileRef.current?.click()}
               className="flex items-center gap-1.5 px-3 py-1.5 text-[12px] font-semibold text-gray-600 bg-gray-50 hover:bg-gray-100 border border-gray-200 rounded-xl"
             >
-              <Upload size={12} /> {file ? file.name : 'Upload file'}
+              <Upload size={12} /> {file ? file.name : t('common.upload') + ' file'}
             </button>
-            {file && <button onClick={() => setFile(null)} className="text-[11.5px] text-gray-400 hover:text-gray-600">Remove</button>}
+            {file && <button onClick={() => setFile(null)} className="text-[11.5px] text-gray-400 hover:text-gray-600">{t('common.remove')}</button>}
           </div>
         </div>
       )}
@@ -270,16 +268,16 @@ function ResourceForm({
             disabled={submitting}
             className="px-4 py-2 text-[13px] font-semibold text-white bg-teal-500 hover:bg-teal-600 disabled:opacity-60 rounded-xl transition-colors"
           >
-            {initial ? 'Save Changes' : 'Add Resource'}
+            {initial ? t('common.save_changes') : t('common.add') + ' Resource'}
           </button>
           <button onClick={onCancel} className="px-4 py-2 text-[13px] font-semibold text-gray-600 hover:bg-gray-100 rounded-xl">
-            Cancel
+            {t('common.cancel')}
           </button>
         </div>
       ) : (
         <div className="px-3 py-2.5 bg-amber-50 border border-amber-100 rounded-xl space-y-2">
           <p className="text-[12.5px] text-amber-800 font-medium">
-            {initial ? 'Save changes to this resource?' : 'Add this resource?'}
+            {initial ? t('common.save_changes') + '?' : t('common.add') + ' this resource?'}
           </p>
           <div className="flex items-center gap-2">
             <button
@@ -287,10 +285,10 @@ function ResourceForm({
               disabled={submitting}
               className="px-3 py-1.5 text-[12px] font-semibold text-white bg-amber-500 hover:bg-amber-600 disabled:opacity-60 rounded-lg"
             >
-              {submitting ? 'Saving…' : 'Confirm'}
+              {submitting ? t('common.saving') : t('common.confirm')}
             </button>
             <button onClick={() => setConfirm(false)} className="px-3 py-1.5 text-[12px] font-semibold text-gray-600 hover:bg-gray-100 rounded-lg">
-              Cancel
+              {t('common.cancel')}
             </button>
           </div>
         </div>
@@ -301,7 +299,8 @@ function ResourceForm({
 
 // ── Add Form Panel ────────────────────────────────────────────────────────────
 
-function AddPanel({ onAdded }: { onAdded: (r: OrgResource) => void }) {
+function AddPanel({ onAdded, catLabel }: { onAdded: (r: OrgResource) => void; catLabel: Record<ResourceCategory | 'all', string> }) {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
 
   if (!open) {
@@ -310,13 +309,14 @@ function AddPanel({ onAdded }: { onAdded: (r: OrgResource) => void }) {
         onClick={() => setOpen(true)}
         className="flex items-center gap-2 px-4 py-2 text-[13px] font-semibold text-white bg-teal-500 hover:bg-teal-600 rounded-xl transition-colors"
       >
-        <Plus size={15} /> Add Resource
+        <Plus size={15} /> {t('common.add')} Resource
       </button>
     );
   }
 
   return (
     <ResourceForm
+      catLabel={catLabel}
       onSaved={r => { onAdded(r); setOpen(false); }}
       onCancel={() => setOpen(false)}
     />
@@ -326,8 +326,19 @@ function AddPanel({ onAdded }: { onAdded: (r: OrgResource) => void }) {
 // ── Main Page ─────────────────────────────────────────────────────────────────
 
 export default function OrgHelp() {
+  const { t } = useTranslation();
   const { isSuperadmin, canManageMembers } = useOrg();
   const isAdmin = isSuperadmin || canManageMembers;
+
+  const catLabel: Record<ResourceCategory | 'all', string> = {
+    all:              t('common.all'),
+    handbook:         'Handbook',
+    guide:            'Guide',
+    faq:              'FAQ',
+    policy:           'Policy',
+    training_material:'Training Material',
+  };
+  const TABS: (ResourceCategory | 'all')[] = ['all', 'handbook', 'guide', 'faq', 'policy', 'training_material'];
 
   const [resources, setResources] = useState<OrgResource[]>([]);
   const [loading, setLoading]     = useState(true);
@@ -356,16 +367,17 @@ export default function OrgHelp() {
     <div>
       <div className="mb-6 flex items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 mb-1">Help & Support</h1>
+          <h1 className="text-2xl font-bold text-gray-900 mb-1">{t('help.title')}</h1>
           <p className="text-gray-500 text-sm">Handbooks, guides, FAQs and policy documents</p>
         </div>
-        {isAdmin && !editing && <AddPanel onAdded={r => setResources(prev => [r, ...prev])} />}
+        {isAdmin && !editing && <AddPanel catLabel={catLabel} onAdded={r => setResources(prev => [r, ...prev])} />}
       </div>
 
       {/* Edit form */}
       {editing && (
         <div className="mb-6">
           <ResourceForm
+            catLabel={catLabel}
             initial={editing}
             onSaved={updated => {
               setResources(rs => rs.map(r => r.id === updated.id ? updated : r));
@@ -378,20 +390,20 @@ export default function OrgHelp() {
 
       {/* Category tabs */}
       <div className="flex items-center gap-1 mb-6 border-b border-gray-200 overflow-x-auto">
-        {TABS.map(t => (
+        {TABS.map(tabKey => (
           <button
-            key={t}
-            onClick={() => { setTab(t); setEditing(null); }}
+            key={tabKey}
+            onClick={() => { setTab(tabKey); setEditing(null); }}
             className={`px-4 py-2.5 text-[13px] font-semibold whitespace-nowrap transition-colors border-b-2 -mb-px ${
-              tab === t
+              tab === tabKey
                 ? 'border-teal-500 text-teal-600'
                 : 'border-transparent text-gray-500 hover:text-gray-700'
             }`}
           >
-            {CAT_LABEL[t]}
-            {t !== 'all' && (
+            {catLabel[tabKey]}
+            {tabKey !== 'all' && (
               <span className="ml-1 text-[11px] text-gray-400">
-                ({resources.filter(r => r.category === t).length})
+                ({resources.filter(r => r.category === tabKey).length})
               </span>
             )}
           </button>
@@ -404,7 +416,7 @@ export default function OrgHelp() {
             <HelpCircle size={28} className="text-teal-400" />
           </div>
           <p className="text-[15px] font-semibold text-gray-700">
-            {tab === 'all' ? 'No resources yet' : `No ${CAT_LABEL[tab].toLowerCase()} resources yet`}
+            {tab === 'all' ? 'No resources yet' : `No ${catLabel[tab].toLowerCase()} resources yet`}
           </p>
           {isAdmin && (
             <p className="text-[13px] text-gray-400 mt-1">Add a resource using the button above.</p>
@@ -417,6 +429,7 @@ export default function OrgHelp() {
               key={r.id}
               resource={r}
               isAdmin={isAdmin}
+              catLabel={catLabel}
               onEdit={setEditing}
               onDeleted={id => setResources(rs => rs.filter(x => x.id !== id))}
             />

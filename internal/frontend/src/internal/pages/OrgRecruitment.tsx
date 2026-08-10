@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { UserPlus, ChevronDown, ChevronUp, CheckCircle2, XCircle, Clock, X } from 'lucide-react';
 import { recruitmentApi, type RecruitmentRequest } from '../api/orgApi';
 import { useOrg } from '../context/OrgContext';
@@ -6,26 +7,23 @@ import ConfirmDialog from '../components/ConfirmDialog';
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
-function fmtDate(iso: string) {
-  return new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-}
-
 type RStatus = RecruitmentRequest['status'];
 
 function StatusBadge({ status }: { status: RStatus }) {
+  const { t } = useTranslation();
   if (status === 'approved') return (
     <span className="inline-flex items-center gap-1 text-[10.5px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">
-      <CheckCircle2 size={10} /> Approved
+      <CheckCircle2 size={10} /> {t('common.approved')}
     </span>
   );
   if (status === 'rejected') return (
     <span className="inline-flex items-center gap-1 text-[10.5px] font-semibold px-2 py-0.5 rounded-full bg-red-50 text-red-600">
-      <XCircle size={10} /> Rejected
+      <XCircle size={10} /> {t('common.rejected')}
     </span>
   );
   return (
     <span className="inline-flex items-center gap-1 text-[10.5px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700">
-      <Clock size={10} /> Pending
+      <Clock size={10} /> {t('common.pending')}
     </span>
   );
 }
@@ -52,6 +50,7 @@ function ReviewStrip({
   id: number;
   onReviewed: (updated: RecruitmentRequest) => void;
 }) {
+  const { t } = useTranslation();
   const [action, setAction]         = useState<'approve' | 'reject' | null>(null);
   const [note, setNote]             = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -78,13 +77,13 @@ function ReviewStrip({
           onClick={() => setAction('approve')}
           className="px-3 py-1.5 text-[12px] font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded-lg"
         >
-          Approve
+          {t('common.approved')}
         </button>
         <button
           onClick={() => setAction('reject')}
           className="px-3 py-1.5 text-[12px] font-semibold text-red-600 bg-red-50 hover:bg-red-100 rounded-lg"
         >
-          Reject
+          {t('common.rejected')}
         </button>
       </div>
     );
@@ -111,14 +110,14 @@ function ReviewStrip({
             action === 'approve' ? 'bg-emerald-500 hover:bg-emerald-600' : 'bg-red-500 hover:bg-red-600'
           }`}
         >
-          {submitting ? 'Saving…' : action === 'approve' ? 'Confirm Approve' : 'Confirm Reject'}
+          {submitting ? t('common.saving') : action === 'approve' ? `${t('common.confirm')} ${t('common.approved')}` : `${t('common.confirm')} ${t('common.rejected')}`}
         </button>
         <button
           onClick={() => { setAction(null); setNote(''); setReviewErr(null); }}
           disabled={submitting}
           className="px-3 py-1.5 text-[12px] font-semibold text-gray-600 hover:bg-gray-100 rounded-lg disabled:opacity-60"
         >
-          Cancel
+          {t('common.cancel')}
         </button>
       </div>
     </div>
@@ -136,8 +135,10 @@ function RequestCard({
   isAdmin: boolean;
   onReviewed: (updated: RecruitmentRequest) => void;
 }) {
+  const { t, i18n } = useTranslation();
   const [expanded, setExpanded] = useState(false);
   const hasMessage = !!req.message;
+  const locale = i18n.language === 'hu' ? 'hu-HU' : i18n.language === 'de' ? 'de-DE' : 'en-GB';
 
   return (
     <div className="bg-white rounded-2xl border border-gray-200 p-5">
@@ -152,12 +153,12 @@ function RequestCard({
           )}
           {req.role_suggested && (
             <p className="text-[12px] text-gray-500 mt-0.5">
-              <span className="font-semibold">Role:</span> {req.role_suggested}
+              <span className="font-semibold">{t('common.role')}:</span> {req.role_suggested}
             </p>
           )}
         </div>
         <div className="text-right shrink-0">
-          <p className="text-[11px] text-gray-400">{fmtDate(req.created_at)}</p>
+          <p className="text-[11px] text-gray-400">{new Date(req.created_at).toLocaleDateString(locale, { month: 'short', day: 'numeric', year: 'numeric' })}</p>
           {isAdmin && (
             <p className="text-[11px] text-gray-500 mt-0.5">
               by <span className="font-semibold">{req.submitted_by_name}</span>
@@ -203,6 +204,7 @@ function RequestCard({
 type FilterTab = 'all' | 'pending' | 'approved' | 'rejected';
 
 export default function OrgRecruitment() {
+  const { t } = useTranslation();
   const { isSuperadmin, canManageMembers, orgMember, isLoading: orgLoading } = useOrg();
   const isAdmin = isSuperadmin || canManageMembers;
 
@@ -282,10 +284,10 @@ export default function OrgRecruitment() {
     : requests;
 
   const TABS: { key: FilterTab; label: string }[] = [
-    { key: 'all',      label: 'All' },
-    { key: 'pending',  label: 'Pending' },
-    { key: 'approved', label: 'Approved' },
-    { key: 'rejected', label: 'Rejected' },
+    { key: 'all',      label: t('common.all') },
+    { key: 'pending',  label: t('common.pending') },
+    { key: 'approved', label: t('common.approved') },
+    { key: 'rejected', label: t('common.rejected') },
   ];
 
   return (
@@ -295,7 +297,7 @@ export default function OrgRecruitment() {
       <div className="flex items-start justify-between">
         <div>
           <h1 className="text-2xl font-bold text-gray-900 mb-1 flex items-center gap-2">
-            <UserPlus size={22} className="text-teal-500" /> Recruitment
+            <UserPlus size={22} className="text-teal-500" /> {t('recruitment.title')}
           </h1>
           <p className="text-gray-500 text-sm">Refer candidates and track application status</p>
         </div>
@@ -332,7 +334,7 @@ export default function OrgRecruitment() {
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-[11.5px] font-semibold text-gray-500 mb-1">Email (optional)</label>
+              <label className="block text-[11.5px] font-semibold text-gray-500 mb-1">{t('common.email')} ({t('common.optional')})</label>
               <input
                 value={candEmail}
                 onChange={e => setCandEmail(e.target.value)}
@@ -343,7 +345,7 @@ export default function OrgRecruitment() {
               />
             </div>
             <div>
-              <label className="block text-[11.5px] font-semibold text-gray-500 mb-1">Role Suggested (optional)</label>
+              <label className="block text-[11.5px] font-semibold text-gray-500 mb-1">Role Suggested ({t('common.optional')})</label>
               <input
                 value={roleHint}
                 onChange={e => setRoleHint(e.target.value)}
@@ -355,7 +357,7 @@ export default function OrgRecruitment() {
           </div>
 
           <div>
-            <label className="block text-[11.5px] font-semibold text-gray-500 mb-1">Message (optional)</label>
+            <label className="block text-[11.5px] font-semibold text-gray-500 mb-1">{t('common.notes')} ({t('common.optional')})</label>
             <textarea
               value={msgText}
               onChange={e => setMsgText(e.target.value)}
@@ -383,7 +385,7 @@ export default function OrgRecruitment() {
               disabled={submitting}
               className="px-4 py-2 text-[13px] font-semibold text-gray-600 hover:bg-gray-100 rounded-xl disabled:opacity-60"
             >
-              Cancel
+              {t('common.cancel')}
             </button>
           </div>
         </div>

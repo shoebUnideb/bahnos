@@ -12,6 +12,9 @@ from .models import (
     DocumentInlineComment,
     WorkspaceTaskSelfAssessQuestion, WorkspaceTaskSelfAssessResponse,
     WorkspaceOnboardingQuestion, WorkspaceOnboardingAnswer,
+    WorkspaceNode, WorkspaceNodeActivity, WorkspaceNodeComment, WorkspaceNodeCommentReaction, NodeChecklistItem,
+    CanvasLabel, NodeWatcher, NodeTimeLog, NodeAttachment, NodeLink, WorkspaceNodeResource,
+    Project, CanvasFolder, Canvas, NodeStatus,
 )
 from accounts.serializers import UserSerializer
 
@@ -248,6 +251,20 @@ class WorkspaceResourceSerializer(serializers.ModelSerializer):
             return obj.file.size if obj.file else None
         except Exception:
             return None
+
+
+class NodeLinkedResourceSerializer(serializers.ModelSerializer):
+    """Compact resource representation used when listing resources linked to a node."""
+    file_url = serializers.SerializerMethodField()
+
+    class Meta:
+        model  = WorkspaceResource
+        fields = ['id', 'title', 'resource_type', 'category', 'file_url', 'url', 'body']
+
+    def get_file_url(self, obj):
+        if obj.file:
+            return obj.file.url
+        return None
 
 
 class WorkspaceMembershipSerializer(serializers.ModelSerializer):
@@ -636,3 +653,292 @@ class WorkspaceOnboardingSubmissionSerializer(serializers.Serializer):
     student_picture = serializers.CharField(allow_null=True)
     submitted_at    = serializers.DateTimeField(allow_null=True)
     answers         = WorkspaceOnboardingAnswerSerializer(many=True)
+
+
+# ---------------------------------------------------------------------------
+# Canvas: WorkspaceNode
+# ---------------------------------------------------------------------------
+
+class CanvasLabelSerializer(serializers.ModelSerializer):
+    class Meta:
+        model  = CanvasLabel
+        fields = ['id', 'name', 'color', 'created_at']
+        read_only_fields = ['id', 'created_at']
+
+
+class NodeStatusSerializer(serializers.ModelSerializer):
+    class Meta:
+        model  = NodeStatus
+        fields = ['id', 'slug', 'name', 'color', 'category', 'order', 'is_default', 'canvas']
+        read_only_fields = ['id', 'is_default', 'created_at']
+
+
+class NodeWatcherSerializer(serializers.ModelSerializer):
+    user_id   = serializers.IntegerField(source='user.id', read_only=True)
+    full_name = serializers.SerializerMethodField()
+    avatar    = serializers.SerializerMethodField()
+
+    class Meta:
+        model  = NodeWatcher
+        fields = ['id', 'user_id', 'full_name', 'avatar', 'created_at']
+        read_only_fields = ['id', 'user_id', 'full_name', 'avatar', 'created_at']
+
+    def get_full_name(self, obj):
+        return obj.user.get_full_name() or obj.user.username
+
+    def get_avatar(self, obj):
+        pic = None
+        try:
+            sp = getattr(obj.user, 'student_profile', None)
+            if sp and sp.profile_picture:
+                pic = sp.profile_picture
+        except Exception:
+            pass
+        if not pic:
+            try:
+                mp = getattr(obj.user, 'mentor_profile', None)
+                if mp and mp.profile_picture:
+                    pic = mp.profile_picture
+            except Exception:
+                pass
+        if pic:
+            request = self.context.get('request')
+            return request.build_absolute_uri(pic.url) if request else pic.url
+        return None
+
+
+class NodeTimeLogSerializer(serializers.ModelSerializer):
+    user_name = serializers.SerializerMethodField()
+
+    class Meta:
+        model  = NodeTimeLog
+        fields = ['id', 'user_name', 'hours', 'note', 'logged_at']
+        read_only_fields = ['id', 'user_name', 'logged_at']
+
+    def get_user_name(self, obj):
+        return obj.user.get_full_name() or obj.user.username
+
+
+class NodeAttachmentSerializer(serializers.ModelSerializer):
+    file_url       = serializers.SerializerMethodField()
+    uploaded_by_name = serializers.SerializerMethodField()
+
+    class Meta:
+        model  = NodeAttachment
+        fields = ['id', 'name', 'size', 'file_url', 'uploaded_by_name', 'uploaded_at']
+        read_only_fields = ['id', 'name', 'size', 'file_url', 'uploaded_by_name', 'uploaded_at']
+
+    def get_file_url(self, obj):
+        request = self.context.get('request')
+        return request.build_absolute_uri(obj.file.url) if request else obj.file.url
+
+    def get_uploaded_by_name(self, obj):
+        if not obj.uploaded_by:
+            return None
+        return obj.uploaded_by.get_full_name() or obj.uploaded_by.username
+
+
+class NodeLinkSerializer(serializers.ModelSerializer):
+    target_id    = serializers.IntegerField(source='target.id', read_only=True)
+    target_title = serializers.CharField(source='target.title', read_only=True)
+    target_status = serializers.CharField(source='target.status', read_only=True)
+    source_id    = serializers.IntegerField(source='source.id', read_only=True)
+    source_title = serializers.CharField(source='source.title', read_only=True)
+    source_status = serializers.CharField(source='source.status', read_only=True)
+
+    class Meta:
+        model  = NodeLink
+        fields = ['id', 'relation', 'source_id', 'source_title', 'source_status',
+                  'target_id', 'target_title', 'target_status', 'created_at']
+        read_only_fields = fields
+
+
+class _NodeUserSerializer(serializers.Serializer):
+    id        = serializers.IntegerField()
+    full_name = serializers.SerializerMethodField()
+    avatar    = serializers.SerializerMethodField()
+
+    def get_full_name(self, obj):
+        return obj.get_full_name() or obj.username
+
+    def get_avatar(self, obj):
+        pic = None
+        if hasattr(obj, 'student_profile') and obj.student_profile.profile_picture:
+            pic = obj.student_profile.profile_picture
+        elif hasattr(obj, 'mentor_profile') and obj.mentor_profile.profile_picture:
+            pic = obj.mentor_profile.profile_picture
+        if pic:
+            request = self.context.get('request')
+            return request.build_absolute_uri(pic.url) if request else pic.url
+        return None
+
+
+class _NodeLinkedTaskSerializer(serializers.Serializer):
+    id    = serializers.IntegerField()
+    title = serializers.CharField()
+
+
+class WorkspaceNodeSerializer(serializers.ModelSerializer):
+    assignee     = serializers.SerializerMethodField()
+    created_by   = serializers.SerializerMethodField()
+    linked_task  = serializers.SerializerMethodField()
+    children_count  = serializers.SerializerMethodField()
+    checklist_count = serializers.SerializerMethodField()
+    labels       = CanvasLabelSerializer(many=True, read_only=True)
+    time_logged  = serializers.SerializerMethodField()
+
+    class Meta:
+        model  = WorkspaceNode
+        fields = [
+            'id', 'canvas', 'title', 'description',
+            'status', 'priority', 'node_type',
+            'assignee', 'due_date', 'effort_points',
+            'parent', 'position_x', 'position_y', 'order',
+            'linked_task', 'children_count', 'checklist_count', 'permission_override',
+            'labels', 'time_estimate', 'time_logged',
+            'created_by', 'created_at', 'updated_at',
+        ]
+        read_only_fields = ['id', 'canvas', 'created_by', 'created_at', 'updated_at']
+
+    def get_time_logged(self, obj):
+        return sum(log.hours for log in obj.time_logs.all())
+
+    def get_assignee(self, obj):
+        if not obj.assignee:
+            return None
+        return _NodeUserSerializer(obj.assignee, context=self.context).data
+
+    def get_created_by(self, obj):
+        if not obj.created_by:
+            return None
+        return _NodeUserSerializer(obj.created_by, context=self.context).data
+
+    def get_linked_task(self, obj):
+        if not obj.linked_task:
+            return None
+        return _NodeLinkedTaskSerializer(obj.linked_task).data
+
+    def get_children_count(self, obj):
+        return obj.children.count()
+
+    def get_checklist_count(self, obj):
+        return obj.checklist_items.count()
+
+
+# ---------------------------------------------------------------------------
+# Canvas: WorkspaceNodeActivity + WorkspaceNodeComment
+# ---------------------------------------------------------------------------
+
+class WorkspaceNodeActivitySerializer(serializers.ModelSerializer):
+    user_name = serializers.SerializerMethodField()
+
+    class Meta:
+        model  = WorkspaceNodeActivity
+        fields = ['id', 'action', 'field_name', 'old_value', 'new_value', 'user_name', 'created_at']
+
+    def get_user_name(self, obj):
+        if not obj.user:
+            return None
+        return obj.user.get_full_name() or obj.user.username
+
+
+class WorkspaceNodeCommentSerializer(serializers.ModelSerializer):
+    author_name   = serializers.SerializerMethodField()
+    author_avatar = serializers.SerializerMethodField()
+    author_id     = serializers.SerializerMethodField()
+    parent_id     = serializers.IntegerField(read_only=True, allow_null=True)
+    replies       = serializers.SerializerMethodField()
+    reactions     = serializers.SerializerMethodField()
+
+    class Meta:
+        model  = WorkspaceNodeComment
+        fields = ['id', 'body', 'author_name', 'author_avatar', 'author_id', 'is_edited',
+                  'created_at', 'updated_at', 'parent_id', 'replies', 'reactions']
+
+    def get_replies(self, obj):
+        if obj.parent_id is not None:
+            return []
+        qs = obj.replies.select_related('author').prefetch_related('reactions').all()
+        return WorkspaceNodeCommentSerializer(qs, many=True, context=self.context).data
+
+    def get_author_id(self, obj):
+        return obj.author_id
+
+    def get_reactions(self, obj):
+        from collections import Counter
+        all_reactions = list(obj.reactions.all())
+        counts = Counter(r.emoji for r in all_reactions)
+        request = self.context.get('request')
+        user_id = request.user.id if request and request.user.is_authenticated else None
+        user_emojis = {r.emoji for r in all_reactions if r.user_id == user_id}
+        return [{'emoji': e, 'count': c, 'reacted': e in user_emojis} for e, c in counts.items()]
+
+    def get_author_name(self, obj):
+        if not obj.author:
+            return None
+        return obj.author.get_full_name() or obj.author.username
+
+    def get_author_avatar(self, obj):
+        if not obj.author:
+            return None
+        pic = None
+        try:
+            sp = getattr(obj.author, 'student_profile', None)
+            if sp and sp.profile_picture:
+                pic = sp.profile_picture
+        except Exception:
+            pass
+        if not pic:
+            try:
+                mp = getattr(obj.author, 'mentor_profile', None)
+                if mp and mp.profile_picture:
+                    pic = mp.profile_picture
+            except Exception:
+                pass
+        if pic:
+            request = self.context.get('request')
+            return request.build_absolute_uri(pic.url) if request else pic.url
+        return None
+
+
+class NodeChecklistItemSerializer(serializers.ModelSerializer):
+    class Meta:
+        model  = NodeChecklistItem
+        fields = ['id', 'text', 'is_done', 'order', 'created_at']
+        read_only_fields = ['id', 'created_at']
+
+
+
+
+# ---------------------------------------------------------------------------
+# Canvas: Project / CanvasFolder / Canvas tree
+# ---------------------------------------------------------------------------
+
+class CanvasSerializer(serializers.ModelSerializer):
+    class Meta:
+        model  = Canvas
+        fields = ['id', 'name', 'description', 'permission_mode', 'order', 'created_at', 'updated_at']
+
+
+class CanvasFolderSerializer(serializers.ModelSerializer):
+    canvases = CanvasSerializer(many=True, read_only=True)
+    children = serializers.SerializerMethodField()
+
+    class Meta:
+        model  = CanvasFolder
+        fields = ['id', 'name', 'parent', 'order', 'created_at', 'canvases', 'children']
+
+    def get_children(self, obj):
+        return CanvasFolderSerializer(obj.children.all(), many=True).data
+
+
+class ProjectSerializer(serializers.ModelSerializer):
+    folders = serializers.SerializerMethodField()
+
+    class Meta:
+        model  = Project
+        fields = ['id', 'name', 'description', 'color', 'order', 'created_at', 'updated_at', 'folders']
+
+    def get_folders(self, obj):
+        roots = obj.folders.filter(parent=None)
+        return CanvasFolderSerializer(roots, many=True).data

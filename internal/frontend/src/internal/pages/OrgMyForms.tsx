@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   X, CheckCircle2, Star,
   ClipboardList, FileText, Calendar, Tag, AlignJustify,
@@ -119,6 +120,7 @@ function FormFillModal({
   onClose: () => void;
   onSubmitted: (updated: MyForm) => void;
 }) {
+  const { t } = useTranslation();
   const [answers, setAnswers]     = useState<Record<string, string>>(form.my_answers ?? {});
   const [fileInputs, setFileInputs] = useState<Record<string, File>>({});
   const [submitting, setSubmitting] = useState(false);
@@ -350,13 +352,13 @@ function FormFillModal({
             <div className="ml-auto">
               <button onClick={handleSubmit} disabled={!canSubmit || submitting}
                 className="bg-gray-900 text-white text-sm px-5 py-2 rounded-lg hover:bg-gray-800 disabled:opacity-40 disabled:cursor-not-allowed">
-                {submitting ? 'Submitting…' : 'Submit Form'}
+                {submitting ? t('common.submitting') : t('forms.actions.fill_out')}
               </button>
             </div>
           </div>
         ) : (
           <div className="flex justify-end p-5 border-t border-gray-100">
-            <button onClick={onClose} className="text-sm text-gray-500 hover:text-gray-700 px-4 py-2">Close</button>
+            <button onClick={onClose} className="text-sm text-gray-500 hover:text-gray-700 px-4 py-2">{t('common.close')}</button>
           </div>
         )}
       </div>
@@ -367,6 +369,7 @@ function FormFillModal({
 // ── Form row — Pending ────────────────────────────────────────────────────────
 
 function PendingFormRow({ form, onFill }: { form: MyForm; onFill: () => void }) {
+  const { t } = useTranslation();
   const overdue = isPast(form.due_date);
   return (
     <div onClick={onFill} className="flex items-start gap-4 px-5 py-3 border-b border-gray-50 last:border-0 hover:bg-gray-50/60 transition-colors cursor-pointer">
@@ -402,13 +405,13 @@ function PendingFormRow({ form, onFill }: { form: MyForm; onFill: () => void }) 
             <span className={`text-[11px] font-medium px-2 py-0.5 rounded-md ${
               overdue ? 'bg-red-100 text-red-600' : 'bg-gray-100 text-gray-600'
             }`}>
-              {overdue ? 'Overdue' : 'Pending'}
+              {overdue ? 'Overdue' : t('forms.status.pending')}
             </span>
             <button
               onClick={e => { e.stopPropagation(); onFill(); }}
               className="flex items-center gap-1.5 bg-gray-900 text-white text-[12.5px] font-semibold px-3 py-1.5 rounded-lg hover:bg-gray-800 transition-colors whitespace-nowrap"
             >
-              Fill Out Form <ArrowRight size={13} />
+              {t('forms.actions.fill_out')} <ArrowRight size={13} />
             </button>
           </div>
         </div>
@@ -420,6 +423,7 @@ function PendingFormRow({ form, onFill }: { form: MyForm; onFill: () => void }) 
 // ── Form row — Submitted ──────────────────────────────────────────────────────
 
 function SubmittedFormRow({ form, onView }: { form: MyForm; onView: () => void }) {
+  const { t } = useTranslation();
   const isApproved = form.status === 'closed';
   return (
     <div onClick={onView} className="flex items-start gap-4 px-5 py-3 border-b border-gray-50 last:border-0 hover:bg-gray-50/60 transition-colors cursor-pointer">
@@ -451,13 +455,13 @@ function SubmittedFormRow({ form, onView }: { form: MyForm; onView: () => void }
             <span className={`text-[11px] font-medium px-2 py-0.5 rounded-md ${
               isApproved ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600'
             }`}>
-              {isApproved ? 'Approved' : 'Submitted'}
+              {isApproved ? t('common.approved') : t('forms.status.submitted')}
             </span>
             <button
               onClick={e => { e.stopPropagation(); onView(); }}
               className="border border-gray-200 text-gray-700 hover:bg-gray-50 text-[12.5px] font-semibold px-3 py-1.5 rounded-lg transition-colors whitespace-nowrap"
             >
-              View Details
+              {t('common.view')}
             </button>
           </div>
         </div>
@@ -473,6 +477,7 @@ type TabFilter = 'pending' | 'submitted' | 'all';
 const PAGE_SIZE = 7;
 
 export default function OrgMyForms() {
+  const { t } = useTranslation();
   const [forms, setForms]           = useState<MyForm[]>([]);
   const [loading, setLoading]       = useState(true);
   const [tab, setTab]               = useState<TabFilter>('all');
@@ -622,7 +627,7 @@ export default function OrgMyForms() {
       {/* Header */}
       <div>
         <div className="flex items-center gap-1.5">
-          <h1 className="text-[16px] font-bold text-gray-900">Forms</h1>
+          <h1 className="text-[16px] font-bold text-gray-900">{t('forms.my_forms_title')}</h1>
           <PageHelp title="How Forms Work" sections={FORMS_HELP} />
         </div>
         <p className="text-[12px] text-gray-500 mt-0.5">Forms and surveys assigned to you</p>
@@ -637,17 +642,17 @@ export default function OrgMyForms() {
           {/* Tab bar + search */}
           <div className="flex items-center justify-between gap-3 px-5 py-2.5 border-b border-gray-100 flex-wrap gap-y-2 shrink-0">
             <div className="flex gap-1 bg-gray-100 rounded-lg p-1">
-              {(['all', 'pending', 'submitted'] as TabFilter[]).map(t => (
+              {(['all', 'pending', 'submitted'] as TabFilter[]).map(tabKey => (
                 <button
-                  key={t}
-                  onClick={() => setTab(t)}
+                  key={tabKey}
+                  onClick={() => setTab(tabKey)}
                   className={`text-[12.5px] px-3 py-1.5 rounded-md font-semibold capitalize transition-colors ${
-                    tab === t ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700'
+                    tab === tabKey ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700'
                   }`}
                 >
-                  {t === 'all'       ? `All (${forms.length})`           :
-                   t === 'pending'   ? `Pending (${pending.length})`     :
-                   `Submitted (${submitted.length})`}
+                  {tabKey === 'all'       ? `${t('common.all')} (${forms.length})`                    :
+                   tabKey === 'pending'   ? `${t('common.pending')} (${pending.length})`              :
+                   `${t('forms.status.submitted')} (${submitted.length})`}
                 </button>
               ))}
             </div>
@@ -705,17 +710,17 @@ export default function OrgMyForms() {
                     <div>
                       <p className="text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-1.5">Type</p>
                       <div className="flex gap-1.5">
-                        {(['all', 'form', 'survey'] as const).map(t => (
+                        {(['all', 'form', 'survey'] as const).map(typeKey => (
                           <button
-                            key={t}
-                            onClick={() => setFilterType(t)}
+                            key={typeKey}
+                            onClick={() => setFilterType(typeKey)}
                             className={`text-[11.5px] px-2.5 py-1 rounded-lg font-medium capitalize transition-colors ${
-                              filterType === t
+                              filterType === typeKey
                                 ? 'bg-gray-900 text-white'
                                 : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                             }`}
                           >
-                            {t === 'all' ? 'All' : t === 'survey' ? 'Survey' : 'Form'}
+                            {typeKey === 'all' ? t('common.all') : typeKey === 'survey' ? 'Survey' : 'Form'}
                           </button>
                         ))}
                       </div>
@@ -759,7 +764,7 @@ export default function OrgMyForms() {
                 ) : (
                   <>
                     <ClipboardList size={36} className="text-gray-200 mb-3" />
-                    <p className="text-[13px]">No forms here yet.</p>
+                    <p className="text-[13px]">{t('forms.empty')}</p>
                   </>
                 )}
               </div>
@@ -776,8 +781,8 @@ export default function OrgMyForms() {
           <div className="border-t border-gray-100 px-5 py-3 flex items-center justify-between shrink-0">
             <p className="text-[11px] text-gray-400">
               {sortedList.length === 0
-                ? 'No forms'
-                : `Showing ${(page - 1) * PAGE_SIZE + 1}–${Math.min(page * PAGE_SIZE, sortedList.length)} of ${sortedList.length}`}
+                ? t('forms.my_forms_empty')
+                : t('common.showing', { from: (page - 1) * PAGE_SIZE + 1, to: Math.min(page * PAGE_SIZE, sortedList.length), total: sortedList.length })}
             </p>
             <div className="flex items-center gap-1">
               <button
@@ -812,7 +817,7 @@ export default function OrgMyForms() {
           <div className="bg-white border border-gray-200 rounded-xl p-4">
             <p className="text-[13px] font-bold text-gray-900 mb-3">Form Categories</p>
             {categories.length === 0 ? (
-              <p className="text-[12px] text-gray-400">No categories yet.</p>
+              <p className="text-[12px] text-gray-400">{t('common.no_results')}</p>
             ) : (
               <div className="space-y-2">
                 {categories.map(([cat, count]) => (

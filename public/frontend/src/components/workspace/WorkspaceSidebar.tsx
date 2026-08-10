@@ -1,6 +1,6 @@
 import { useRef, useState, useEffect } from 'react';
 import { NavLink, Link, useNavigate } from 'react-router-dom';
-import { Home, BookOpen, Users, CheckSquare, MessageSquare, ArrowLeft, Settings, Globe, Lock, EyeOff, FileText, ChevronDown, Check, ClipboardList, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Home, BookOpen, Users, CheckSquare, MessageSquare, ArrowLeft, Settings, Globe, Lock, EyeOff, FileText, ChevronDown, Check, ClipboardList, ChevronLeft, ChevronRight, GitBranch } from 'lucide-react';
 import { useWorkspace } from '../../context/WorkspaceContext';
 import { useAuth } from '../../context/AuthContext';
 import { useApiList } from '../../hooks/useApi';
@@ -13,6 +13,7 @@ const NAV = [
   { label: 'Resources', path: '/resources', icon: <BookOpen size={15} />     },
   { label: 'Members',   path: '/members',   icon: <Users size={15} />        },
   { label: 'Tasks',     path: '/tasks',     icon: <CheckSquare size={15} />  },
+  { label: 'Canvas',    path: '/canvas',    icon: <GitBranch size={15} />    },
   { label: 'Chat',      path: '/chat',      icon: <MessageSquare size={15} /> },
 ];
 

@@ -287,6 +287,7 @@ export default function WorkspaceTaskDetailPage() {
       {tab === 'overview' && (
         <MentorOverviewTab
           workspaceId={workspaceId}
+          workspaceSlug={workspace.slug ?? String(workspace.id)}
           task={task}
           workspaceName={workspace.name}
           onViewSubmissions={() => setTab('submissions')}

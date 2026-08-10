@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import {
   Building2, Image, Globe, Lock, Users, UserCog,
   BarChart2, ScrollText, CalendarDays, Puzzle, Settings,
@@ -76,6 +77,7 @@ function OrgInfoModal({ settings, onSuccess, onClose }: {
   onSuccess: (updated: OrgSettingsData) => void;
   onClose: () => void;
 }) {
+  const { t } = useTranslation();
   const [orgName, setOrgName] = useState(settings.org_name);
   const [desc,    setDesc]    = useState(settings.description);
   const [saving,  setSaving]  = useState(false);
@@ -88,27 +90,27 @@ function OrgInfoModal({ settings, onSuccess, onClose }: {
       const updated = await settingsApi.updateSettings({ org_name: orgName.trim(), description: desc.trim() });
       onSuccess(updated);
     } catch {
-      setErr('Failed to save. Please try again.');
+      setErr(t('settings.error'));
     } finally { setSaving(false); }
   };
 
   return (
-    <ModalShell title="Organisation Profile" onClose={onClose}>
+    <ModalShell title={t('settings.title')} onClose={onClose}>
       <div className="px-5 py-4 space-y-3">
-        <FormField label="Organisation Name *">
+        <FormField label={t('settings.org_name')}>
           <input value={orgName} onChange={e => setOrgName(e.target.value)} disabled={saving} className={inputCls} placeholder="e.g. Acme Foundation" />
         </FormField>
-        <FormField label="Description">
+        <FormField label={t('common.description')}>
           <textarea value={desc} onChange={e => setDesc(e.target.value)} disabled={saving} rows={3}
             className={`${inputCls} resize-none`} placeholder="Brief description of your organisation" />
         </FormField>
         {err && <p className="text-[12px] text-red-600 bg-red-50 px-3 py-1.5 rounded-lg border border-red-100">{err}</p>}
       </div>
       <div className="flex justify-end gap-2 px-5 py-3 border-t border-gray-100">
-        <button onClick={onClose} className="px-3 py-1.5 text-[12.5px] font-semibold text-gray-600 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors">Cancel</button>
+        <button onClick={onClose} className="px-3 py-1.5 text-[12.5px] font-semibold text-gray-600 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors">{t('common.cancel')}</button>
         <button onClick={handleSave} disabled={saving || !orgName.trim()}
           className="px-3 py-1.5 text-[12.5px] font-semibold text-white bg-gray-900 hover:bg-gray-800 disabled:opacity-50 rounded-lg transition-colors">
-          {saving ? 'Saving…' : 'Save Changes'}
+          {saving ? t('common.saving') : t('common.save_changes')}
         </button>
       </div>
     </ModalShell>
@@ -122,6 +124,7 @@ function ContactModal({ settings, onSuccess, onClose }: {
   onSuccess: (updated: OrgSettingsData) => void;
   onClose: () => void;
 }) {
+  const { t } = useTranslation();
   const [email,   setEmail]   = useState(settings.contact_email);
   const [website, setWebsite] = useState(settings.website);
   const [saving,  setSaving]  = useState(false);
@@ -133,14 +136,14 @@ function ContactModal({ settings, onSuccess, onClose }: {
       const updated = await settingsApi.updateSettings({ contact_email: email.trim(), website: website.trim() });
       onSuccess(updated);
     } catch {
-      setErr('Failed to save. Please try again.');
+      setErr(t('settings.error'));
     } finally { setSaving(false); }
   };
 
   return (
     <ModalShell title="Contact & Web" onClose={onClose}>
       <div className="px-5 py-4 space-y-3">
-        <FormField label="Contact Email">
+        <FormField label={t('common.email')}>
           <input type="email" value={email} onChange={e => setEmail(e.target.value)} disabled={saving} className={inputCls} placeholder="contact@example.com" />
         </FormField>
         <FormField label="Website URL">
@@ -149,10 +152,10 @@ function ContactModal({ settings, onSuccess, onClose }: {
         {err && <p className="text-[12px] text-red-600 bg-red-50 px-3 py-1.5 rounded-lg border border-red-100">{err}</p>}
       </div>
       <div className="flex justify-end gap-2 px-5 py-3 border-t border-gray-100">
-        <button onClick={onClose} className="px-3 py-1.5 text-[12.5px] font-semibold text-gray-600 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors">Cancel</button>
+        <button onClick={onClose} className="px-3 py-1.5 text-[12.5px] font-semibold text-gray-600 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors">{t('common.cancel')}</button>
         <button onClick={handleSave} disabled={saving}
           className="px-3 py-1.5 text-[12.5px] font-semibold text-white bg-gray-900 hover:bg-gray-800 disabled:opacity-50 rounded-lg transition-colors">
-          {saving ? 'Saving…' : 'Save Changes'}
+          {saving ? t('common.saving') : t('common.save_changes')}
         </button>
       </div>
     </ModalShell>
@@ -166,6 +169,7 @@ function LogoModal({ settings, onSuccess, onClose }: {
   onSuccess: (updated: OrgSettingsData) => void;
   onClose: () => void;
 }) {
+  const { t } = useTranslation();
   const [file,    setFile]    = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [saving,  setSaving]  = useState(false);
@@ -187,7 +191,7 @@ function LogoModal({ settings, onSuccess, onClose }: {
       const updated = await settingsApi.updateSettingsWithLogo(fd);
       onSuccess(updated);
     } catch {
-      setErr('Failed to upload. Please try again.');
+      setErr(t('settings.error'));
     } finally { setSaving(false); }
   };
 
@@ -216,10 +220,10 @@ function LogoModal({ settings, onSuccess, onClose }: {
         {err && <p className="text-[12px] text-red-600 bg-red-50 px-3 py-1.5 rounded-lg border border-red-100">{err}</p>}
       </div>
       <div className="flex justify-end gap-2 px-5 py-3 border-t border-gray-100">
-        <button onClick={onClose} className="px-3 py-1.5 text-[12.5px] font-semibold text-gray-600 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors">Cancel</button>
+        <button onClick={onClose} className="px-3 py-1.5 text-[12.5px] font-semibold text-gray-600 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors">{t('common.cancel')}</button>
         <button onClick={handleSave} disabled={saving || !file}
           className="px-3 py-1.5 text-[12.5px] font-semibold text-white bg-gray-900 hover:bg-gray-800 disabled:opacity-50 rounded-lg transition-colors">
-          {saving ? 'Uploading…' : 'Upload Logo'}
+          {saving ? t('common.loading') : t('common.upload')}
         </button>
       </div>
     </ModalShell>
@@ -233,6 +237,7 @@ function LocalizationModal({ settings, onSuccess, onClose }: {
   onSuccess: (updated: OrgSettingsData) => void;
   onClose: () => void;
 }) {
+  const { t } = useTranslation();
   const [timezone, setTimezone] = useState(settings.timezone);
   const [saving,   setSaving]   = useState(false);
   const [err,      setErr]      = useState<string | null>(null);
@@ -243,14 +248,14 @@ function LocalizationModal({ settings, onSuccess, onClose }: {
       const updated = await settingsApi.updateSettings({ timezone });
       onSuccess(updated);
     } catch {
-      setErr('Failed to save. Please try again.');
+      setErr(t('settings.error'));
     } finally { setSaving(false); }
   };
 
   return (
     <ModalShell title="Localisation" onClose={onClose}>
       <div className="px-5 py-4 space-y-3">
-        <FormField label="Timezone">
+        <FormField label={t('settings.timezone')}>
           <select value={timezone} onChange={e => setTimezone(e.target.value)} disabled={saving} className={inputCls}>
             {TIMEZONES.map(tz => <option key={tz} value={tz}>{tz}</option>)}
           </select>
@@ -261,10 +266,10 @@ function LocalizationModal({ settings, onSuccess, onClose }: {
         {err && <p className="text-[12px] text-red-600 bg-red-50 px-3 py-1.5 rounded-lg border border-red-100">{err}</p>}
       </div>
       <div className="flex justify-end gap-2 px-5 py-3 border-t border-gray-100">
-        <button onClick={onClose} className="px-3 py-1.5 text-[12.5px] font-semibold text-gray-600 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors">Cancel</button>
+        <button onClick={onClose} className="px-3 py-1.5 text-[12.5px] font-semibold text-gray-600 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors">{t('common.cancel')}</button>
         <button onClick={handleSave} disabled={saving}
           className="px-3 py-1.5 text-[12.5px] font-semibold text-white bg-gray-900 hover:bg-gray-800 disabled:opacity-50 rounded-lg transition-colors">
-          {saving ? 'Saving…' : 'Save Changes'}
+          {saving ? t('common.saving') : t('common.save_changes')}
         </button>
       </div>
     </ModalShell>
@@ -278,6 +283,7 @@ function TrainingConfigModal({ settings, onSuccess, onClose }: {
   onSuccess: (updated: OrgSettingsData) => void;
   onClose: () => void;
 }) {
+  const { t } = useTranslation();
   const [autoEnroll,   setAutoEnroll]   = useState(settings.training_auto_enroll_mandatory);
   const [certEnabled,  setCertEnabled]  = useState(settings.training_certificate_enabled);
   const [reminderDays, setReminderDays] = useState(String(settings.training_reminder_days));
@@ -301,7 +307,7 @@ function TrainingConfigModal({ settings, onSuccess, onClose }: {
       });
       onSuccess(updated);
     } catch {
-      setErr('Failed to save. Please try again.');
+      setErr(t('settings.error'));
     } finally { setSaving(false); }
   };
 
@@ -340,10 +346,10 @@ function TrainingConfigModal({ settings, onSuccess, onClose }: {
         {err && <p className="text-[12px] text-red-600 bg-red-50 px-3 py-1.5 rounded-lg border border-red-100">{err}</p>}
       </div>
       <div className="flex justify-end gap-2 px-5 py-3 border-t border-gray-100">
-        <button onClick={onClose} className="px-3 py-1.5 text-[12.5px] font-semibold text-gray-600 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors">Cancel</button>
+        <button onClick={onClose} className="px-3 py-1.5 text-[12.5px] font-semibold text-gray-600 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors">{t('common.cancel')}</button>
         <button onClick={handleSave} disabled={saving}
           className="px-3 py-1.5 text-[12.5px] font-semibold text-white bg-gray-900 hover:bg-gray-800 disabled:opacity-50 rounded-lg transition-colors">
-          {saving ? 'Saving…' : 'Save Changes'}
+          {saving ? t('common.saving') : t('common.save_changes')}
         </button>
       </div>
     </ModalShell>
@@ -353,6 +359,7 @@ function TrainingConfigModal({ settings, onSuccess, onClose }: {
 // ── Modal: Change Password ────────────────────────────────────────────────────
 
 function ChangePasswordModal({ onClose }: { onClose: () => void }) {
+  const { t } = useTranslation();
   const [current,  setCurrent]  = useState('');
   const [next,     setNext]     = useState('');
   const [confirm,  setConfirm]  = useState('');
@@ -372,7 +379,7 @@ function ChangePasswordModal({ onClose }: { onClose: () => void }) {
       setSuccess(true);
     } catch (e: unknown) {
       const detail = (e as { data?: { detail?: string } })?.data?.detail;
-      setErr(detail ?? 'Failed to change password. Please try again.');
+      setErr(detail ?? t('settings.error'));
     } finally { setSaving(false); }
   };
 
@@ -385,7 +392,7 @@ function ChangePasswordModal({ onClose }: { onClose: () => void }) {
           </div>
           <p className="text-[13px] font-semibold text-gray-800">Password changed successfully</p>
           <p className="text-[12px] text-gray-400">Your session remains active.</p>
-          <button onClick={onClose} className="mt-1.5 px-4 py-1.5 text-[12.5px] font-semibold text-white bg-gray-900 hover:bg-gray-800 rounded-lg transition-colors">Done</button>
+          <button onClick={onClose} className="mt-1.5 px-4 py-1.5 text-[12.5px] font-semibold text-white bg-gray-900 hover:bg-gray-800 rounded-lg transition-colors">{t('common.close')}</button>
         </div>
       </ModalShell>
     );
@@ -421,10 +428,10 @@ function ChangePasswordModal({ onClose }: { onClose: () => void }) {
         {err && <p className="text-[12px] text-red-600 bg-red-50 px-3 py-1.5 rounded-lg border border-red-100">{err}</p>}
       </div>
       <div className="flex justify-end gap-2 px-5 py-3 border-t border-gray-100">
-        <button onClick={onClose} className="px-3 py-1.5 text-[12.5px] font-semibold text-gray-600 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors">Cancel</button>
+        <button onClick={onClose} className="px-3 py-1.5 text-[12.5px] font-semibold text-gray-600 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors">{t('common.cancel')}</button>
         <button onClick={handleSave} disabled={saving}
           className="px-3 py-1.5 text-[12.5px] font-semibold text-white bg-gray-900 hover:bg-gray-800 disabled:opacity-50 rounded-lg transition-colors">
-          {saving ? 'Changing…' : 'Change Password'}
+          {saving ? t('common.saving') : 'Change Password'}
         </button>
       </div>
     </ModalShell>
@@ -496,6 +503,7 @@ function PageSkeleton() {
 // ── Main Page ─────────────────────────────────────────────────────────────────
 
 export default function OrgSettings() {
+  const { t } = useTranslation();
   const { isSuperadmin, canManageMembers, isLoading: orgLoading } = useOrg();
   const isAdmin = isSuperadmin || canManageMembers;
   const navigate = useNavigate();
@@ -521,6 +529,25 @@ export default function OrgSettings() {
   const handleModalSuccess = (updated: OrgSettingsData) => { setSettings(updated); setModal(null); };
   const nav = (path: string) => navigate(path);
 
+  // Quick actions labels defined inside component so t() is in scope
+  const quickActions = [
+    { icon: <UserPlus size={12} />,   label: t('members.add_user'),        action: () => nav('/org/members') },
+    { icon: <Image size={12} />,       label: t('common.upload'),           action: () => setModal('logo') },
+    { icon: <Key size={12} />,         label: 'Change Password',            action: () => setModal('password') },
+    { icon: <BarChart2 size={12} />,   label: t('analytics.title'),         action: () => nav('/org/analytics') },
+    { icon: <ScrollText size={12} />,  label: t('audit.title'),             action: () => nav('/org/audit') },
+    { icon: <Building2 size={12} />,   label: t('departments.title'),       action: () => nav('/org/departments') },
+  ];
+
+  // System info labels defined inside component
+  const getSystemInfo = () => settings ? [
+    { label: 'Organisation',   value: settings.org_name || '—' },
+    { label: 'Timezone',       value: settings.timezone },
+    { label: 'Total Members',  value: memberStats ? String(memberStats.total) : '—' },
+    { label: 'Active Members', value: memberStats ? String(memberStats.active) : '—' },
+    { label: 'Last Updated',   value: settings.updated_at ? fmtTime(settings.updated_at) : '—' },
+  ] : [];
+
   if (orgLoading || loading) return <PageSkeleton />;
 
   if (!isAdmin) {
@@ -538,7 +565,7 @@ export default function OrgSettings() {
   if (!settings) {
     return (
       <div className="flex flex-col items-center justify-center py-16">
-        <p className="text-[13px] text-gray-500">Could not load settings.</p>
+        <p className="text-[13px] text-gray-500">{t('settings.error')}</p>
       </div>
     );
   }
@@ -549,7 +576,7 @@ export default function OrgSettings() {
       <div className="mb-4">
         <div className="flex items-center gap-1.5 mb-0.5">
           <Settings size={15} className="text-gray-600" />
-          <h1 className="text-[16px] font-bold text-gray-900">Settings</h1>
+          <h1 className="text-[16px] font-bold text-gray-900">{t('common.settings')}</h1>
         </div>
         <p className="text-[12px] text-gray-400">Manage organisation preferences, access, and system configuration.</p>
       </div>
@@ -611,7 +638,7 @@ export default function OrgSettings() {
             <div className="grid grid-cols-2 gap-2.5">
               <SettingCard icon={<BarChart2 size={13} />} title="Analytics & Reports"
                 subtitle="Contributions, training, check-in reports" onClick={() => nav('/org/analytics')} />
-              <SettingCard icon={<ScrollText size={13} />} title="Audit Logs"
+              <SettingCard icon={<ScrollText size={13} />} title={t('audit.title')}
                 subtitle="Complete system activity trail" onClick={() => nav('/org/audit')} />
               <SettingCard icon={<CalendarDays size={13} />} title="Events & Meetings"
                 subtitle="Schedule and manage organisation events" onClick={() => nav('/org/events')} />
@@ -630,7 +657,7 @@ export default function OrgSettings() {
                 subtitle="Auto-enrol, certificates, pass scores" onClick={() => setModal('training')} />
               <SettingCard icon={<BookOpen size={13} />} title="Agreements"
                 subtitle="Manage organisation agreements" onClick={() => nav('/org/agreements')} />
-              <SettingCard icon={<UserPlus size={13} />} title="Recruitment"
+              <SettingCard icon={<UserPlus size={13} />} title={t('recruitment.title')}
                 subtitle="Review member referrals and requests" onClick={() => nav('/org/recruitment')} />
             </div>
           </section>
@@ -645,14 +672,7 @@ export default function OrgSettings() {
               <p className="text-[12px] font-bold text-gray-800">Quick Actions</p>
             </div>
             <div className="py-0.5">
-              {[
-                { icon: <UserPlus size={12} />,   label: 'Add Member',      action: () => nav('/org/members') },
-                { icon: <Image size={12} />,       label: 'Upload Logo',     action: () => setModal('logo') },
-                { icon: <Key size={12} />,         label: 'Change Password', action: () => setModal('password') },
-                { icon: <BarChart2 size={12} />,   label: 'View Analytics',  action: () => nav('/org/analytics') },
-                { icon: <ScrollText size={12} />,  label: 'Audit Logs',      action: () => nav('/org/audit') },
-                { icon: <Building2 size={12} />,   label: 'Departments',     action: () => nav('/org/departments') },
-              ].map(({ icon, label, action }) => (
+              {quickActions.map(({ icon, label, action }) => (
                 <button key={label} onClick={action}
                   className="flex items-center gap-2 w-full px-3 py-2 text-[12px] text-gray-600 hover:bg-gray-50 hover:text-gray-900 transition-colors">
                   <span className="text-gray-400">{icon}</span>
@@ -668,13 +688,7 @@ export default function OrgSettings() {
               <p className="text-[12px] font-bold text-gray-800">System Information</p>
             </div>
             <div className="px-3 py-2.5 space-y-2">
-              {[
-                { label: 'Organisation',   value: settings.org_name || '—' },
-                { label: 'Timezone',       value: settings.timezone },
-                { label: 'Total Members',  value: memberStats ? String(memberStats.total) : '—' },
-                { label: 'Active Members', value: memberStats ? String(memberStats.active) : '—' },
-                { label: 'Last Updated',   value: settings.updated_at ? fmtTime(settings.updated_at) : '—' },
-              ].map(({ label, value }) => (
+              {getSystemInfo().map(({ label, value }) => (
                 <div key={label} className="flex items-center justify-between">
                   <span className="text-[11px] text-gray-400">{label}</span>
                   <span className="text-[11.5px] font-medium text-gray-700 text-right max-w-[120px] truncate">{value}</span>
@@ -688,7 +702,7 @@ export default function OrgSettings() {
             <div className="px-3 py-2.5 border-b border-gray-100 flex items-center justify-between">
               <p className="text-[12px] font-bold text-gray-800">Recent Activity</p>
               <button onClick={() => nav('/org/audit')} className="text-[10.5px] text-gray-400 hover:text-gray-700 transition-colors">
-                View all
+                {t('common.view')}
               </button>
             </div>
             <div className="divide-y divide-gray-50">

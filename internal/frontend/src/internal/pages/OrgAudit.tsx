@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ScrollText, Lock, ChevronDown, ChevronUp } from 'lucide-react';
 import { auditApi, type AuditLogEntry } from '../api/orgApi';
 import { useOrg } from '../context/OrgContext';
@@ -12,10 +13,6 @@ const ACTION_BADGE: Record<string, string> = {
   approve: 'bg-teal-50 text-teal-700',
   login:   'bg-gray-100 text-gray-600',
   export:  'bg-amber-50 text-amber-700',
-};
-const ACTION_LABEL: Record<string, string> = {
-  create: 'Create', update: 'Update', delete: 'Delete',
-  approve: 'Approve', login: 'Login', export: 'Export',
 };
 const ALL_ACTIONS = ['create', 'update', 'delete', 'approve', 'login', 'export'];
 
@@ -35,6 +32,12 @@ function relativeTime(iso: string) {
 function LogRow({ entry }: { entry: AuditLogEntry }) {
   const [expanded, setExpanded] = useState(false);
   const hasChanges = entry.changes && Object.keys(entry.changes).length > 0;
+
+  // Action label map: keys match what the API returns
+  const ACTION_LABEL: Record<string, string> = {
+    create: 'Create', update: 'Update', delete: 'Delete',
+    approve: 'Approve', login: 'Login', export: 'Export',
+  };
 
   return (
     <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
@@ -82,8 +85,14 @@ function LogRow({ entry }: { entry: AuditLogEntry }) {
 // ── Main Page ─────────────────────────────────────────────────────────────────
 
 export default function OrgAudit() {
+  const { t } = useTranslation();
   const { isSuperadmin, canManageMembers } = useOrg();
   const isAdmin = isSuperadmin || canManageMembers;
+
+  const ACTION_LABEL: Record<string, string> = {
+    create: 'Create', update: 'Update', delete: 'Delete',
+    approve: 'Approve', login: 'Login', export: 'Export',
+  };
 
   const [logs, setLogs]       = useState<AuditLogEntry[]>([]);
   const [loading, setLoading] = useState(true);
@@ -131,7 +140,7 @@ export default function OrgAudit() {
   return (
     <div>
       <div className="mb-6">
-        <h1 className="text-2xl font-bold text-gray-900 mb-1">Audit Logs</h1>
+        <h1 className="text-2xl font-bold text-gray-900 mb-1">{t('audit.title')}</h1>
         <p className="text-gray-500 text-sm">Track all actions performed in the portal</p>
       </div>
 
@@ -149,13 +158,13 @@ export default function OrgAudit() {
           </select>
         </div>
         <div>
-          <label className="block text-[11px] font-semibold text-gray-400 uppercase tracking-wide mb-1">Action</label>
+          <label className="block text-[11px] font-semibold text-gray-400 uppercase tracking-wide mb-1">{t('audit.table.action')}</label>
           <select
             value={action}
             onChange={e => setAction(e.target.value)}
             className="px-3 py-2 text-[13px] border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-400"
           >
-            <option value="">All Actions</option>
+            <option value="">{t('audit.filter.all_actions')}</option>
             {ALL_ACTIONS.map(a => <option key={a} value={a}>{ACTION_LABEL[a]}</option>)}
           </select>
         </div>
@@ -163,7 +172,7 @@ export default function OrgAudit() {
           onClick={applyFilters}
           className="px-4 py-2 text-[13px] font-semibold text-white bg-teal-500 hover:bg-teal-600 rounded-xl transition-colors"
         >
-          Apply
+          {t('common.filter')}
         </button>
       </div>
 
@@ -176,7 +185,7 @@ export default function OrgAudit() {
           <div className="w-16 h-16 rounded-2xl bg-teal-50 flex items-center justify-center mb-4">
             <ScrollText size={28} className="text-teal-400" />
           </div>
-          <p className="text-[15px] font-semibold text-gray-700">No audit logs</p>
+          <p className="text-[15px] font-semibold text-gray-700">{t('audit.empty')}</p>
           <p className="text-[13px] text-gray-400 mt-1">Actions performed in the portal will appear here.</p>
         </div>
       ) : (
@@ -192,7 +201,7 @@ export default function OrgAudit() {
                 disabled={loadingMore}
                 className="px-5 py-2.5 text-[13px] font-semibold text-gray-700 bg-white hover:bg-gray-50 border border-gray-200 rounded-xl disabled:opacity-60 transition-colors"
               >
-                {loadingMore ? 'Loading…' : 'Load more'}
+                {loadingMore ? t('common.loading') : 'Load more'}
               </button>
             </div>
           )}

@@ -1,46 +1,49 @@
 import { useRef, useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ChevronDown, User, LogOut } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../context/AuthContext';
 import AppSwitcher from '../AppSwitcher';
 import OrgNotificationBell from '../components/OrgNotificationBell';
+import LanguageSwitcher from './LanguageSwitcher';
 
-function getPageLabel(pathname: string): string {
-  if (pathname.startsWith('/org/onboarding-mgmt')) return 'Onboarding Management';
-  if (pathname.startsWith('/org/admin-guide'))     return 'Admin Guide';
-  if (pathname.startsWith('/org/doc-templates'))   return 'Agreement Templates';
-  if (pathname.startsWith('/org/onboarding'))      return 'My Onboarding';
-  if (pathname.startsWith('/org/dashboard'))       return 'Dashboard';
-  if (pathname.startsWith('/org/contributions'))   return 'Contributions';
-  if (pathname.startsWith('/org/agreements'))      return 'Agreements';
-  if (pathname.startsWith('/org/checkins'))        return 'Check-ins';
-  if (pathname.startsWith('/org/performance'))     return 'Performance';
-  if (pathname.startsWith('/org/learning'))        return 'Learning';
-  if (pathname.startsWith('/org/directory'))       return 'People Directory';
-  if (pathname.startsWith('/org/documents'))       return 'Agreements';
-  if (pathname.startsWith('/org/help'))            return 'Help & Support';
-  if (pathname.startsWith('/org/training'))        return 'Training';
-  if (pathname.startsWith('/org/events'))          return 'Events & Meetings';
-  if (pathname.startsWith('/org/members'))         return 'Users & Roles';
-  if (pathname.startsWith('/org/departments'))     return 'Departments';
-  if (pathname.startsWith('/org/analytics'))       return 'Reports & Analytics';
-  if (pathname.startsWith('/org/integrations'))    return 'Integrations';
-  if (pathname.startsWith('/org/audit'))           return 'Audit Logs';
-  if (pathname.startsWith('/org/recruitment'))     return 'Recruitment';
-  if (pathname.startsWith('/org/roles'))           return 'Roles';
-  if (pathname.startsWith('/org/profile'))         return 'My Profile';
+function getPageLabel(pathname: string, t: (k: string) => string): string {
+  if (pathname.startsWith('/org/onboarding-mgmt')) return t('topbar.page_labels.onboarding_mgmt');
+  if (pathname.startsWith('/org/admin-guide'))     return t('topbar.page_labels.admin_guide');
+  if (pathname.startsWith('/org/doc-templates'))   return t('topbar.page_labels.doc_templates');
+  if (pathname.startsWith('/org/onboarding'))      return t('topbar.page_labels.onboarding');
+  if (pathname.startsWith('/org/dashboard'))       return t('topbar.page_labels.dashboard');
+  if (pathname.startsWith('/org/contributions'))   return t('topbar.page_labels.contributions');
+  if (pathname.startsWith('/org/agreements'))      return t('topbar.page_labels.agreements');
+  if (pathname.startsWith('/org/checkins'))        return t('topbar.page_labels.checkins');
+  if (pathname.startsWith('/org/performance'))     return t('topbar.page_labels.performance');
+  if (pathname.startsWith('/org/learning'))        return t('topbar.page_labels.learning');
+  if (pathname.startsWith('/org/directory'))       return t('topbar.page_labels.directory');
+  if (pathname.startsWith('/org/documents'))       return t('topbar.page_labels.documents');
+  if (pathname.startsWith('/org/help'))            return t('topbar.page_labels.help');
+  if (pathname.startsWith('/org/training'))        return t('topbar.page_labels.training');
+  if (pathname.startsWith('/org/events'))          return t('topbar.page_labels.events');
+  if (pathname.startsWith('/org/members'))         return t('topbar.page_labels.members');
+  if (pathname.startsWith('/org/departments'))     return t('topbar.page_labels.departments');
+  if (pathname.startsWith('/org/analytics'))       return t('topbar.page_labels.analytics');
+  if (pathname.startsWith('/org/integrations'))    return t('topbar.page_labels.integrations');
+  if (pathname.startsWith('/org/audit'))           return t('topbar.page_labels.audit');
+  if (pathname.startsWith('/org/recruitment'))     return t('topbar.page_labels.recruitment');
+  if (pathname.startsWith('/org/roles'))           return t('topbar.page_labels.roles');
+  if (pathname.startsWith('/org/profile'))         return t('topbar.page_labels.profile');
   return '';
 }
 
 export default function OrgTopbar() {
   const { user, logout } = useAuth();
+  const { t } = useTranslation();
   const location     = useLocation();
   const navigate     = useNavigate();
   const [open, setOpen]           = useState(false);
   const [logoutConfirm, setLogout] = useState(false);
   const dropdownRef  = useRef<HTMLDivElement>(null);
 
-  const pageLabel  = getPageLabel(location.pathname);
+  const pageLabel  = getPageLabel(location.pathname, t);
   const initials   = user
     ? `${user.first_name?.[0] ?? ''}${user.last_name?.[0] ?? ''}`.toUpperCase() || user.username[0].toUpperCase()
     : '';
@@ -64,9 +67,9 @@ export default function OrgTopbar() {
       <header className="fixed top-0 left-0 right-0 z-30 h-10 bg-white border-b border-gray-200 flex items-center px-4 gap-3">
         <Link to="/org/onboarding" className="hidden sm:flex items-center gap-2.5 shrink-0 self-stretch py-1">
           <div className="bg-gray-100 rounded h-full flex items-center px-1.5">
-            <img src="/gile.png" alt="GILE Foundation" className="h-full w-auto" />
+            <img src="/gile.png" alt="bahnos" className="h-full w-auto" />
           </div>
-          <span className="text-[15px] font-bold text-gray-900 tracking-tight">GILE Foundation</span>
+          <span className="text-[15px] font-bold text-gray-900 tracking-tight">bahnos</span>
         </Link>
 
         {pageLabel && (
@@ -81,6 +84,7 @@ export default function OrgTopbar() {
         <div className="flex items-center gap-0.5">
           <AppSwitcher variant="light" />
           <OrgNotificationBell />
+          <LanguageSwitcher />
 
           {/* User dropdown */}
           <div ref={dropdownRef} className="relative">
@@ -120,14 +124,14 @@ export default function OrgTopbar() {
                   onClick={() => setOpen(false)}
                   className="flex items-center gap-2.5 w-full px-4 py-2.5 text-[13px] text-gray-700 hover:bg-gray-50 transition-colors"
                 >
-                  <User size={13} /> My Profile
+                  <User size={13} /> {t('topbar.my_profile')}
                 </Link>
 
                 <button
                   onClick={() => { setOpen(false); setLogout(true); }}
                   className="flex items-center gap-2.5 w-full text-left px-4 py-2.5 text-[13px] text-red-600 hover:bg-red-50 transition-colors"
                 >
-                  <LogOut size={13} /> Log out
+                  <LogOut size={13} /> {t('topbar.log_out')}
                 </button>
               </div>
             )}
@@ -143,8 +147,8 @@ export default function OrgTopbar() {
                 <LogOut size={18} className="text-red-500" />
               </div>
               <div>
-                <p className="text-[15px] font-bold text-gray-900">Log out?</p>
-                <p className="text-[12.5px] text-gray-500 mt-0.5">You'll be returned to the login screen.</p>
+                <p className="text-[15px] font-bold text-gray-900">{t('topbar.log_out_confirm_title')}</p>
+                <p className="text-[12.5px] text-gray-500 mt-0.5">{t('topbar.log_out_confirm_body')}</p>
               </div>
             </div>
             <div className="flex gap-2.5 mt-5">
@@ -152,13 +156,13 @@ export default function OrgTopbar() {
                 onClick={() => setLogout(false)}
                 className="flex-1 px-4 py-2 text-[13px] font-semibold text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors"
               >
-                Cancel
+                {t('common.cancel')}
               </button>
               <button
                 onClick={handleLogout}
                 className="flex-1 px-4 py-2 text-[13px] font-semibold text-white bg-red-500 hover:bg-red-600 rounded-lg transition-colors"
               >
-                Log out
+                {t('topbar.log_out')}
               </button>
             </div>
           </div>

@@ -10,7 +10,7 @@ PIDS="$BASE/.pids"
 mkdir -p "$LOGS" "$PIDS"
 
 stop_existing() {
-  for port in 8001 8002 8003; do
+  for port in 8001 8002 8003 8004; do
     pid=$(lsof -ti TCP:$port 2>/dev/null) && kill $pid 2>/dev/null && echo "  Stopped process on :$port" || true
   done
   # Stop old frontend devservers if tracked
@@ -47,21 +47,23 @@ stop_existing
 
 echo ""
 echo "Starting backends..."
-start_backend auth     "$BASE/auth/backend"     8001 auth_service
-start_backend public   "$BASE/public/backend"   8002 public_platform
-start_backend internal "$BASE/internal/backend" 8003 internal_platform
+start_backend auth          "$BASE/auth/backend"             8001 auth_service
+start_backend public        "$BASE/public/backend"           8002 public_platform
+start_backend internal      "$BASE/internal/backend"         8003 internal_platform
+start_backend opportunities "$BASE/opportunities/backend"    8004 opportunities_platform
 
 echo ""
 echo "Starting frontends..."
-start_frontend public-fe   "$BASE/public/frontend"
-start_frontend internal-fe "$BASE/internal/frontend"
+start_frontend public-fe          "$BASE/public/frontend"
+start_frontend internal-fe        "$BASE/internal/frontend"
+start_frontend opportunities-fe   "$BASE/opportunities/frontend"
 
 echo ""
 echo "Waiting for backends to be ready..."
 sleep 4
 
 all_ok=true
-for port in 8001 8002 8003; do
+for port in 8001 8002 8003 8004; do
   if curl -s -o /dev/null -w "%{http_code}" "http://127.0.0.1:$port/health/" | grep -qE "^[23]"; then
     echo "  :$port OK"
   else
@@ -79,12 +81,15 @@ fi
 
 echo ""
 echo "URLs:"
-echo "  Auth backend   http://127.0.0.1:8001"
-echo "  Auth admin     http://127.0.0.1:8001/admin/"
-echo "  Public backend http://127.0.0.1:8002"
-echo "  Public admin   http://127.0.0.1:8002/admin/"
-echo "  Internal backend http://127.0.0.1:8003"
-echo "  Internal admin   http://127.0.0.1:8003/admin/"
-echo "  Public frontend  http://localhost:5173"
-echo "  Internal frontend http://localhost:5174"
+echo "  Auth backend        http://127.0.0.1:8001"
+echo "  Auth admin          http://127.0.0.1:8001/admin/"
+echo "  Public backend      http://127.0.0.1:8002"
+echo "  Public admin        http://127.0.0.1:8002/admin/"
+echo "  Internal backend    http://127.0.0.1:8003"
+echo "  Internal admin      http://127.0.0.1:8003/admin/"
+echo "  Opportunities backend http://127.0.0.1:8004"
+echo "  Opportunities admin   http://127.0.0.1:8004/admin/"
+echo "  Public frontend       http://localhost:5173"
+echo "  Internal frontend     http://localhost:5174"
+echo "  Opportunities frontend http://localhost:5175"
 echo ""

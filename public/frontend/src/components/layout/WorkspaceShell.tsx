@@ -136,7 +136,7 @@ function WorkspaceShellInner() {
             onCta={() => setShowWsForm(true)}
           />
         )}
-        <main className="flex-1 p-6">
+        <main className={`flex-1 ${location.pathname.endsWith('/canvas') ? '' : 'p-6'}`}>
           {!isMember ? <WorkspaceLandingPage /> : <Outlet />}
         </main>
         <Footer />

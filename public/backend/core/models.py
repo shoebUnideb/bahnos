@@ -1282,3 +1282,324 @@ class WorkspaceTaskSelfAssessResponse(models.Model):
     def __str__(self):
         return f"{self.submission} — Q{self.question_id}: {self.rating}/5"
 
+
+# ── Canvas: Project / CanvasFolder / Canvas / WorkspaceNode ──────────────────
+
+class Project(models.Model):
+    workspace   = models.ForeignKey('Workspace', on_delete=models.CASCADE, related_name='projects')
+    name        = models.CharField(max_length=200)
+    description = models.TextField(blank=True, default='')
+    color       = models.CharField(max_length=30, default='gray')
+    created_by  = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name='created_projects')
+    created_at  = models.DateTimeField(auto_now_add=True)
+    updated_at  = models.DateTimeField(auto_now=True)
+    order       = models.IntegerField(default=0)
+
+    class Meta:
+        ordering = ['order', 'created_at']
+
+    def __str__(self):
+        return f"{self.workspace.name} / {self.name}"
+
+
+class CanvasFolder(models.Model):
+    project    = models.ForeignKey('Project', on_delete=models.CASCADE, related_name='folders')
+    parent     = models.ForeignKey('self', null=True, blank=True, on_delete=models.CASCADE, related_name='children')
+    name       = models.CharField(max_length=200)
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name='created_folders')
+    created_at = models.DateTimeField(auto_now_add=True)
+    order      = models.IntegerField(default=0)
+
+    class Meta:
+        ordering = ['order', 'created_at']
+
+    def __str__(self):
+        return f"{self.project.name} / {self.name}"
+
+
+class Canvas(models.Model):
+    PERMISSION_CHOICES = [('open', 'Open'), ('restricted', 'Restricted')]
+
+    folder          = models.ForeignKey('CanvasFolder', on_delete=models.CASCADE, related_name='canvases')
+    name            = models.CharField(max_length=200)
+    description     = models.TextField(blank=True, default='')
+    permission_mode = models.CharField(max_length=10, choices=PERMISSION_CHOICES, default='restricted')
+    created_by      = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name='created_canvases')
+    created_at      = models.DateTimeField(auto_now_add=True)
+    updated_at      = models.DateTimeField(auto_now=True)
+    order           = models.IntegerField(default=0)
+
+    class Meta:
+        ordering = ['order', 'created_at']
+
+    def __str__(self):
+        return f"{self.folder.project.name} / {self.folder.name} / {self.name}"
+
+
+class WorkspaceNode(models.Model):
+    PRIORITY_CHOICES = [
+        ('low',      'Low'),
+        ('medium',   'Medium'),
+        ('high',     'High'),
+        ('critical', 'Critical'),
+    ]
+    NODE_TYPE_CHOICES = [
+        ('experiment',  'Experiment'),
+        ('milestone',   'Milestone'),
+        ('deliverable', 'Deliverable'),
+        ('meeting',     'Meeting'),
+        ('note',        'Note'),
+        ('task',        'Task'),
+    ]
+    PERMISSION_CHOICES = [('open', 'Open'), ('restricted', 'Restricted')]
+
+    canvas             = models.ForeignKey('Canvas', on_delete=models.CASCADE, related_name='nodes')
+    title              = models.CharField(max_length=255)
+    description        = models.TextField(blank=True, default='')
+    status             = models.CharField(max_length=100, default='todo')
+    priority           = models.CharField(max_length=20, choices=PRIORITY_CHOICES, default='medium')
+    node_type          = models.CharField(max_length=30, choices=NODE_TYPE_CHOICES, default='task')
+    assignee           = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True,
+        on_delete=models.SET_NULL, related_name='assigned_nodes',
+    )
+    due_date           = models.DateField(null=True, blank=True)
+    effort_points      = models.IntegerField(null=True, blank=True)
+    parent             = models.ForeignKey(
+        'self', null=True, blank=True,
+        on_delete=models.SET_NULL, related_name='children',
+    )
+    position_x         = models.FloatField(default=0)
+    position_y         = models.FloatField(default=0)
+    order              = models.IntegerField(default=0)
+    linked_task        = models.ForeignKey(
+        'WorkspaceTask', null=True, blank=True,
+        on_delete=models.SET_NULL, related_name='linked_nodes',
+    )
+    permission_override = models.CharField(
+        max_length=10, choices=PERMISSION_CHOICES, null=True, blank=True, default=None,
+    )
+    labels             = models.ManyToManyField(
+        'CanvasLabel', blank=True, related_name='nodes',
+    )
+    time_estimate      = models.FloatField(null=True, blank=True, help_text='Estimated hours')
+    created_by         = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True,
+        on_delete=models.SET_NULL, related_name='created_nodes',
+    )
+    created_at         = models.DateTimeField(auto_now_add=True)
+    updated_at         = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['order', 'created_at']
+
+    def __str__(self):
+        return f"{self.canvas.name} / {self.title}"
+
+
+# ── Canvas: WorkspaceNodeActivity ─────────────────────────────────────────────
+
+class WorkspaceNodeActivity(models.Model):
+    ACTION_CHOICES = [
+        ('created',          'Created'),
+        ('status_changed',   'Status changed'),
+        ('assignee_changed', 'Assignee changed'),
+        ('title_changed',    'Title changed'),
+        ('task_linked',      'Task linked'),
+        ('task_unlinked',    'Task unlinked'),
+        ('field_changed',    'Field changed'),
+    ]
+
+    node       = models.ForeignKey(WorkspaceNode, on_delete=models.CASCADE, related_name='activities')
+    user       = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name='node_activities')
+    action     = models.CharField(max_length=30, choices=ACTION_CHOICES)
+    field_name = models.CharField(max_length=60, blank=True)
+    old_value  = models.TextField(blank=True)
+    new_value  = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f"{self.node} — {self.action}"
+
+
+# ── Canvas: WorkspaceNodeComment ──────────────────────────────────────────────
+
+class WorkspaceNodeComment(models.Model):
+    node       = models.ForeignKey(WorkspaceNode, on_delete=models.CASCADE, related_name='comments')
+    author     = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name='node_comments')
+    parent     = models.ForeignKey('self', null=True, blank=True, on_delete=models.CASCADE, related_name='replies')
+    body       = models.TextField()
+    is_edited  = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['created_at']
+
+    def __str__(self):
+        return f"{self.node} — comment by {self.author}"
+
+
+class WorkspaceNodeCommentReaction(models.Model):
+    comment    = models.ForeignKey(WorkspaceNodeComment, on_delete=models.CASCADE, related_name='reactions')
+    user       = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    emoji      = models.CharField(max_length=10)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ('comment', 'user', 'emoji')
+
+
+# ── Canvas: NodeChecklistItem ─────────────────────────────────────────────────
+
+class NodeChecklistItem(models.Model):
+    node       = models.ForeignKey(WorkspaceNode, on_delete=models.CASCADE, related_name='checklist_items')
+    text       = models.CharField(max_length=500)
+    is_done    = models.BooleanField(default=False)
+    order      = models.IntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['order', 'created_at']
+
+    def __str__(self):
+        return f"{self.node} — {'✓' if self.is_done else '○'} {self.text[:40]}"
+
+
+# ── Canvas: CanvasLabel (workspace-scoped tag) ────────────────────────────────
+
+class CanvasLabel(models.Model):
+    COLOR_CHOICES = [
+        ('gray',   'Gray'),
+        ('red',    'Red'),
+        ('orange', 'Orange'),
+        ('yellow', 'Yellow'),
+        ('green',  'Green'),
+        ('blue',   'Blue'),
+        ('purple', 'Purple'),
+        ('pink',   'Pink'),
+    ]
+    workspace  = models.ForeignKey('Workspace', on_delete=models.CASCADE, related_name='canvas_labels')
+    name       = models.CharField(max_length=50)
+    color      = models.CharField(max_length=10, choices=COLOR_CHOICES, default='gray')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['name']
+        unique_together = ('workspace', 'name')
+
+    def __str__(self):
+        return f"{self.workspace.name} / {self.name}"
+
+
+# ── Canvas: NodeWatcher ───────────────────────────────────────────────────────
+
+class NodeWatcher(models.Model):
+    node       = models.ForeignKey(WorkspaceNode, on_delete=models.CASCADE, related_name='watchers')
+    user       = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='watched_nodes')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ('node', 'user')
+        ordering = ['created_at']
+
+    def __str__(self):
+        return f"{self.user} watching {self.node}"
+
+
+# ── Canvas: NodeTimeLog ───────────────────────────────────────────────────────
+
+class NodeTimeLog(models.Model):
+    node       = models.ForeignKey(WorkspaceNode, on_delete=models.CASCADE, related_name='time_logs')
+    user       = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='node_time_logs')
+    hours      = models.FloatField()
+    note       = models.CharField(max_length=255, blank=True)
+    logged_at  = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-logged_at']
+
+    def __str__(self):
+        return f"{self.user} logged {self.hours}h on {self.node}"
+
+
+# ── Canvas: NodeAttachment ────────────────────────────────────────────────────
+
+class NodeAttachment(models.Model):
+    node        = models.ForeignKey(WorkspaceNode, on_delete=models.CASCADE, related_name='attachments')
+    uploaded_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name='node_attachments')
+    file        = models.FileField(upload_to='node_attachments/')
+    name        = models.CharField(max_length=255)
+    size        = models.PositiveIntegerField(default=0)
+    uploaded_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-uploaded_at']
+
+    def __str__(self):
+        return f"{self.name} on {self.node}"
+
+
+class NodeLink(models.Model):
+    RELATION_CHOICES = [
+        ('blocks',      'Blocks'),
+        ('blocked_by',  'Is blocked by'),
+        ('relates_to',  'Relates to'),
+        ('duplicates',  'Duplicates'),
+    ]
+    source      = models.ForeignKey(WorkspaceNode, on_delete=models.CASCADE, related_name='outgoing_links')
+    target      = models.ForeignKey(WorkspaceNode, on_delete=models.CASCADE, related_name='incoming_links')
+    relation    = models.CharField(max_length=20, choices=RELATION_CHOICES)
+    created_by  = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name='node_links')
+    created_at  = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['created_at']
+        unique_together = [('source', 'target', 'relation')]
+
+    def __str__(self):
+        return f"Node #{self.source_id} {self.relation} #{self.target_id}"
+
+
+# ── Canvas: WorkspaceNodeResource (node ↔ workspace resource link) ────────────
+
+class WorkspaceNodeResource(models.Model):
+    node       = models.ForeignKey(WorkspaceNode, on_delete=models.CASCADE, related_name='linked_resources')
+    resource   = models.ForeignKey('WorkspaceResource', on_delete=models.CASCADE, related_name='linked_nodes')
+    linked_by  = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name='node_resource_links')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['created_at']
+        unique_together = [('node', 'resource')]
+
+    def __str__(self):
+        return f"Node #{self.node_id} → Resource #{self.resource_id}"
+
+
+class NodeStatus(models.Model):
+    CATEGORY_CHOICES = [
+        ('todo',        'To Do'),
+        ('in_progress', 'In Progress'),
+        ('done',        'Done'),
+    ]
+
+    workspace  = models.ForeignKey('Workspace', on_delete=models.CASCADE, related_name='node_statuses')
+    canvas     = models.ForeignKey('Canvas', on_delete=models.SET_NULL, null=True, blank=True, related_name='custom_statuses')
+    slug       = models.CharField(max_length=100)
+    name       = models.CharField(max_length=100)
+    color      = models.CharField(max_length=7, default='#6B7280')
+    category   = models.CharField(max_length=20, choices=CATEGORY_CHOICES, default='todo')
+    order      = models.PositiveIntegerField(default=0)
+    is_default = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['order', 'id']
+        unique_together = [('workspace', 'slug')]
+
+    def __str__(self):
+        return f"{self.workspace_id}:{self.slug}"

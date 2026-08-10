@@ -1,12 +1,8 @@
 import { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Shield, Plus, Pencil, Trash2, X, Check } from 'lucide-react';
 import { useOrg } from '../context/OrgContext';
 import { orgApi, type InternalRole } from '../api/orgApi';
-
-const PERM_LABELS: { key: keyof InternalRole; label: string }[] = [
-  { key: 'can_manage_members',         label: 'Manage members' },
-  { key: 'can_view_all_contributions', label: 'View all contributions' },
-];
 
 // ── Role Form (create / edit) ─────────────────────────────────────────────────
 
@@ -28,6 +24,13 @@ function RoleModal({ initial, onClose, onSaved }: {
   onClose: () => void;
   onSaved: () => void;
 }) {
+  const { t } = useTranslation();
+
+  const PERM_LABELS: { key: keyof InternalRole; label: string }[] = [
+    { key: 'can_manage_members',         label: t('roles.can_manage_members') },
+    { key: 'can_view_all_contributions', label: t('roles.can_view_contributions') },
+  ];
+
   const [form, setForm]         = useState<RoleFormState>(initial ? {
     name: initial.name,
     level: initial.level,
@@ -41,7 +44,7 @@ function RoleModal({ initial, onClose, onSaved }: {
     setForm(p => ({ ...p, [key]: !p[key as keyof RoleFormState] }));
 
   const handleSave = async () => {
-    if (!form.name.trim()) { setError('Role name is required.'); return; }
+    if (!form.name.trim()) { setError(t('roles.role_name') + ' is required.'); return; }
     setSaving(true);
     setError('');
     try {
@@ -64,14 +67,14 @@ function RoleModal({ initial, onClose, onSaved }: {
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
       <div className="bg-white rounded-2xl shadow-2xl border border-gray-100 w-[440px] p-6">
         <div className="flex items-center justify-between mb-5">
-          <h3 className="text-[16px] font-bold text-gray-900">{initial ? 'Edit Role' : 'New Role'}</h3>
+          <h3 className="text-[16px] font-bold text-gray-900">{initial ? 'Edit Role' : t('roles.add_role')}</h3>
           <button onClick={onClose} className="p-1.5 rounded-lg text-gray-400 hover:bg-gray-100">
             <X size={16} />
           </button>
         </div>
 
         <div className="mb-4">
-          <label className="block text-[12px] font-semibold text-gray-600 mb-1.5">Role name</label>
+          <label className="block text-[12px] font-semibold text-gray-600 mb-1.5">{t('roles.role_name')}</label>
           <input
             value={form.name}
             onChange={e => setForm(p => ({ ...p, name: e.target.value }))}
@@ -83,7 +86,7 @@ function RoleModal({ initial, onClose, onSaved }: {
 
         <div className="mb-4">
           <label className="block text-[12px] font-semibold text-gray-600 mb-1.5">
-            Level <span className="font-normal text-gray-400">— higher level = more sidebar access</span>
+            {t('roles.level')} <span className="font-normal text-gray-400">— higher level = more sidebar access</span>
           </label>
           <input
             type="number"
@@ -96,7 +99,7 @@ function RoleModal({ initial, onClose, onSaved }: {
         </div>
 
         <div className="mb-5">
-          <label className="block text-[12px] font-semibold text-gray-600 mb-2">Permissions</label>
+          <label className="block text-[12px] font-semibold text-gray-600 mb-2">{t('roles.permissions')}</label>
           <div className="flex flex-col gap-2">
             {PERM_LABELS.map(({ key, label }) => (
               <label key={key} className="flex items-center gap-3 cursor-pointer group">
@@ -120,9 +123,9 @@ function RoleModal({ initial, onClose, onSaved }: {
         {error && <p className="text-[12.5px] text-red-600 mb-3 bg-red-50 px-3 py-2 rounded-lg">{error}</p>}
 
         <div className="flex gap-2.5">
-          <button onClick={onClose} className="flex-1 py-2 text-[13px] font-semibold text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-xl">Cancel</button>
+          <button onClick={onClose} className="flex-1 py-2 text-[13px] font-semibold text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-xl">{t('roles.cancel')}</button>
           <button onClick={handleSave} disabled={saving} className="flex-1 py-2 text-[13px] font-semibold text-white bg-teal-600 hover:bg-teal-700 rounded-xl disabled:opacity-50">
-            {saving ? 'Saving...' : 'Save Role'}
+            {saving ? t('common.saving') : t('roles.save')}
           </button>
         </div>
       </div>
@@ -133,12 +136,18 @@ function RoleModal({ initial, onClose, onSaved }: {
 // ── Main Page ─────────────────────────────────────────────────────────────────
 
 export default function OrgRoles() {
+  const { t } = useTranslation();
   const { isSuperadmin } = useOrg();
   const [roles, setRoles]         = useState<InternalRole[]>([]);
   const [loading, setLoading]     = useState(true);
   const [showCreate, setShowCreate] = useState(false);
   const [editing, setEditing]     = useState<InternalRole | null>(null);
   const [deleting, setDeleting]   = useState<InternalRole | null>(null);
+
+  const PERM_LABELS: { key: keyof InternalRole; label: string }[] = [
+    { key: 'can_manage_members',         label: t('roles.can_manage_members') },
+    { key: 'can_view_all_contributions', label: t('roles.can_view_contributions') },
+  ];
 
   const load = async () => {
     setLoading(true);
@@ -164,25 +173,25 @@ export default function OrgRoles() {
     <div>
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 mb-1">Roles</h1>
+          <h1 className="text-2xl font-bold text-gray-900 mb-1">{t('roles.title')}</h1>
           <p className="text-gray-500 text-sm">Define the internal role hierarchy</p>
         </div>
         <button
           onClick={() => setShowCreate(true)}
           className="flex items-center gap-2 px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white text-[13px] font-semibold rounded-xl transition-colors"
         >
-          <Plus size={14} /> New Role
+          <Plus size={14} /> {t('roles.add_role')}
         </button>
       </div>
 
       {loading ? (
-        <div className="text-[13px] text-gray-400 py-8 text-center">Loading roles...</div>
+        <div className="text-[13px] text-gray-400 py-8 text-center">{t('common.loading')}</div>
       ) : roles.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-16 bg-white rounded-2xl border border-gray-200">
           <div className="w-12 h-12 rounded-2xl bg-gray-100 flex items-center justify-center mb-3">
             <Shield size={22} className="text-gray-300" />
           </div>
-          <p className="text-[14px] font-semibold text-gray-600">No roles yet</p>
+          <p className="text-[14px] font-semibold text-gray-600">{t('roles.empty')}</p>
           <p className="text-[12.5px] text-gray-400 mt-1">Create a role before granting access to members</p>
         </div>
       ) : (
@@ -196,7 +205,7 @@ export default function OrgRoles() {
                 <div className="flex items-center gap-2 mb-0.5">
                   <p className="text-[14px] font-semibold text-gray-800">{role.name}</p>
                   <span className="text-[11px] px-1.5 py-0.5 bg-slate-100 text-slate-500 rounded-md font-medium">
-                    Level {role.level}
+                    {t('roles.level')} {role.level}
                   </span>
                   <span className="text-[11px] px-1.5 py-0.5 bg-gray-100 text-gray-500 rounded-md">
                     {role.member_count} member{role.member_count !== 1 ? 's' : ''}
@@ -238,13 +247,13 @@ export default function OrgRoles() {
       {deleting && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
           <div className="bg-white rounded-2xl shadow-2xl w-[360px] p-6">
-            <p className="text-[15px] font-bold text-gray-900 mb-1">Delete role?</p>
+            <p className="text-[15px] font-bold text-gray-900 mb-1">{t('roles.delete_confirm')}</p>
             <p className="text-[13px] text-gray-500 mb-5">
               Delete <strong>{deleting.name}</strong>? This cannot be undone. Roles with active members cannot be deleted.
             </p>
             <div className="flex gap-2.5">
-              <button onClick={() => setDeleting(null)} className="flex-1 py-2 text-[13px] font-semibold text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-xl">Cancel</button>
-              <button onClick={handleDelete} className="flex-1 py-2 text-[13px] font-semibold text-white bg-red-500 hover:bg-red-600 rounded-xl">Delete</button>
+              <button onClick={() => setDeleting(null)} className="flex-1 py-2 text-[13px] font-semibold text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-xl">{t('roles.cancel')}</button>
+              <button onClick={handleDelete} className="flex-1 py-2 text-[13px] font-semibold text-white bg-red-500 hover:bg-red-600 rounded-xl">{t('common.delete')}</button>
             </div>
           </div>
         </div>

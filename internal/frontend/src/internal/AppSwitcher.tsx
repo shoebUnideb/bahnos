@@ -1,6 +1,7 @@
 import { useRef, useState, useEffect } from 'react';
 import { LayoutGrid, GraduationCap, Building2, Check } from 'lucide-react';
 import { useLocation } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
 import apiClient from '../api/apiClient';
 
@@ -22,6 +23,7 @@ function isOrgPath(pathname: string) {
 
 export default function AppSwitcher({ variant = 'dark' }: { variant?: 'dark' | 'light' }) {
   const { user } = useAuth();
+  const { t } = useTranslation();
   const location  = useLocation();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -52,16 +54,16 @@ export default function AppSwitcher({ variant = 'dark' }: { variant?: 'dark' | '
   const APPS: AppDef[] = [
     {
       id: 'mentorship',
-      name: 'Mentorship Platform',
-      description: 'Learning & workspaces',
+      name: t('appswitcher.public_platform'),
+      description: t('appswitcher.public_platform_desc'),
       icon: <GraduationCap size={22} className="text-white" />,
       iconBg: 'bg-violet-600',
       onClick: switchToPublic,
     },
     {
       id: 'internal',
-      name: 'GILE Internal Portal',
-      description: 'Org ops & volunteers',
+      name: t('appswitcher.internal_portal'),
+      description: t('appswitcher.internal_portal_desc'),
       requiresInternalAccess: true,
       icon: <Building2 size={22} className="text-white" />,
       iconBg: 'bg-teal-600',
@@ -87,7 +89,7 @@ export default function AppSwitcher({ variant = 'dark' }: { variant?: 'dark' | '
         <div className="absolute right-0 top-full mt-2 w-[240px] bg-white rounded-2xl shadow-2xl border border-gray-100 z-50 overflow-hidden">
           <div className="px-4 pt-3.5 pb-2">
             <p className="text-[10.5px] font-semibold text-gray-400 uppercase tracking-widest">
-              Switch to
+              {t('appswitcher.switch_app')}
             </p>
           </div>
 

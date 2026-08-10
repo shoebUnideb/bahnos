@@ -1,3 +1,4 @@
+import asyncio
 import json
 import logging
 from channels.generic.websocket import AsyncWebsocketConsumer
@@ -10,7 +11,7 @@ logger = logging.getLogger(__name__)
 
 @database_sync_to_async
 def _can_access_workspace(user, workspace_pk):
-    from .models import Workspace, WorkspaceMembership
+    from .models import Workspace, WorkspaceMembership, WorkspaceMentor
     try:
         ws = Workspace.objects.select_related('mentor__user').get(pk=workspace_pk)
     except Workspace.DoesNotExist:
@@ -18,6 +19,8 @@ def _can_access_workspace(user, workspace_pk):
     if user.role in ('superadmin',):
         return True
     if ws.mentor.user_id == user.id:
+        return True
+    if WorkspaceMentor.objects.filter(workspace=ws, mentor__user=user).exists():
         return True
     return WorkspaceMembership.objects.filter(
         workspace=ws, student__user=user, status='approved'
@@ -287,3 +290,323 @@ class DMConsumer(AsyncWebsocketConsumer):
 
     async def dm_broadcast(self, event):
         await self.send(text_data=json.dumps(event['payload']))
+
+
+# ── CanvasConsumer ────────────────────────────────────────────────────────────
+
+# In-memory presence: { canvas_id: { channel_name: {user_id, name, avatar} } }
+_canvas_presence: dict[int, dict[str, dict]] = {}
+
+
+@database_sync_to_async
+def _can_access_canvas(user, canvas_id):
+    from .models import Canvas, WorkspaceMembership, WorkspaceMentor
+    try:
+        canvas = Canvas.objects.select_related(
+            'folder__project__workspace__mentor__user'
+        ).get(pk=canvas_id)
+    except Canvas.DoesNotExist:
+        return False
+    ws = canvas.folder.project.workspace
+    if user.role in ('superadmin',):
+        return True
+    if ws.mentor.user_id == user.id:
+        return True
+    if WorkspaceMentor.objects.filter(workspace=ws, mentor__user=user).exists():
+        return True
+    return WorkspaceMembership.objects.filter(
+        workspace=ws, student__user=user, status='approved'
+    ).exists()
+
+
+@database_sync_to_async
+def _get_canvas_nodes(canvas_id):
+    from .models import WorkspaceNode
+    from .serializers import WorkspaceNodeSerializer
+    nodes = WorkspaceNode.objects.filter(canvas_id=canvas_id).select_related(
+        'assignee', 'created_by', 'linked_task',
+    ).prefetch_related('children')
+    return WorkspaceNodeSerializer(nodes, many=True).data
+
+
+@database_sync_to_async
+def _canvas_create_node(canvas_id, user, data):
+    from .models import WorkspaceNode, Canvas, WorkspaceNodeActivity, WorkspaceMentor, NodeStatus
+    canvas = Canvas.objects.select_related('folder__project__workspace__mentor').get(pk=canvas_id)
+    workspace = canvas.folder.project.workspace
+    is_owner  = workspace.mentor.user_id == user.id
+    is_mentor = (
+        not is_owner and
+        WorkspaceMentor.objects.filter(workspace=workspace, mentor__user=user).exists()
+    )
+
+    status_val = data.get('status', 'todo')
+    valid_slugs = set(NodeStatus.objects.filter(workspace=workspace).values_list('slug', flat=True))
+    if status_val not in valid_slugs:
+        status_val = 'todo'
+
+    parent_id = data.get('parent') or None
+    if parent_id:
+        try:
+            parent_node = WorkspaceNode.objects.select_related('assignee').get(pk=parent_id, canvas=canvas)
+            effective = parent_node.permission_override or canvas.permission_mode
+            if effective == 'restricted':
+                can_add = (
+                    is_owner or is_mentor
+                    or parent_node.created_by_id == user.id
+                    or (parent_node.assignee_id is not None and parent_node.assignee_id == user.id)
+                )
+                if not can_add:
+                    return None
+        except WorkspaceNode.DoesNotExist:
+            return None
+
+    node = WorkspaceNode.objects.create(
+        canvas=canvas,
+        created_by=user,
+        title=data.get('title', 'New Node'),
+        description=data.get('description', ''),
+        status=status_val,
+        priority=data.get('priority', 'medium'),
+        node_type=data.get('node_type', 'task'),
+        assignee_id=data.get('assignee') or None,
+        due_date=data.get('due_date') or None,
+        effort_points=data.get('effort_points') or None,
+        parent_id=data.get('parent') or None,
+        linked_task_id=data.get('linked_task') or None,
+        position_x=float(data.get('position_x', 0)),
+        position_y=float(data.get('position_y', 0)),
+        order=data.get('order', 0),
+    )
+    WorkspaceNodeActivity.objects.create(node=node, user=user, action='created')
+    node = WorkspaceNode.objects.select_related(
+        'assignee', 'created_by', 'linked_task',
+    ).prefetch_related('children').get(pk=node.pk)
+    from .serializers import WorkspaceNodeSerializer
+    return WorkspaceNodeSerializer(node).data
+
+
+@database_sync_to_async
+def _canvas_update_node(canvas_id, node_id, user, changes):
+    from .models import WorkspaceNode, WorkspaceNodeActivity, WorkspaceMentor, NodeStatus
+    from .serializers import WorkspaceNodeSerializer
+    try:
+        node = WorkspaceNode.objects.select_related(
+            'assignee', 'canvas__folder__project__workspace__mentor',
+        ).get(pk=node_id, canvas_id=canvas_id)
+    except WorkspaceNode.DoesNotExist:
+        return None
+
+    canvas    = node.canvas
+    workspace = canvas.folder.project.workspace
+    is_owner  = workspace.mentor.user_id == user.id
+    is_mentor = (
+        not is_owner and
+        WorkspaceMentor.objects.filter(workspace=workspace, mentor__user=user).exists()
+    )
+
+    effective = node.permission_override or canvas.permission_mode
+    can_edit_fields = (
+        effective == 'open'
+        or is_owner or is_mentor
+        or node.created_by_id == user.id
+        or (node.assignee_id is not None and node.assignee_id == user.id)
+    )
+
+    ALWAYS_ALLOWED   = {'status', 'position_x', 'position_y', 'order'}
+    PERMISSION_FIELD = 'permission_override'
+    RESTRICTED_FIELDS = {'title', 'description', 'assignee', 'node_type', 'priority', 'due_date', 'effort_points', 'parent'}
+
+    if not can_edit_fields:
+        changes = {k: v for k, v in changes.items() if k in ALWAYS_ALLOWED}
+
+    if 'status' in changes:
+        valid_slugs = set(NodeStatus.objects.filter(workspace=workspace).values_list('slug', flat=True))
+        if changes['status'] not in valid_slugs:
+            changes['status'] = 'todo'
+
+    if PERMISSION_FIELD in changes:
+        can_set_perm = is_owner or is_mentor or node.created_by_id == user.id
+        if not can_set_perm:
+            changes.pop(PERMISSION_FIELD)
+
+    if not changes:
+        return WorkspaceNodeSerializer(node).data
+
+    _TRACKED = {'status', 'assignee', 'title', 'priority', 'node_type', 'due_date', 'effort_points'}
+    allowed = ['title', 'description', 'status', 'priority', 'node_type',
+               'assignee', 'due_date', 'effort_points', 'parent', 'position_x', 'position_y', 'order',
+               'permission_override']
+
+    activity_entries = []
+    for field in allowed:
+        if field not in changes:
+            continue
+        val = changes[field]
+        if field in _TRACKED:
+            if field == 'assignee':
+                old_val = node.assignee.get_full_name() if node.assignee else ''
+            else:
+                old_val = str(getattr(node, field) or '')
+            new_val = str(val or '')
+            if old_val != new_val:
+                activity_entries.append(
+                    WorkspaceNodeActivity(node=node, user=user, action='updated',
+                                         field_name=field, old_value=old_val, new_value=new_val)
+                )
+        if field in ('assignee', 'parent'):
+            setattr(node, f'{field}_id', val or None)
+        elif field in ('position_x', 'position_y'):
+            setattr(node, field, float(val))
+        else:
+            setattr(node, field, val)
+
+    node.save()
+    if activity_entries:
+        WorkspaceNodeActivity.objects.bulk_create(activity_entries)
+    node.refresh_from_db()
+    node = WorkspaceNode.objects.select_related(
+        'assignee', 'created_by', 'linked_task',
+    ).prefetch_related('children').get(pk=node.pk)
+    return WorkspaceNodeSerializer(node).data
+
+
+@database_sync_to_async
+def _canvas_delete_node(canvas_id, node_id, user):
+    from .models import WorkspaceNode, WorkspaceNodeActivity
+    try:
+        node = WorkspaceNode.objects.select_related(
+            'canvas__folder__project__workspace__mentor'
+        ).get(pk=node_id, canvas_id=canvas_id)
+        workspace_owner_user_id = node.canvas.folder.project.workspace.mentor.user_id
+        if node.created_by_id != user.id and workspace_owner_user_id != user.id:
+            return False
+        WorkspaceNodeActivity.objects.filter(node=node).delete()
+        node.delete()
+        return True
+    except WorkspaceNode.DoesNotExist:
+        return False
+    except Exception:
+        return False
+
+
+class CanvasConsumer(AsyncWebsocketConsumer):
+    async def connect(self):
+        self.canvas_id = int(self.scope['url_route']['kwargs']['canvas_id'])
+        self.group_name = f'canvas_{self.canvas_id}'
+        user = self.scope.get('user')
+
+        if not user or not user.is_authenticated:
+            await self.close()
+            return
+
+        can_access = await _can_access_canvas(user, self.canvas_id)
+        if not can_access:
+            await self.close()
+            return
+
+        self.user = user
+        await self.channel_layer.group_add(self.group_name, self.channel_name)
+        await self.accept()
+
+        # Track presence
+        _canvas_presence.setdefault(self.canvas_id, {})[self.channel_name] = {
+            'user_id': user.id,
+            'name': user.get_full_name() or user.username,
+            'avatar': None,
+            'cursor_x': 0,
+            'cursor_y': 0,
+        }
+
+        # Send initial node state to just this client
+        nodes = await _get_canvas_nodes(self.canvas_id)
+        await self.send(text_data=json.dumps({'type': 'initial_state', 'nodes': list(nodes)}))
+
+        # Broadcast updated presence to everyone
+        await self._broadcast_presence()
+
+        # Keep this consumer's Redis channel alive so BLPOP never idles out
+        self._keepalive_task = asyncio.create_task(self._keepalive())
+
+    async def _keepalive(self):
+        while True:
+            await asyncio.sleep(30)
+            try:
+                await self.channel_layer.send(self.channel_name, {'type': 'canvas.ping'})
+            except Exception:
+                break
+
+    async def disconnect(self, code):
+        if hasattr(self, '_keepalive_task'):
+            self._keepalive_task.cancel()
+        _canvas_presence.get(self.canvas_id, {}).pop(self.channel_name, None)
+        await self.channel_layer.group_discard(self.group_name, self.channel_name)
+        await self._broadcast_presence()
+
+    async def receive(self, text_data):
+        try:
+            msg = json.loads(text_data)
+        except json.JSONDecodeError:
+            return
+
+        msg_type = msg.get('type')
+        data     = msg.get('data', {})
+
+        if msg_type == 'node_create':
+            node = await _canvas_create_node(self.canvas_id, self.user, data)
+            if node:
+                await self.channel_layer.group_send(self.group_name, {
+                    'type': 'canvas_node_created',
+                    'node': dict(node),
+                })
+
+        elif msg_type == 'node_update':
+            node_id = data.pop('id', None)
+            if node_id:
+                node = await _canvas_update_node(self.canvas_id, node_id, self.user, data)
+                if node:
+                    await self.channel_layer.group_send(self.group_name, {
+                        'type': 'canvas_node_updated',
+                        'node': dict(node),
+                    })
+
+        elif msg_type == 'node_delete':
+            node_id = data.get('id')
+            if node_id:
+                ok = await _canvas_delete_node(self.canvas_id, node_id, self.user)
+                if ok:
+                    await self.channel_layer.group_send(self.group_name, {
+                        'type': 'canvas_node_deleted',
+                        'node_id': node_id,
+                    })
+
+        elif msg_type == 'cursor_move':
+            presence = _canvas_presence.get(self.canvas_id, {}).get(self.channel_name)
+            if presence:
+                presence['cursor_x'] = data.get('x', 0)
+                presence['cursor_y'] = data.get('y', 0)
+            await self._broadcast_presence()
+
+    async def _broadcast_presence(self):
+        users = list(_canvas_presence.get(self.canvas_id, {}).values())
+        await self.channel_layer.group_send(self.group_name, {
+            'type': 'canvas_presence',
+            'users': users,
+        })
+
+    # ── group_send handlers ──────────────────────────────────────────────────
+
+    async def canvas_node_created(self, event):
+        await self.send(text_data=json.dumps({'type': 'node_created', 'node': event['node']}))
+
+    async def canvas_node_updated(self, event):
+        await self.send(text_data=json.dumps({'type': 'node_updated', 'node': event['node']}))
+
+    async def canvas_node_deleted(self, event):
+        await self.send(text_data=json.dumps({'type': 'node_deleted', 'node_id': event['node_id']}))
+
+    async def canvas_presence(self, event):
+        await self.send(text_data=json.dumps({'type': 'presence', 'users': event['users']}))
+
+    async def canvas_ping(self, event):
+        pass  # keepalive — just consume the message, nothing sent to client

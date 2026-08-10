@@ -45,8 +45,8 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => { fetch(); }, [fetch]);
 
   const isOwner  = workspace?.my_status === 'owner';
-  const isMentor = workspace?.my_status === 'mentor';
-  const isMember = ['owner', 'approved', 'mentor'].includes(workspace?.my_status ?? '');
+  const isMentor = workspace?.my_status === 'mentor' || workspace?.my_status === 'mentor_invited';
+  const isMember = ['owner', 'approved', 'mentor', 'mentor_invited'].includes(workspace?.my_status ?? '');
 
   return (
     <WorkspaceCtx.Provider value={{
