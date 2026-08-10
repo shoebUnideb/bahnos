@@ -25,6 +25,13 @@ from .serializers import (
     PlatformSettingsSerializer,
 )
 
+# Map legacy role names (shared auth DB) → opportunities portal role names
+_ROLE_ALIAS = {'superadmin': 'admin', 'mentor': 'organisation', 'student': 'user'}
+
+def _role(user):
+    """Return the normalised role for permission checks."""
+    return _ROLE_ALIAS.get(user.role, user.role)
+
 
 # ── Current user ───────────────────────────────
 
@@ -33,7 +40,9 @@ from .serializers import (
 def me(request):
     """GET /api/me/ — returns current user including profile_picture."""
     from accounts.serializers import UserSerializer
-    return Response(UserSerializer(request.user, context={'request': request}).data)
+    data = UserSerializer(request.user, context={'request': request}).data
+    data['role'] = _role(request.user)
+    return Response(data)
 
 
 # ── Admin helpers ──────────────────────────────
@@ -56,7 +65,7 @@ def health_check(request):
 @api_view(['GET'])
 @permission_classes([IsAuthenticated])
 def admin_system_status(request):
-    if request.user.role != 'admin':
+    if _role(request.user) != 'admin':
         return Response({'detail': 'Forbidden.'}, status=403)
 
     import urllib.request
@@ -133,7 +142,7 @@ def _ensure_shadow_user(user):
 @api_view(['GET'])
 @permission_classes([IsAuthenticated])
 def admin_audit_log(request):
-    if request.user.role != 'admin':
+    if _role(request.user) != 'admin':
         return Response({'detail': 'Forbidden.'}, status=status.HTTP_403_FORBIDDEN)
     qs = AuditLog.objects.select_related('actor').all()[:200]
     return Response(AuditLogSerializer(qs, many=True).data)
@@ -142,7 +151,7 @@ def admin_audit_log(request):
 @api_view(['GET', 'PATCH'])
 @permission_classes([IsAuthenticated])
 def admin_platform_settings(request):
-    if request.user.role != 'admin':
+    if _role(request.user) != 'admin':
         return Response({'detail': 'Forbidden.'}, status=status.HTTP_403_FORBIDDEN)
     obj, _ = PlatformSettings.objects.get_or_create(pk=1)
     if request.method == 'PATCH':
@@ -160,7 +169,7 @@ def admin_platform_settings(request):
 @api_view(['GET'])
 @permission_classes([IsAuthenticated])
 def admin_stats(request):
-    if request.user.role != 'admin':
+    if _role(request.user) != 'admin':
         return Response({'detail': 'Forbidden.'}, status=403)
 
     from django.utils import timezone
@@ -268,11 +277,11 @@ def admin_stats(request):
 @parser_classes([MultiPartParser, FormParser, JSONParser])
 def admin_user_profile(request, user_id):
     """Superadmin: GET or PATCH any user's profile fields."""
-    if request.user.role != 'admin':
+    if _role(request.user) != 'admin':
         return Response({'detail': 'Forbidden.'}, status=status.HTTP_403_FORBIDDEN)
     target = get_object_or_404(CustomUser, pk=user_id)
     _ensure_shadow_user(target)
-    if target.role == 'user':
+    if _role(target) == 'user':
         profile, _ = UserProfile.objects.get_or_create(user=target)
         if request.method == 'PATCH':
             serializer = UserProfileSerializer(profile, data=request.data, partial=True, context={'request': request})
@@ -281,7 +290,7 @@ def admin_user_profile(request, user_id):
             _log(request.user, 'edit_profile', 'user', target.pk, {'username': target.username, 'fields': list(request.data.keys())})
             return Response(serializer.data)
         return Response(UserProfileSerializer(profile, context={'request': request}).data)
-    elif target.role == 'organisation':
+    elif _role(target) == 'organisation':
         profile, _ = OrganisationProfile.objects.get_or_create(user=target)
         if request.method == 'PATCH':
             serializer = OrganisationProfileSerializer(profile, data=request.data, partial=True, context={'request': request})
@@ -297,7 +306,7 @@ def admin_user_profile(request, user_id):
 @permission_classes([IsAuthenticated])
 def admin_user_conversations(request, user_id):
     """Superadmin: list all conversation partners for a given user."""
-    if request.user.role != 'admin':
+    if _role(request.user) != 'admin':
         return Response({'detail': 'Forbidden.'}, status=status.HTTP_403_FORBIDDEN)
     from accounts.serializers import UserSerializer as _UserSerializer
     target = get_object_or_404(CustomUser, pk=user_id)
@@ -327,7 +336,7 @@ def admin_user_conversations(request, user_id):
 @permission_classes([IsAuthenticated])
 def admin_message_thread_view(request, user1_id, user2_id):
     """Superadmin: view thread between any two users."""
-    if request.user.role != 'admin':
+    if _role(request.user) != 'admin':
         return Response({'detail': 'Forbidden.'}, status=status.HTTP_403_FORBIDDEN)
     user1 = get_object_or_404(CustomUser, pk=user1_id)
     user2 = get_object_or_404(CustomUser, pk=user2_id)
@@ -374,20 +383,20 @@ def public_profile(request, user_id):
 
     if target_user == viewer:
         # Viewing your own profile — redirect to the profile_me endpoint logic
-        if viewer.role == 'user':
+        if _role(viewer) == 'user':
             sp = UserProfile.objects.filter(user=viewer).first()
             return Response(UserProfileSerializer(sp, context={'request': request}).data) if sp else Response({'detail': 'Profile not found.'}, status=404)
-        if viewer.role == 'organisation':
+        if _role(viewer) == 'organisation':
             mp = OrganisationProfile.objects.filter(user=viewer).first()
             return Response(OrganisationProfileSerializer(mp, context={'request': request}).data) if mp else Response({'detail': 'Profile not found.'}, status=404)
 
     # Return the appropriate serializer
-    if target_user.role == 'user':
+    if _role(user) == 'user':
         sp = UserProfile.objects.filter(user=target_user).first()
         if not sp:
             return Response({'detail': 'User profile not found.'}, status=404)
         return Response(UserProfileSerializer(sp, context={'request': request}).data)
-    elif target_user.role == 'organisation':
+    elif _role(user) == 'organisation':
         mp = OrganisationProfile.objects.filter(user=target_user).first()
         if not mp:
             return Response({'detail': 'Organisation profile not found.'}, status=404)
@@ -512,9 +521,9 @@ def message_thread(request):
 
     if user_id:
         other = get_object_or_404(CustomUser, pk=user_id)
-    elif user.role == 'organisation':
+    elif _role(user) == 'organisation':
         other = CustomUser.objects.filter(role='admin').first()
-    elif user.role == 'admin':
+    elif _role(user) == 'admin':
         organisation_id = request.query_params.get('organisation_id')
         if not organisation_id:
             return Response({'detail': 'user_id or organisation_id query param required.'}, status=status.HTTP_400_BAD_REQUEST)
@@ -537,7 +546,7 @@ def message_thread(request):
 @permission_classes([IsAuthenticated])
 def message_inbox(request):
     """Admin: returns list of organisations with message threads."""
-    if request.user.role != 'admin':
+    if _role(request.user) != 'admin':
         return Response({'detail': 'Forbidden.'}, status=status.HTTP_403_FORBIDDEN)
     organisations = CustomUser.objects.filter(role='organisation')
     inbox = []
@@ -603,7 +612,7 @@ def message_send(request):
         return Response({'detail': 'body or attachment is required.'}, status=status.HTTP_400_BAD_REQUEST)
 
     if not receiver_id:
-        if user.role == 'organisation':
+        if _role(user) == 'organisation':
             receiver = CustomUser.objects.filter(role='admin').first()
             if not receiver:
                 return Response({'detail': 'No administrator found.'}, status=status.HTTP_400_BAD_REQUEST)
@@ -926,7 +935,7 @@ def _serialize_post(post, user):
     author_data = UserSerializer(post.author).data
     # Attach profile_picture from the role-specific profile
     pic = None
-    if post.author.role == 'organisation':
+    if _role(post.author) == 'organisation':
         mp = OrganisationProfile.objects.filter(user=post.author).first()
         if mp and mp.profile_picture:
             pic = mp.profile_picture.url
@@ -989,7 +998,7 @@ def _serialize_post(post, user):
         'comment_count':         post.comments.count(),
         'is_bookmarked':         PostBookmark.objects.filter(user=user, post=post).exists(),
         'is_flagged':            PostFlag.objects.filter(post=post, flagged_by=user).exists(),
-        'flag_count':            post.flags.count() if user.role == 'admin' else 0,
+        'flag_count':            post.flags.count() if _role(user) == 'admin' else 0,
     }
 
 
@@ -997,7 +1006,7 @@ def _serialize_comment(comment):
     from accounts.serializers import UserSerializer
     author_data = UserSerializer(comment.author).data
     pic = None
-    if comment.author.role == 'organisation':
+    if _role(comment.author) == 'organisation':
         mp = OrganisationProfile.objects.filter(user=comment.author).first()
         if mp and mp.profile_picture:
             pic = mp.profile_picture.url
@@ -1119,13 +1128,13 @@ def feed_detail(request, pk):
         return Response({'detail': 'Forbidden.'}, status=status.HTTP_403_FORBIDDEN)
 
     if request.method == 'DELETE':
-        is_admin_action = user.role == 'admin' and user != post.author
+        is_admin_action = _role(user) == 'admin' and user != post.author
         _log(user, 'delete_post', 'post', post.id, {'title': post.title, 'author_id': post.author_id}) if is_admin_action else None
         post.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
 
     # PATCH
-    if user.role == 'admin' and user != post.author:
+    if _role(user) == 'admin' and user != post.author:
         _log(user, 'edit_post', 'post', post.id, {'title': post.title, 'author_id': post.author_id})
     for field in ('post_type', 'title', 'body', 'link_url', 'link_title', 'event_location', 'tags'):
         if field in request.data:
@@ -1189,9 +1198,9 @@ def post_comments_list(request, pk):
 @permission_classes([IsAuthenticated])
 def post_comment_detail(request, pk, cid):
     comment = get_object_or_404(PostComment, pk=cid, post_id=pk)
-    if request.user != comment.author and request.user.role != 'admin':
+    if request.user != comment.author and _role(request.user) != 'admin':
         return Response({'detail': 'Forbidden.'}, status=status.HTTP_403_FORBIDDEN)
-    if request.user.role == 'admin' and request.user != comment.author:
+    if _role(request.user) == 'admin' and request.user != comment.author:
         _log(request.user, 'delete_comment', 'comment', cid, {'post_id': pk, 'author_id': comment.author_id})
     comment.delete()
     return Response(status=status.HTTP_204_NO_CONTENT)
@@ -1200,7 +1209,7 @@ def post_comment_detail(request, pk, cid):
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
 def post_pin(request, pk):
-    if request.user.role != 'admin':
+    if _role(request.user) != 'admin':
         return Response({'detail': 'Forbidden.'}, status=status.HTTP_403_FORBIDDEN)
     post = get_object_or_404(Post, pk=pk)
     post.is_pinned = not post.is_pinned
@@ -1212,7 +1221,7 @@ def post_pin(request, pk):
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
 def post_hide(request, pk):
-    if request.user.role != 'admin':
+    if _role(request.user) != 'admin':
         return Response({'detail': 'Forbidden.'}, status=status.HTTP_403_FORBIDDEN)
     post = get_object_or_404(Post, pk=pk)
     post.is_hidden = not post.is_hidden
@@ -1313,7 +1322,7 @@ def opp_fields(request, pk):
     post = get_object_or_404(Post, pk=pk, post_type='opportunity')
     if request.method == 'GET':
         return Response([_serialize_opp_field(f) for f in post.opp_fields.all()])
-    if request.user.id != post.author_id and request.user.role != 'admin':
+    if request.user.id != post.author_id and _role(request.user) != 'admin':
         return Response({'detail': 'Forbidden.'}, status=status.HTTP_403_FORBIDDEN)
     f = PostOpportunityField.objects.create(
         post       = post,
@@ -1331,7 +1340,7 @@ def opp_fields(request, pk):
 def opp_field_detail(request, pk, fid):
     from core.models import PostOpportunityField
     post = get_object_or_404(Post, pk=pk, post_type='opportunity')
-    if request.user.id != post.author_id and request.user.role != 'admin':
+    if request.user.id != post.author_id and _role(request.user) != 'admin':
         return Response({'detail': 'Forbidden.'}, status=status.HTTP_403_FORBIDDEN)
     f = get_object_or_404(PostOpportunityField, pk=fid, post=post)
     if request.method == 'DELETE':
@@ -1364,7 +1373,7 @@ def opp_apply(request, pk):
 @permission_classes([IsAuthenticated])
 def opp_applications(request, pk):
     post = get_object_or_404(Post, pk=pk, post_type='opportunity')
-    if request.user.id != post.author_id and request.user.role != 'admin':
+    if request.user.id != post.author_id and _role(request.user) != 'admin':
         return Response({'detail': 'Forbidden.'}, status=status.HTTP_403_FORBIDDEN)
     apps = post.opp_applications.prefetch_related('answers').all()
     return Response([_serialize_opp_application(a) for a in apps])
@@ -1375,7 +1384,7 @@ def opp_applications(request, pk):
 def opp_application_status(request, pk, app_pk):
     from core.models import PostOpportunityApplication
     post = get_object_or_404(Post, pk=pk, post_type='opportunity')
-    if request.user.id != post.author_id and request.user.role != 'admin':
+    if request.user.id != post.author_id and _role(request.user) != 'admin':
         return Response({'detail': 'Forbidden.'}, status=status.HTTP_403_FORBIDDEN)
     app = get_object_or_404(PostOpportunityApplication, pk=app_pk, post=post)
     new_status = request.data.get('status')

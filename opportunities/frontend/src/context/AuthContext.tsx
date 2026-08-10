@@ -20,6 +20,16 @@ interface AuthContextValue {
 
 /* ── Helpers ────────────────────────────────────── */
 
+// Map legacy role names from the shared auth backend to opportunities portal roles
+const ROLE_MAP: Record<string, Role> = {
+  student: 'user', mentor: 'organisation', superadmin: 'admin',
+  user: 'user', organisation: 'organisation', admin: 'admin',
+};
+
+function mapRole(raw: unknown): Role {
+  return ROLE_MAP[raw as string] ?? 'user';
+}
+
 function buildUser(payload: Record<string, unknown>): User {
   return {
     id:                   Number(payload.user_id),
@@ -27,7 +37,7 @@ function buildUser(payload: Record<string, unknown>): User {
     email:                payload.email as string,
     first_name:           payload.first_name as string,
     last_name:            payload.last_name as string,
-    role:                 payload.role as Role,
+    role:                 mapRole(payload.role),
     is_approved:          payload.is_approved as boolean,
     has_internal_access:  payload.has_internal_access as boolean,
     message_permission:   payload.message_permission as MessagePermission,
