@@ -12,6 +12,8 @@ export interface User {
   email: string;
   role: Role;
   is_approved: boolean;
+  is_active?: boolean;
+  date_joined?: string;
   onboarding_complete: boolean;
   first_name?: string;
   last_name?: string;

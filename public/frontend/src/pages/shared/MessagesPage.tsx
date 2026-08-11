@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import {
   Search, FilePen, SlidersHorizontal, Phone, Video, Info, MoreHorizontal,
   X, Users, MessageSquare, UserPlus, Check,
@@ -26,6 +26,9 @@ type TabKey = 'all' | 'unread' | 'mentors' | 'teams';
 export default function MessagesPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const openUserFromNav = (location.state as { openUser?: import('./messages/NewMessageModal').SimpleUser } | null)?.openUser ?? null;
+  const openUserHandled = useRef(false);
 
   // ── Core chat state ───────────────────────────────────────────────────
   const [conversations,   setConversations]   = useState<Conversation[]>([]);
@@ -155,6 +158,21 @@ export default function MessagesPage() {
   }, []);
 
   useEffect(() => {
+    if (openUserFromNav && !openUserHandled.current) {
+      openUserHandled.current = true;
+      setSelectedUserId(openUserFromNav.id);
+      const existing = conversations.find(c => c.user.id === openUserFromNav.id);
+      if (existing) { setPendingUser(null); }
+      else           { setPendingUser(openUserFromNav); setMessages([]); }
+      return;
+    }
+    if (openUserFromNav && openUserHandled.current) {
+      // Conversations just loaded — if one now exists, clear the pendingUser
+      if (conversations.find(c => c.user.id === openUserFromNav.id)) {
+        setPendingUser(null);
+      }
+      return;
+    }
     if (conversations.length > 0 && !selectedUserId) {
       setSelectedUserId(conversations[0].user.id);
     }

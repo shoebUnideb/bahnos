@@ -24,4 +24,7 @@ export const usersApi = {
 
   update: (id: number, payload: UpdateUserPayload) =>
     apiClient.patch<User>(`/api/auth/users/${id}/`, payload),
+
+  delete: (id: number) =>
+    apiClient.delete(`/api/auth/users/${id}/`),
 };

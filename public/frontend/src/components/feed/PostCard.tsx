@@ -139,7 +139,7 @@ export default function PostCard({ post, onUpdate, onDelete, onEdit }: Props) {
       {/* ── Header ────────────────────────────────────────────── */}
       <div className="flex items-start justify-between px-5 pt-4 pb-3">
         <div className="flex items-center gap-3">
-          <Avatar name={authorName} size="sm" />
+          <Avatar name={authorName} size="sm" src={post.author.profile_picture ?? undefined} />
           <div>
             <div className="flex items-center gap-2 flex-wrap">
               <p className="text-[13px] font-semibold text-gray-900">{authorName}</p>
@@ -347,7 +347,7 @@ export default function PostCard({ post, onUpdate, onDelete, onEdit }: Props) {
             const canDelete = user?.id === c.author.id || user?.role === 'superadmin';
             return (
               <div key={c.id} className="flex items-start gap-2">
-                <Avatar name={cName} size="sm" />
+                <Avatar name={cName} size="sm" src={c.author.profile_picture ?? undefined} />
                 <div className="flex-1 min-w-0">
                   <div className="flex items-baseline gap-2">
                     <span className="text-[12px] font-semibold text-gray-800">{cName}</span>

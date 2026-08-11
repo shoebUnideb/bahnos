@@ -3,6 +3,7 @@ import type { User } from '../types';
 import { ApiError } from '../api/apiClient';
 import { tokens, refreshAccessToken } from '../api/apiClient';
 import { authApi, type RegisterPayload } from '../api/auth';
+import { profilesApi } from '../api/profiles';
 
 /* ── Shape ─────────────────────────────────────── */
 
@@ -37,6 +38,20 @@ function buildUser(payload: Record<string, unknown>): User {
   };
 }
 
+async function fetchProfilePicture(role: string): Promise<string | null> {
+  try {
+    if (role === 'student') {
+      const p = await profilesApi.getStudentProfile();
+      return p?.profile_picture ?? null;
+    }
+    if (role === 'mentor') {
+      const p = await profilesApi.getMentorProfile();
+      return p?.profile_picture ?? null;
+    }
+  } catch { /* ignore */ }
+  return null;
+}
+
 /* ── Context ───────────────────────────────────── */
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -55,16 +70,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const payload = tokens.decode(access);
     if (!payload) { tokens.clear(); setIsLoading(false); return; }
 
-    if (!tokens.isExpired(access)) {
-      // Token still valid — restore user instantly
-      setUser(buildUser(payload));
+    const restoreUser = async (builtUser: User) => {
+      const pic = await fetchProfilePicture(builtUser.role);
+      setUser({ ...builtUser, profile_picture: pic });
       setIsLoading(false);
+    };
+
+    if (!tokens.isExpired(access)) {
+      restoreUser(buildUser(payload));
     } else {
-      // Access token expired — try silent refresh
       refreshAccessToken()
         .then(newAccess => {
           const newPayload = tokens.decode(newAccess);
-          if (newPayload) setUser(buildUser(newPayload));
+          if (newPayload) return restoreUser(buildUser(newPayload));
         })
         .catch(() => tokens.clear())
         .finally(() => setIsLoading(false));
@@ -77,7 +95,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   ): Promise<{ ok: boolean; role?: string; error?: string }> => {
     try {
       const u = await authApi.login({ username, password });
-      setUser(u);
+      const pic = await fetchProfilePicture(u.role);
+      setUser({ ...u, profile_picture: pic });
       return { ok: true, role: u.role };
     } catch (err) {
       if (err instanceof ApiError) {
@@ -119,7 +138,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const refreshUser = async () => {
     try {
       const u = await authApi.me();
-      setUser(u);
+      const pic = await fetchProfilePicture(u.role);
+      setUser({ ...u, profile_picture: pic });
     } catch { /* ignore */ }
   };
 

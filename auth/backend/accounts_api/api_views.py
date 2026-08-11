@@ -228,12 +228,19 @@ def api_users_list(request):
     return Response(UserAdminSerializer(mentor).data, status=status.HTTP_201_CREATED)
 
 
-@api_view(['PATCH'])
+@api_view(['PATCH', 'DELETE'])
 @permission_classes([IsAuthenticated])
 def api_user_detail(request, pk):
     if request.user.role != 'superadmin':
         return Response({'detail': 'Forbidden.'}, status=status.HTTP_403_FORBIDDEN)
     user = get_object_or_404(CustomUser, pk=pk)
+
+    if request.method == 'DELETE':
+        if user.pk == request.user.pk:
+            return Response({'detail': 'You cannot delete your own account.'}, status=status.HTTP_400_BAD_REQUEST)
+        user.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
     serializer = UserAdminSerializer(user, data=request.data, partial=True)
     serializer.is_valid(raise_exception=True)
     serializer.save()

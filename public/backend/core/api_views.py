@@ -24,6 +24,7 @@ from .models import (
     Project, CanvasFolder, Canvas, NodeStatus,
 )
 from .serializers import (
+    StudentProfileSerializer, MentorProfileSerializer,
     MessageSerializer,
     WorkspaceSerializer, WorkspaceMembershipSerializer, WorkspaceResourceSerializer,
     PersonalTaskSerializer, WorkspaceEventSerializer,
@@ -44,6 +45,25 @@ def _student_profile(user):
 def _mentor_profile(user):
     return MentorProfile.objects.filter(user=user).first()
 
+def _sync_user_shadow(user):
+    """Mirror the auth-db user into gile_public's shadow accounts table so FK constraints resolve."""
+    from accounts.models import CustomUser
+    CustomUser.objects.using('default').update_or_create(
+        pk=user.pk,
+        defaults={
+            'username':       user.username,
+            'email':          user.email,
+            'first_name':     user.first_name,
+            'last_name':      user.last_name,
+            'role':           user.role,
+            'is_approved':    user.is_approved,
+            'is_active':      user.is_active,
+            'is_staff':       user.is_staff,
+            'is_superuser':   user.is_superuser,
+            'date_joined':    user.date_joined,
+        }
+    )
+
 
 # ── Profiles ───────────────────────────────────
 
@@ -51,7 +71,8 @@ def _mentor_profile(user):
 @permission_classes([IsAuthenticated])
 @parser_classes([MultiPartParser, FormParser, JSONParser])
 def student_profile_me(request):
-    profile = get_object_or_404(StudentProfile, user=request.user)
+    _sync_user_shadow(request.user)
+    profile, _ = StudentProfile.objects.get_or_create(user=request.user)
     if request.method == 'GET':
         return Response(StudentProfileSerializer(profile, context={'request': request}).data)
     serializer = StudentProfileSerializer(profile, data=request.data, partial=True, context={'request': request})
@@ -64,7 +85,8 @@ def student_profile_me(request):
 @permission_classes([IsAuthenticated])
 @parser_classes([MultiPartParser, FormParser, JSONParser])
 def mentor_profile_me(request):
-    profile = get_object_or_404(MentorProfile, user=request.user)
+    _sync_user_shadow(request.user)
+    profile, _ = MentorProfile.objects.get_or_create(user=request.user)
     if request.method == 'GET':
         return Response(MentorProfileSerializer(profile, context={'request': request}).data)
     serializer = MentorProfileSerializer(profile, data=request.data, partial=True, context={'request': request})

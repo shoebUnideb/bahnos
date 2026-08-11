@@ -415,7 +415,7 @@ export function SubmissionDrawer({
                 )}
                 {sub.comments.map(c => (
                   <div key={c.id} className="flex gap-3">
-                    <Avatar name={c.author.username} size="sm" />
+                    <Avatar name={c.author.username} size="sm" src={c.author.profile_picture ?? undefined} />
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center justify-between mb-1">
                         <div className="flex items-center gap-2">

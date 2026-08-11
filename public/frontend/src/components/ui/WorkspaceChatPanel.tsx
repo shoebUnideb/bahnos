@@ -71,7 +71,7 @@ export default function WorkspaceChatPanel({ workspaceId }: Props) {
           const name = `${msg.sender.first_name ?? ''} ${msg.sender.last_name ?? ''}`.trim() || msg.sender.username;
           return (
             <div key={msg.id} className={`flex items-end gap-2 ${isMe ? 'flex-row-reverse' : ''}`}>
-              <Avatar name={name} size="sm" className="shrink-0" />
+              <Avatar name={name} size="sm" className="shrink-0" src={msg.sender.profile_picture ?? undefined} />
               <div className={`max-w-[70%] ${isMe ? 'items-end' : 'items-start'} flex flex-col gap-0.5`}>
                 {!isMe && (
                   <p className="text-[10.5px] text-gray-400 px-1">{name}</p>

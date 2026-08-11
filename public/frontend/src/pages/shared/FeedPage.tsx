@@ -61,13 +61,13 @@ export default function FeedPage() {
   }, [posts]);
 
   const topContributors = useMemo(() => {
-    const map = new Map<string, { name: string; count: number; role: string }>();
+    const map = new Map<string, { name: string; count: number; role: string; profile_picture?: string | null }>();
     for (const p of posts) {
       const name = `${p.author.first_name ?? ''} ${p.author.last_name ?? ''}`.trim() || p.author.username;
       const key  = String(p.author.id);
       const cur  = map.get(key);
       if (cur) cur.count++;
-      else map.set(key, { name, count: 1, role: p.author.role });
+      else map.set(key, { name, count: 1, role: p.author.role, profile_picture: p.author.profile_picture });
     }
     return [...map.values()].sort((a, b) => b.count - a.count).slice(0, 4);
   }, [posts]);
@@ -372,7 +372,7 @@ export default function FeedPage() {
             <div className="divide-y divide-gray-50">
               {topContributors.map((c, i) => (
                 <div key={i} className="flex items-center gap-3 px-4 py-2.5">
-                  <Avatar name={c.name} size="sm" />
+                  <Avatar name={c.name} size="sm" src={c.profile_picture ?? undefined} />
                   <div className="flex-1 min-w-0">
                     <p className="text-[12.5px] font-semibold text-gray-800 truncate">{c.name}</p>
                     <p className="text-[11px] text-gray-400 capitalize">

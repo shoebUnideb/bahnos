@@ -98,7 +98,7 @@ export function SubmissionsTab({
               </button>
               <button onClick={() => onOpenSubmission(sub)} className="flex-1 text-left min-w-0">
                 <div className="flex items-center gap-3">
-                  <Avatar name={name} size="sm" />
+                  <Avatar name={name} size="sm" src={sub.student.profile_picture ?? undefined} />
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
                       <p className="text-[13px] font-semibold text-gray-900">{name}</p>

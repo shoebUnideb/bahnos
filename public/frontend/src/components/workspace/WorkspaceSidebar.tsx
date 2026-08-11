@@ -305,10 +305,10 @@ export default function WorkspaceSidebar({ width, collapsed = false, onToggle }:
       {/* Footer */}
       <div className={['bg-gray-50 border-t border-gray-100 shrink-0', collapsed ? 'px-2 py-3 flex justify-center' : 'px-3.5 py-3 mb-2'].join(' ')}>
         {collapsed ? (
-          <Avatar name={displayName} size="sm" />
+          <Avatar name={displayName} size="sm" src={user?.profile_picture ?? undefined} />
         ) : (
           <div className="flex items-center gap-2">
-            <Avatar name={displayName} size="sm" />
+            <Avatar name={displayName} size="sm" src={user?.profile_picture ?? undefined} />
             <span className="text-[11.5px] text-gray-600 truncate">{displayName || `@${user?.username}`}</span>
           </div>
         )}

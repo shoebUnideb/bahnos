@@ -56,7 +56,7 @@ export function DocCommentThread({
           )}
           {comments.map(c => (
             <div key={c.id} className="flex gap-2">
-              <Avatar name={c.author.username} size="xs" />
+              <Avatar name={c.author.username} size="xs" src={c.author.profile_picture ?? undefined} />
               <div>
                 <div className="flex items-center gap-1.5">
                   <span className="text-[11.5px] font-semibold text-gray-700">{c.author.username}</span>
