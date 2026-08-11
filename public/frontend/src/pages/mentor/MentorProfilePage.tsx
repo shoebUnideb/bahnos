@@ -4,7 +4,7 @@ import {
   Save, Camera, Lock, Unlock, Calendar, Eye, CheckCircle,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
-import { useApi, useApiList } from '../../hooks/useApi';
+import { useApi } from '../../hooks/useApi';
 import { profilesApi } from '../../api/profiles';
 import { profileViewsApi } from '../../api/profileViews';
 import type { ProfileViewEntry } from '../../api/profileViews';
@@ -36,7 +36,6 @@ const inputCls = 'w-full px-3 py-2 text-[13px] border border-gray-200 rounded-lg
 export default function MentorProfilePage() {
   const { user, updateSettings, refreshUser } = useAuth();
   const { data: profile, refetch } = useApi(profilesApi.getMentorProfile);
-  const { data: students } = useApiList(profilesApi.getMentorStudents);
   const { data: viewers } = useApi(profileViewsApi.getMyViews);
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -445,26 +444,6 @@ export default function MentorProfilePage() {
         <div className="space-y-4">
           <SessionsCard role="mentor" />
 
-          {students.length > 0 && (
-            <div className="bg-white rounded-xl border border-gray-200 p-4">
-              <p className="text-[10.5px] font-bold uppercase tracking-widest text-gray-400 mb-3 pb-2 border-b border-gray-100">
-                Assigned Students ({students.length})
-              </p>
-              <div className="space-y-2">
-                {students.map(sp => (
-                  <Link key={sp.id} to={`/mentor/students/${sp.id}`}
-                    className="flex items-center gap-3 p-2.5 rounded-lg hover:bg-gray-50 transition-colors">
-                    <Avatar name={`${sp.user.first_name} ${sp.user.last_name}`} src={sp.profile_picture} size="sm" />
-                    <div className="flex-1 min-w-0">
-                      <p className="text-[13px] font-semibold text-gray-800">{sp.user.first_name} {sp.user.last_name}</p>
-                      <p className="text-[11px] text-gray-400">@{sp.user.username}</p>
-                    </div>
-                    <span className="text-[11px] text-primary-600 shrink-0">View →</span>
-                  </Link>
-                ))}
-              </div>
-            </div>
-          )}
         </div>
 
         <div className="space-y-4">

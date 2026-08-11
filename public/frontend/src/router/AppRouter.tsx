@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from '../context/AuthContext';
 import { ThemeProvider } from '../context/ThemeContext';
+import { NavHistoryProvider } from '../context/NavHistoryContext';
 import ProtectedRoute from './ProtectedRoute';
 import AppLayout from '../components/layout/AppLayout';
 import ScrollToTop from '../components/ScrollToTop';
@@ -18,14 +19,11 @@ import StudentProfilePage    from '../pages/student/StudentProfilePage';
 
 // Mentor pages
 import MentorDashboard       from '../pages/mentor/MentorDashboard';
-import StudentDetailPage     from '../pages/mentor/StudentDetailPage';
 import MentorProfilePage     from '../pages/mentor/MentorProfilePage';
-import MentorStudentsPage    from '../pages/mentor/MentorStudentsPage';
 
 // Admin pages
 import AdminDashboard    from '../pages/admin/AdminDashboard';
 import UserManagementPage from '../pages/admin/UserManagementPage';
-import AssignmentPage    from '../pages/admin/AssignmentPage';
 import AdminSettingsPage from '../pages/admin/AdminSettingsPage';
 
 // Shared pages
@@ -55,6 +53,7 @@ export default function AppRouter() {
     <BrowserRouter>
       <AuthProvider>
         <ThemeProvider>
+          <NavHistoryProvider>
           <ScrollToTop />
           <Routes>
           {/* Public */}
@@ -76,8 +75,6 @@ export default function AppRouter() {
           <Route element={<ProtectedRoute allowedRoles={['mentor']} />}>
             <Route element={<AppLayout />}>
               <Route path="/mentor/dashboard"              element={<MentorDashboard />} />
-              <Route path="/mentor/students"               element={<MentorStudentsPage />} />
-              <Route path="/mentor/students/:studentId"    element={<StudentDetailPage />} />
               <Route path="/mentor/profile"                element={<MentorProfilePage />} />
               <Route path="/mentor/messages"               element={<MessagesPage />} />
             </Route>
@@ -88,7 +85,6 @@ export default function AppRouter() {
             <Route element={<AppLayout />}>
               <Route path="/admin/dashboard"   element={<AdminDashboard />} />
               <Route path="/admin/users"       element={<UserManagementPage />} />
-              <Route path="/admin/assignments" element={<AssignmentPage />} />
               <Route path="/admin/messages"    element={<MessagesPage />} />
               <Route path="/admin/settings"    element={<AdminSettingsPage />} />
             </Route>
@@ -127,6 +123,7 @@ export default function AppRouter() {
           {/* Catch-all */}
           <Route path="*" element={<Navigate to="/login" replace />} />
           </Routes>
+          </NavHistoryProvider>
         </ThemeProvider>
       </AuthProvider>
     </BrowserRouter>

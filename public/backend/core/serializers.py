@@ -1,7 +1,7 @@
 from rest_framework import serializers
 from .upload_validators import validate_image, validate_document, validate_attachment
 from .models import (
-    StudentProfile, MentorProfile, Assignment,
+    StudentProfile, MentorProfile,
     Message, Workspace, WorkspaceMembership, WorkspaceResource,
     PersonalTask, WorkspaceEvent,
     WorkspaceTask, WorkspaceTaskDeliverable, WorkspaceTaskSubmission,
@@ -79,26 +79,6 @@ class MentorProfileSerializer(serializers.ModelSerializer):
         if value:
             return validate_image(value)
         return value
-
-
-class AssignmentSerializer(serializers.ModelSerializer):
-    student = StudentProfileSerializer(read_only=True)
-    mentor  = MentorProfileSerializer(read_only=True)
-    assigned_by = UserSerializer(read_only=True)
-    student_id = serializers.PrimaryKeyRelatedField(
-        queryset=StudentProfile.objects.all(), source='student', write_only=True
-    )
-    mentor_id = serializers.PrimaryKeyRelatedField(
-        queryset=MentorProfile.objects.all(), source='mentor', write_only=True
-    )
-
-    class Meta:
-        model = Assignment
-        fields = [
-            'id', 'student', 'mentor', 'assigned_by', 'notes', 'is_active', 'assigned_at', 'updated_at',
-            'student_id', 'mentor_id',
-        ]
-        read_only_fields = ['id', 'student', 'mentor', 'assigned_by', 'assigned_at', 'updated_at']
 
 
 class MessageSerializer(serializers.ModelSerializer):

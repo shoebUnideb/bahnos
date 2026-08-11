@@ -1,7 +1,7 @@
 from django.contrib import admin
 from .models import (
     StudentProfile, MentorProfile,
-    Assignment, Message,
+    Message,
     Workspace, WorkspaceMembership, WorkspaceResource,
     WorkspaceChatChannel, WorkspaceChatMessage,
     WorkspaceTask, WorkspaceTaskSubmission,
@@ -64,40 +64,18 @@ class StudentProfileAdmin(admin.ModelAdmin):
     def get_email(self, obj): return obj.user.email
 
     @admin.display(description='Mentor')
-    def get_mentor(self, obj):
-        a = obj.assignment if hasattr(obj, 'assignment') else None
-        return a.mentor.user.username if a and a.mentor else '—'
+    def get_mentor(self, obj): return '—'
 
 
 @admin.register(MentorProfile)
 class MentorProfileAdmin(admin.ModelAdmin):
-    list_display   = ('user', 'get_email', 'domain', 'preferred_student_level', 'expertise', 'get_student_count', 'created_at')
+    list_display   = ('user', 'get_email', 'domain', 'preferred_student_level', 'expertise', 'created_at')
     search_fields  = ('user__username', 'user__email', 'expertise', 'domain')
     list_filter    = ('domain', 'preferred_student_level')
     readonly_fields = ('created_at', 'updated_at')
 
     @admin.display(description='Email')
     def get_email(self, obj): return obj.user.email
-
-    @admin.display(description='Students')
-    def get_student_count(self, obj): return obj.assignments.filter(is_active=True).count()
-
-
-# ===========================================================================
-# Assignment
-# ===========================================================================
-
-@admin.register(Assignment)
-class AssignmentAdmin(admin.ModelAdmin):
-    list_display    = ('student', 'mentor', 'is_active', 'assigned_by', 'assigned_at')
-    list_filter     = ('is_active', 'mentor')
-    search_fields   = ('student__user__username', 'mentor__user__username')
-    readonly_fields = ('assigned_at', 'updated_at')
-
-    def save_model(self, request, obj, form, change):
-        if not obj.assigned_by_id:
-            obj.assigned_by = request.user
-        super().save_model(request, obj, form, change)
 
 
 # ===========================================================================

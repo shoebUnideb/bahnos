@@ -1,4 +1,4 @@
-import { X, Linkedin, GraduationCap, MessageSquare, Star, UserX, UserMinus, ShieldOff, ExternalLink, Award } from 'lucide-react';
+import { X, Linkedin, GraduationCap, MessageSquare, UserX, UserMinus, ShieldOff, ExternalLink, Award } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import type { MarketplaceUser } from '../../types';
 import Avatar from './Avatar';
@@ -102,12 +102,6 @@ export default function UserProfileDrawer({
                   }`}>
                     {isMentor ? 'Mentor' : 'Mentee'}
                   </span>
-                  {user.is_assigned && (
-                    <span className="flex items-center gap-1 text-[10.5px] font-bold uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-700">
-                      <Star size={8} fill="currentColor" />
-                      {isMentor ? 'Your Mentor' : 'Your Mentee'}
-                    </span>
-                  )}
                   {status === 'blocked' && (
                     <span className="text-[10.5px] font-bold uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-gray-100 text-gray-500">
                       Blocked

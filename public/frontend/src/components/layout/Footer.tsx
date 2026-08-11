@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import {
   ShieldCheck, Mail, Linkedin, Twitter, Github,
   LayoutDashboard, Users, LayoutGrid, MessageSquare,
-  Store, Newspaper, ClipboardList, BookOpen, Settings,
+  Store, Newspaper, BookOpen, Settings,
   User, CheckCircle2, HelpCircle, FileText, Lock,
   Globe, Info, Phone, Zap,
 } from 'lucide-react';
@@ -25,7 +25,6 @@ const PLATFORM_LINKS: Record<Role, NavLink[]> = {
   ],
   mentor: [
     { label: 'Dashboard',   to: '/mentor/dashboard', icon: <LayoutDashboard size={12} /> },
-    { label: 'My Students', to: '/mentor/students',  icon: <Users size={12} /> },
     { label: 'Workspaces',  to: '/workspaces',       icon: <LayoutGrid size={12} /> },
     { label: 'Feed',        to: '/feed',             icon: <Newspaper size={12} /> },
     { label: 'Messages',    to: '/mentor/messages',  icon: <MessageSquare size={12} /> },
@@ -35,7 +34,6 @@ const PLATFORM_LINKS: Record<Role, NavLink[]> = {
   superadmin: [
     { label: 'Dashboard',    to: '/admin/dashboard',    icon: <LayoutDashboard size={12} /> },
     { label: 'Users',        to: '/admin/users',        icon: <Users size={12} /> },
-    { label: 'Assignments',  to: '/admin/assignments',  icon: <ClipboardList size={12} /> },
     { label: 'Workspaces',   to: '/workspaces',         icon: <LayoutGrid size={12} /> },
     { label: 'Feed',         to: '/feed',               icon: <Newspaper size={12} /> },
     { label: 'Messages',     to: '/admin/messages',     icon: <MessageSquare size={12} /> },

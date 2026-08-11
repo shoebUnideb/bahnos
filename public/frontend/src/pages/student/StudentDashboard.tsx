@@ -1,14 +1,14 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
-  MessageSquare, Video, Star, FileText, Lightbulb,
-  Users, LayoutGrid, Activity, Bell, ClipboardList, X,
+  FileText, Lightbulb,
+  Users, LayoutGrid, Activity, Bell, X,
   BookOpen, CheckCircle, UserCircle, Globe, Target, Layers,
+  ClipboardList, Video, MessageSquare, Star,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useApiList, useApi } from '../../hooks/useApi';
 import { profilesApi } from '../../api/profiles';
-import { ratingsApi } from '../../api/ratings';
 import apiClient from '../../api/apiClient';
 import { studentCompleteness } from '../../utils/appUtils';
 import { relativeTime } from '../../utils/time';
@@ -16,8 +16,6 @@ import Card from '../../components/ui/Card';
 import Avatar from '../../components/ui/Avatar';
 import GettingStartedCard from '../../components/ui/GettingStartedCard';
 import ProfileCompletionBanner from '../../components/ui/ProfileCompletionBanner';
-import RateMentorModal from '../../components/ui/RateMentorModal';
-import BookSessionModal from '../../components/sessions/BookSessionModal';
 import SessionsCard from '../../components/sessions/SessionsCard';
 import CalendarCard from '../../components/ui/CalendarCard';
 import type { SubmissionStatus } from '../../types';
@@ -214,12 +212,7 @@ export default function StudentDashboard() {
   const { user } = useAuth();
   const navigate = useNavigate();
 
-  const { data: myMentor }        = useApi(profilesApi.getMyMentor);
-  const { data: myProfile }       = useApi(profilesApi.getStudentProfile);
-  const { data: mentorRatings, refetch: refetchRatings } = useApi(
-    () => myMentor ? ratingsApi.getSummary(myMentor.id) : Promise.resolve(null),
-    [myMentor?.id]
-  );
+  const { data: myProfile }  = useApi(profilesApi.getStudentProfile);
   const { data: notifsData } = useApi<{ results: NotifItem[]; unread: number }>(
     () => apiClient.get('/api/notifications/')
   );
@@ -227,9 +220,7 @@ export default function StudentDashboard() {
     () => apiClient.get<TaskSubmissionItem[]>('/api/my-task-submissions/')
   );
 
-  const [showBooking, setShowBooking] = useState(false);
-  const [showRating, setShowRating]   = useState(false);
-  const [resourceModal, setResourceModal] = useState<ResourceKey | null>(null);
+  const [resourceModal, setResourceModal]   = useState<ResourceKey | null>(null);
 
   const completeness   = myProfile ? studentCompleteness(myProfile) : 0;
   const recentActivity = notifsData?.results?.slice(0, 5) ?? [];
@@ -264,45 +255,8 @@ export default function StudentDashboard() {
 
       {/* ── Getting started ──────────────────────────────────────── */}
       <div className="mb-5">
-        <GettingStartedCard profile={myProfile ?? null} hasMentor={!!myMentor} />
+        <GettingStartedCard profile={myProfile ?? null} hasMentor={false} />
       </div>
-
-      {/* ── My Mentor ────────────────────────────────────────────── */}
-      {myMentor && (
-        <Card padding="md" className="mb-5 flex items-center gap-4">
-          <Avatar name={myMentor.user.first_name || myMentor.user.username} src={myMentor.profile_picture} size="lg" />
-          <div className="flex-1 min-w-0">
-            <p className="text-[10.5px] font-semibold text-gray-400 uppercase tracking-widest mb-0.5">Your Mentor</p>
-            <p className="text-[15px] font-bold text-gray-900 truncate">
-              {myMentor.user.first_name} {myMentor.user.last_name}
-            </p>
-            {myMentor.expertise && <p className="text-[12.5px] text-gray-500 truncate">{myMentor.expertise}</p>}
-            {mentorRatings?.average != null && (
-              <div className="flex items-center gap-1 mt-1">
-                {[1,2,3,4,5].map(n => (
-                  <Star key={n} size={11}
-                    className={n <= Math.round(mentorRatings.average!) ? 'text-amber-400 fill-amber-400' : 'text-gray-200 fill-gray-200'} />
-                ))}
-                <span className="text-[11px] text-gray-400 ml-1">{mentorRatings.average} ({mentorRatings.count})</span>
-              </div>
-            )}
-          </div>
-          <div className="flex items-center gap-2 shrink-0">
-            <button onClick={() => setShowRating(true)}
-              className="flex items-center gap-1.5 px-3.5 py-1.5 bg-white border border-gray-200 hover:bg-gray-50 text-amber-600 text-[12.5px] font-semibold rounded-lg transition-colors">
-              <Star size={13} /> Rate
-            </button>
-            <button onClick={() => setShowBooking(true)}
-              className="flex items-center gap-1.5 px-3.5 py-1.5 bg-white border border-gray-200 hover:bg-gray-50 text-gray-700 text-[12.5px] font-semibold rounded-lg transition-colors">
-              <Video size={13} /> Book session
-            </button>
-            <button onClick={() => navigate(`/messages/${myMentor.user.id}`)}
-              className="flex items-center gap-1.5 px-3.5 py-1.5 bg-primary-600 hover:bg-primary-700 text-white text-[12.5px] font-semibold rounded-lg transition-colors">
-              <MessageSquare size={13} /> Message
-            </button>
-          </div>
-        </Card>
-      )}
 
       {/* ── Stats + Resources + Recent activity | Calendar ────────── */}
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-5 mb-6">
@@ -426,24 +380,6 @@ export default function StudentDashboard() {
       <SessionsCard role="student" />
 
       {/* ── Modals ───────────────────────────────────────────────── */}
-      {showBooking && myMentor && (
-        <BookSessionModal
-          mentorId={myMentor.id}
-          mentorName={`${myMentor.user.first_name} ${myMentor.user.last_name}`.trim() || myMentor.user.username}
-          onClose={() => setShowBooking(false)}
-          onBooked={() => setShowBooking(false)}
-        />
-      )}
-      {showRating && myMentor && (
-        <RateMentorModal
-          mentorId={myMentor.id}
-          mentorName={`${myMentor.user.first_name} ${myMentor.user.last_name}`.trim() || myMentor.user.username}
-          existingRating={mentorRatings?.my_rating?.rating}
-          existingReview={mentorRatings?.my_rating?.review}
-          onClose={() => setShowRating(false)}
-          onRated={() => { setShowRating(false); refetchRatings(); }}
-        />
-      )}
       {resourceModal && (
         <ResourceModal resourceKey={resourceModal} onClose={() => setResourceModal(null)} />
       )}

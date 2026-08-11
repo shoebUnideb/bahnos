@@ -16,17 +16,6 @@ export const profilesApi = {
   updateMentorProfile: (data: FormData) =>
     apiClient.patch<MentorProfile>('/api/mentor/profile/', data),
 
-  // Student → their assigned mentor
-  getMyMentor: () =>
-    apiClient.get<MentorProfile | null>('/api/student/mentor/'),
-
-  // Mentor → their students
-  getMentorStudents: () =>
-    apiClient.get<StudentProfile[]>('/api/mentor/students/'),
-
-  getMentorStudentDetail: (studentId: number) =>
-    apiClient.get<StudentProfile>(`/api/mentor/students/${studentId}/`),
-
   // Public profile — connected users ("friends") or mentor viewing their student
   getPublicProfile: (userId: number) =>
     apiClient.get<StudentProfile | MentorProfile>(`/api/profiles/${userId}/`),

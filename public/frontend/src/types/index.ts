@@ -98,18 +98,6 @@ export interface MentorProfile {
   updated_at: string;
 }
 
-// ── Assignment ────────────────────────────────
-
-export interface Assignment {
-  id: number;
-  student: StudentProfile;
-  mentor: MentorProfile;
-  assigned_by?: User;
-  notes: string;
-  is_active: boolean;
-  assigned_at: string;
-}
-
 // ── Message ───────────────────────────────────
 
 export interface Message {
@@ -278,7 +266,6 @@ export interface MarketplaceUser {
   profile_picture?: string;
   tags: string[];
   skills: string[];
-  is_assigned: boolean;
   profile_completeness: number;
   messaging_status: MessagingStatus;
   // Mentor-specific new fields

@@ -4,19 +4,12 @@ from . import api_views
 urlpatterns = [
     # Profiles
     path('student/profile/',          api_views.student_profile_me,         name='api_student_profile'),
-    path('student/mentor/',           api_views.student_my_mentor,          name='api_student_my_mentor'),
     path('mentor/profile/',           api_views.mentor_profile_me,          name='api_mentor_profile'),
     path('mentor/pending/',           api_views.mentor_pending_feed,        name='api_mentor_pending'),
-    path('mentor/students/',          api_views.mentor_students,            name='api_mentor_students'),
-    path('mentor/students/<int:student_id>/', api_views.mentor_student_detail, name='api_mentor_student_detail'),
     path('mentor/analytics/',         api_views.mentor_analytics,           name='api_mentor_analytics'),
     path('mentor/analytics/trend/',   api_views.mentor_analytics_trend,     name='api_mentor_analytics_trend'),
     path('mentor/review-queue/',      api_views.mentor_review_queue,        name='api_mentor_review_queue'),
     path('mentor/upcoming-deadlines/', api_views.mentor_upcoming_deadlines,  name='api_mentor_upcoming_deadlines'),
-
-    # Assignments
-    path('assignments/',              api_views.assignment_list,            name='api_assignment_list'),
-    path('assignments/<int:pk>/',     api_views.assignment_detail,          name='api_assignment_detail'),
 
     # Student task submissions
     path('my-task-submissions/',      api_views.student_task_submissions,   name='api_student_task_submissions'),

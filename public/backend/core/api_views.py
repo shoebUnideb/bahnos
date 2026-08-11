@@ -12,7 +12,7 @@ from rest_framework import status
 
 from accounts.models import CustomUser
 from .models import (
-    StudentProfile, MentorProfile, Assignment, Message, Workspace, WorkspaceMembership, WorkspaceResource,
+    StudentProfile, MentorProfile, Message, Workspace, WorkspaceMembership, WorkspaceResource,
     Notification, ContactRequest, Block, Post, PostReaction, PostComment,
     MentorAvailabilitySlot, Session, MentorRating, PostBookmark, ProfileView,
     WorkspaceChatMessage, PersonalTask, WorkspaceEvent,
@@ -24,7 +24,7 @@ from .models import (
     Project, CanvasFolder, Canvas, NodeStatus,
 )
 from .serializers import (
-    AssignmentSerializer, MessageSerializer,
+    MessageSerializer,
     WorkspaceSerializer, WorkspaceMembershipSerializer, WorkspaceResourceSerializer,
     PersonalTaskSerializer, WorkspaceEventSerializer,
     WorkspaceOnboardingQuestionSerializer, WorkspaceOnboardingAnswerSerializer,
@@ -75,21 +75,6 @@ def mentor_profile_me(request):
 
 @api_view(['GET'])
 @permission_classes([IsAuthenticated])
-def student_my_mentor(request):
-    if request.user.role != 'student':
-        return Response({'detail': 'Forbidden.'}, status=403)
-    sp = _student_profile(request.user)
-    if not sp:
-        return Response(None)
-    try:
-        assignment = Assignment.objects.select_related('mentor__user').get(student=sp, is_active=True)
-        return Response(MentorProfileSerializer(assignment.mentor, context={'request': request}).data)
-    except Assignment.DoesNotExist:
-        return Response(None)
-
-
-@api_view(['GET'])
-@permission_classes([IsAuthenticated])
 def mentor_pending_feed(request):
     """Return pending workspace join requests for the logged-in mentor."""
     if request.user.role != 'mentor':
@@ -123,31 +108,6 @@ def mentor_pending_feed(request):
 
 @api_view(['GET'])
 @permission_classes([IsAuthenticated])
-def mentor_students(request):
-    """Return all students assigned to the logged-in mentor."""
-    if request.user.role != 'mentor':
-        return Response({'detail': 'Forbidden.'}, status=status.HTTP_403_FORBIDDEN)
-    mentor_profile, _ = MentorProfile.objects.get_or_create(user=request.user)
-    assignments = Assignment.objects.filter(mentor=mentor_profile, is_active=True).select_related('student__user')
-    students = [a.student for a in assignments]
-    return Response(StudentProfileSerializer(students, many=True, context={'request': request}).data)
-
-
-@api_view(['GET'])
-@permission_classes([IsAuthenticated])
-def mentor_student_detail(request, student_id):
-    """Mentor views a specific assigned student."""
-    if request.user.role != 'mentor':
-        return Response({'detail': 'Forbidden.'}, status=status.HTTP_403_FORBIDDEN)
-    mentor_profile, _ = MentorProfile.objects.get_or_create(user=request.user)
-    student_profile = get_object_or_404(StudentProfile, pk=student_id)
-    if not Assignment.objects.filter(mentor=mentor_profile, student=student_profile, is_active=True).exists():
-        return Response({'detail': 'Not your assigned student.'}, status=status.HTTP_403_FORBIDDEN)
-    return Response(StudentProfileSerializer(student_profile, context={'request': request}).data)
-
-
-@api_view(['GET'])
-@permission_classes([IsAuthenticated])
 def public_profile(request, user_id):
     """View any user's full profile."""
     viewer = request.user
@@ -177,54 +137,6 @@ def public_profile(request, user_id):
         return Response({'detail': 'No profile available for this user.'}, status=404)
 
 
-# ── Assignments ────────────────────────────────
-
-@api_view(['GET', 'POST'])
-@permission_classes([IsAuthenticated])
-def assignment_list(request):
-    if request.user.role != 'superadmin':
-        return Response({'detail': 'Forbidden.'}, status=status.HTTP_403_FORBIDDEN)
-    if request.method == 'GET':
-        qs = Assignment.objects.select_related(
-            'student__user', 'mentor__user', 'assigned_by'
-        ).all()
-        return Response(AssignmentSerializer(qs, many=True, context={'request': request}).data)
-    # POST: create new assignment — frontend sends User IDs, not Profile PKs
-    data = request.data
-    try:
-        student_profile = StudentProfile.objects.get(user_id=data.get('student_id'))
-    except StudentProfile.DoesNotExist:
-        return Response({'detail': 'Student profile not found for that user.'}, status=status.HTTP_400_BAD_REQUEST)
-    try:
-        mentor_profile = MentorProfile.objects.get(user_id=data.get('mentor_id'))
-    except MentorProfile.DoesNotExist:
-        return Response({'detail': 'Mentor profile not found for that user.'}, status=status.HTTP_400_BAD_REQUEST)
-    assignment = Assignment.objects.create(
-        student=student_profile,
-        mentor=mentor_profile,
-        assigned_by=request.user,
-        notes=data.get('notes', ''),
-    )
-    return Response(AssignmentSerializer(assignment, context={'request': request}).data, status=status.HTTP_201_CREATED)
-
-
-@api_view(['PATCH', 'DELETE'])
-@permission_classes([IsAuthenticated])
-def assignment_detail(request, pk):
-    if request.user.role != 'superadmin':
-        return Response({'detail': 'Forbidden.'}, status=status.HTTP_403_FORBIDDEN)
-    assignment = get_object_or_404(Assignment, pk=pk)
-    if request.method == 'PATCH':
-        serializer = AssignmentSerializer(assignment, data=request.data, partial=True, context={'request': request})
-        serializer.is_valid(raise_exception=True)
-        serializer.save()
-        return Response(serializer.data)
-    # DELETE → deactivate
-    assignment.is_active = False
-    assignment.save()
-    return Response({'detail': 'Deactivated.'})
-
-
 # ── Marketplace ────────────────────────────────
 
 def _split_tags(value):
@@ -239,23 +151,6 @@ def _split_tags(value):
 def marketplace_users(request):
     """Return all approved mentors and students for the marketplace (excludes current user)."""
     user = request.user
-
-    # Collect IDs of users assigned to (or from) the current user
-    assigned_ids = set()
-    if user.role == 'student':
-        sp = StudentProfile.objects.filter(user=user).first()
-        if sp:
-            assigned_ids = set(
-                Assignment.objects.filter(student=sp, is_active=True)
-                .values_list('mentor__user_id', flat=True)
-            )
-    elif user.role == 'mentor':
-        mp = MentorProfile.objects.filter(user=user).first()
-        if mp:
-            assigned_ids = set(
-                Assignment.objects.filter(mentor=mp, is_active=True)
-                .values_list('student__user_id', flat=True)
-            )
 
     # Pre-fetch contact requests involving the current user
     crs = ContactRequest.objects.filter(
@@ -302,7 +197,6 @@ def marketplace_users(request):
             'university': '',
             'field_of_study': '',
             'career_stage': '',
-            'is_assigned': u.id in assigned_ids,
             'profile_completeness': round(filled / 5 * 100),
             'messaging_status': messaging_status(u),
             'domain': p.domain or '',
@@ -339,7 +233,6 @@ def marketplace_users(request):
             'profile_picture': pic,
             'tags': fos_tags,
             'skills': skills,
-            'is_assigned': u.id in assigned_ids,
             'profile_completeness': round(filled / 6 * 100),
             'messaging_status': messaging_status(u),
         })

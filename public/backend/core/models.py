@@ -134,44 +134,6 @@ class MentorProfile(models.Model):
 
 
 # ---------------------------------------------------------------------------
-# 3. Assignment  (student ↔ mentor, created by superadmin)
-# ---------------------------------------------------------------------------
-
-class Assignment(models.Model):
-    student = models.OneToOneField(
-        StudentProfile,
-        on_delete=models.CASCADE,
-        related_name='assignment',
-    )
-    mentor = models.ForeignKey(
-        MentorProfile,
-        on_delete=models.SET_NULL,
-        null=True,
-        related_name='assignments',
-    )
-    assigned_by = models.ForeignKey(
-        settings.AUTH_USER_MODEL,
-        on_delete=models.SET_NULL,
-        null=True,
-        related_name='assignments_made',
-        limit_choices_to={'role': 'superadmin'},
-    )
-    notes = models.TextField(blank=True)
-    is_active = models.BooleanField(default=True)
-    assigned_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
-
-    def __str__(self):
-        mentor_name = self.mentor.user.username if self.mentor else "Unassigned"
-        return f"{self.student.user.username} → {mentor_name}"
-
-    class Meta:
-        verbose_name = 'Assignment'
-        verbose_name_plural = 'Assignments'
-        ordering = ['-assigned_at']
-
-
-# ---------------------------------------------------------------------------
 # 4. Message  (mentor ↔ superadmin direct chat)
 # ---------------------------------------------------------------------------
 

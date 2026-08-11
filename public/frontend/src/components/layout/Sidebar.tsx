@@ -1,7 +1,7 @@
 import { useRef, useState, useEffect } from 'react';
 import { NavLink, useNavigate, useLocation } from 'react-router-dom';
 import {
-  LayoutDashboard, Users, ClipboardList,
+  LayoutDashboard, Users,
   MessageSquare, Settings, Store, LayoutGrid, Newspaper, ChevronRight, X,
   ChevronLeft,
 } from 'lucide-react';
@@ -25,7 +25,6 @@ const NAV_ITEMS: Record<Role, NavItem[]> = {
   ],
   mentor: [
     { label: 'Dashboard',   to: '/mentor/dashboard', icon: <LayoutDashboard size={16} /> },
-    { label: 'My Students', to: '/mentor/students',  icon: <Users size={16} /> },
     { label: 'Feed',        to: '/feed',             icon: <Newspaper size={16} /> },
     { label: 'Workspaces',  to: '/workspaces',       icon: <LayoutGrid size={16} /> },
     { label: 'Messages',    to: '/mentor/messages',  icon: <MessageSquare size={16} /> },
@@ -34,7 +33,6 @@ const NAV_ITEMS: Record<Role, NavItem[]> = {
   superadmin: [
     { label: 'Dashboard',    to: '/admin/dashboard',    icon: <LayoutDashboard size={16} /> },
     { label: 'Users',        to: '/admin/users',        icon: <Users size={16} /> },
-    { label: 'Assignments',  to: '/admin/assignments',  icon: <ClipboardList size={16} /> },
     { label: 'Feed',         to: '/feed',               icon: <Newspaper size={16} /> },
     { label: 'Workspaces',   to: '/workspaces',         icon: <LayoutGrid size={16} /> },
     { label: 'Messages',     to: '/admin/messages',     icon: <MessageSquare size={16} /> },

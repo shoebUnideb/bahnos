@@ -1,11 +1,12 @@
 import { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import {
-  Bell, ChevronDown, LogOut, User, Search,
+  Bell, ChevronDown, ChevronLeft, ChevronRight, LogOut, User, Search,
   CheckSquare, CheckCircle2, ClipboardList, UserPlus, XCircle,
   MessageSquare, Newspaper, Calendar, Clock, Settings, X,
   Trash2, Users, AtSign,
 } from 'lucide-react';
+import { useNavHistory } from '../../context/NavHistoryContext';
 import { useAuth } from '../../context/AuthContext';
 import apiClient from '../../api/apiClient';
 import { relativeTime } from '../../utils/time';
@@ -22,7 +23,6 @@ interface Notif {
   created_at: string;
 }
 
-// ── Notification type → icon + colour ────────────────────────────────────────
 const NOTIF_META: Record<string, { icon: React.ReactNode; bg: string }> = {
   step_submitted:       { icon: <CheckSquare   size={15} />, bg: 'bg-primary-500' },
   step_reviewed:        { icon: <CheckCircle2  size={15} />, bg: 'bg-emerald-500' },
@@ -45,12 +45,10 @@ function stripHtml(html: string): string {
   return html.replace(/<[^>]*>/g, '').replace(/&[^;]+;/g, ' ').replace(/\s+/g, ' ').trim();
 }
 
-// ── Page context label ────────────────────────────────────────────────────────
 function getPageLabel(pathname: string): string {
   if (/^\/(student|mentor|admin)\/dashboard/.test(pathname)) return 'Dashboard';
   if (pathname.startsWith('/mentor/students'))               return 'Students';
   if (pathname.startsWith('/admin/users'))                   return 'Users';
-  if (pathname.startsWith('/admin/assignments'))             return 'Assignments';
   if (pathname.startsWith('/admin/settings'))                return 'Settings';
   if (/\/profile/.test(pathname))                            return 'My Profile';
   if (/messages/.test(pathname))                             return 'Messages';
@@ -65,6 +63,7 @@ export default function Topbar() {
   const { user, logout } = useAuth();
   const navigate  = useNavigate();
   const location  = useLocation();
+  const { canGoBack, canGoForward, backPath, forwardPath, goBack, goForward } = useNavHistory();
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [notifOpen, setNotifOpen]       = useState(false);
   const [notifs, setNotifs]             = useState<Notif[]>([]);
@@ -75,7 +74,7 @@ export default function Topbar() {
   const notifRef    = useRef<HTMLDivElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
-  const pageLabel = getPageLabel(location.pathname);
+  const _pageLabel = getPageLabel(location.pathname); void _pageLabel;
 
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
@@ -175,41 +174,60 @@ export default function Topbar() {
 
   return (
     <>
-      <header className="fixed top-0 left-0 right-0 z-30 h-10 bg-white border-b border-gray-200 flex items-center px-4 gap-3">
+      <header className="fixed top-0 left-0 right-0 z-30 h-10 bg-gray-100 border-b border-gray-200 flex items-center px-4">
 
-        {/* Brand + page context */}
-        <Link to={homeRoute} className="hidden sm:flex items-center gap-2.5 shrink-0 self-stretch py-1">
-          <div className="h-full flex items-center px-1.5">
-            <img src="/gile.png" alt="GILE Foundation" className="h-full w-auto" />
-          </div>
-          <span className="text-[15px] font-bold text-gray-900 tracking-tight">GILE Foundation</span>
-        </Link>
-        {pageLabel && (
-          <>
-            <span className="text-gray-300 text-[13px] select-none hidden sm:block">|</span>
-            <span className="text-[12.5px] text-gray-500 hidden sm:block">{pageLabel}</span>
-          </>
-        )}
+        {/* ── LEFT: Brand ───────────────────────────────── */}
+        <div className="flex items-center shrink-0 self-stretch py-1">
+          <Link to={homeRoute} className="flex items-center gap-2 self-stretch">
+            <div className="h-full flex items-center px-1">
+              <img src="/gile.png" alt="GILE Foundation" className="h-full w-auto" />
+            </div>
+            <span className="hidden sm:inline text-[15px] font-bold text-gray-900 tracking-tight whitespace-nowrap">GILE Foundation</span>
+          </Link>
+        </div>
 
-        <div className="flex-1" />
-
-        {/* Right controls */}
-        <div className="flex items-center gap-0.5">
-
-          {/* Search */}
+        {/* ── CENTER: Nav arrows + Search ───────────────── */}
+        <div className="flex-1 md:flex-none md:absolute md:left-1/2 md:-translate-x-1/2 pointer-events-none flex items-center gap-1 mx-2 md:mx-0">
+          <button
+            onClick={goBack}
+            disabled={!canGoBack}
+            title={canGoBack && backPath ? `Back · ${getPageLabel(backPath) || backPath}` : 'Back'}
+            className={`pointer-events-auto p-1.5 rounded-md transition-colors ${
+              canGoBack
+                ? 'text-gray-500 hover:bg-gray-200 hover:text-gray-900'
+                : 'text-gray-300 cursor-not-allowed'
+            }`}
+          >
+            <ChevronLeft size={15} />
+          </button>
+          <button
+            onClick={goForward}
+            disabled={!canGoForward}
+            title={canGoForward && forwardPath ? `Forward · ${getPageLabel(forwardPath) || forwardPath}` : 'Forward'}
+            className={`pointer-events-auto p-1.5 rounded-md transition-colors mr-1 ${
+              canGoForward
+                ? 'text-gray-500 hover:bg-gray-200 hover:text-gray-900'
+                : 'text-gray-300 cursor-not-allowed'
+            }`}
+          >
+            <ChevronRight size={15} />
+          </button>
           <button
             onClick={() => setSearchOpen(true)}
-            className="flex items-center gap-2 px-3 py-1 text-[12px] text-gray-500 border border-gray-200 rounded-md hover:border-gray-400 hover:text-gray-800 transition-colors w-[160px] md:w-[220px]"
+            className="pointer-events-auto flex items-center gap-2 px-3 py-1 text-[12px] text-gray-500 border border-gray-300 rounded-md hover:border-gray-400 hover:text-gray-800 transition-colors w-[224px] sm:w-[360px] md:w-[480px] lg:w-[660px] bg-white shadow-sm ring-1 ring-white"
           >
-            <Search size={12} className="shrink-0" />
-            <span className="flex-1 text-left hidden md:block">Search pages...</span>
-            <kbd className="hidden md:inline text-[10px] bg-gray-100 text-gray-500 px-1 rounded font-mono leading-4">⌘K</kbd>
+            <Search size={13} className="shrink-0 md:w-3 md:h-3" />
+            <span className="flex-1 text-left">Search here...</span>
+            <kbd className="hidden sm:inline text-[10px] bg-gray-100 text-gray-500 px-1 rounded font-mono leading-4">⌘K</kbd>
           </button>
+        </div>
 
-          {/* Apps switcher */}
+        {/* ── RIGHT: Controls ───────────────────────────── */}
+        <div className="flex items-center gap-0.5 shrink-0 md:ml-auto">
+
           <AppSwitcher variant="light" />
 
-          {/* ── Bell + notification panel ─────────────────────── */}
+          {/* Bell */}
           <div ref={notifRef} className="relative">
             <button
               onClick={handleBellClick}
@@ -225,8 +243,6 @@ export default function Topbar() {
 
             {notifOpen && (
               <div className="absolute right-0 top-full mt-2 w-[400px] bg-white rounded-2xl shadow-2xl border border-gray-100 z-50 overflow-hidden">
-
-                {/* Panel header */}
                 <div className="px-5 pt-4 pb-3 flex items-center justify-between border-b border-gray-100">
                   <p className="text-[15px] font-bold text-gray-900">Notifications</p>
                   <div className="flex items-center gap-2">
@@ -248,7 +264,6 @@ export default function Topbar() {
                   </div>
                 </div>
 
-                {/* Items */}
                 <div className="max-h-[440px] overflow-y-auto">
                   {notifs.length === 0 ? (
                     <div className="flex flex-col items-center justify-center py-14 px-6 text-center">
@@ -256,9 +271,7 @@ export default function Topbar() {
                         <Bell size={22} className="text-gray-300" />
                       </div>
                       <p className="text-[13.5px] font-semibold text-gray-700">You're all caught up</p>
-                      <p className="text-[12px] text-gray-400 mt-1 leading-relaxed">
-                        New activity will appear here
-                      </p>
+                      <p className="text-[12px] text-gray-400 mt-1 leading-relaxed">New activity will appear here</p>
                     </div>
                   ) : notifs.map(n => {
                     const meta      = NOTIF_META[n.type] ?? DEFAULT_NOTIF_META;
@@ -267,17 +280,13 @@ export default function Topbar() {
                       <div
                         key={n.id}
                         className={[
-                          'relative flex items-start gap-3.5 px-5 py-3.5 group',
-                          'hover:bg-gray-50 transition-colors',
+                          'relative flex items-start gap-3.5 px-5 py-3.5 group hover:bg-gray-50 transition-colors',
                           !n.is_read ? 'bg-primary-50/40' : '',
                         ].join(' ')}
                       >
-                        {/* Unread dot */}
                         {!n.is_read && (
                           <span className="absolute left-2 top-1/2 -translate-y-1/2 w-1.5 h-1.5 rounded-full bg-primary-500 shrink-0" />
                         )}
-
-                        {/* Clickable area */}
                         <button
                           onClick={() => { setNotifOpen(false); if (n.link) navigate(n.link); }}
                           className="flex items-start gap-3.5 flex-1 min-w-0 text-left"
@@ -286,21 +295,13 @@ export default function Topbar() {
                             {meta.icon}
                           </div>
                           <div className="flex-1 min-w-0 pt-0.5">
-                            <p className="text-[13px] font-semibold text-gray-800 leading-snug line-clamp-2">
-                              {n.title}
-                            </p>
+                            <p className="text-[13px] font-semibold text-gray-800 leading-snug line-clamp-2">{n.title}</p>
                             {cleanBody && (
-                              <p className="text-[12px] text-gray-500 mt-0.5 line-clamp-2 leading-snug">
-                                {cleanBody}
-                              </p>
+                              <p className="text-[12px] text-gray-500 mt-0.5 line-clamp-2 leading-snug">{cleanBody}</p>
                             )}
-                            <p className="text-[11px] text-gray-400 mt-1.5 font-medium">
-                              {relativeTime(n.created_at)}
-                            </p>
+                            <p className="text-[11px] text-gray-400 mt-1.5 font-medium">{relativeTime(n.created_at)}</p>
                           </div>
                         </button>
-
-                        {/* Delete button — visible on hover */}
                         <button
                           onClick={e => deleteNotif(e, n.id)}
                           className="shrink-0 mt-0.5 p-1 rounded-md text-gray-300 hover:text-red-500 hover:bg-red-50 opacity-0 group-hover:opacity-100 transition-all"
@@ -313,7 +314,6 @@ export default function Topbar() {
                   })}
                 </div>
 
-                {/* Footer — see all */}
                 <div className="border-t border-gray-100 px-5 py-3">
                   <Link
                     to="/notifications"
@@ -323,23 +323,18 @@ export default function Topbar() {
                     See all notifications →
                   </Link>
                 </div>
-
               </div>
             )}
           </div>
 
-          {/* ── User dropdown ─────────────────────────────────── */}
+          {/* User dropdown */}
           <div ref={dropdownRef} className="relative">
             <button
               onClick={() => { setDropdownOpen(p => !p); setNotifOpen(false); }}
               className="flex items-center gap-1 pl-1 pr-1.5 py-1 rounded-md hover:bg-gray-100 transition-colors"
             >
               {user?.profile_picture ? (
-                <img
-                  src={user.profile_picture}
-                  alt={displayName}
-                  className="w-7 h-7 rounded-md object-cover"
-                />
+                <img src={user.profile_picture} alt={displayName} className="w-7 h-7 rounded-md object-cover" />
               ) : (
                 <div className="w-7 h-7 rounded-md bg-primary-600 text-white text-[10px] font-bold flex items-center justify-center">
                   {initials}
@@ -360,7 +355,7 @@ export default function Topbar() {
                   )}
                   <div className="min-w-0">
                     <p className="text-[12px] font-semibold text-gray-800 truncate">{displayName}</p>
-                    <p className="text-[11px] text-gray-400 capitalize">@{user?.username}</p>
+                    <p className="text-[11px] text-gray-400">@{user?.username}</p>
                   </div>
                 </div>
                 <Link
