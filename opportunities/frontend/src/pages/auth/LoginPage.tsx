@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useState, useEffect, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   Eye, EyeOff, ArrowRight,
@@ -57,10 +57,11 @@ export default function LoginPage() {
     }
   };
 
-  if (user) {
-    navigate(ROLE_HOME[user.role], { replace: true });
-    return null;
-  }
+  useEffect(() => {
+    if (user) navigate(ROLE_HOME[user.role], { replace: true });
+  }, [user]);
+
+  if (user) return null;
 
   return (
     <>
