@@ -1,0 +1,194 @@
+
+> gile-internal-portal@1.0.0 dev
+> vite
+
+
+  VITE v6.4.3  ready in 979 ms
+
+  ➜  Local:   http://localhost:5174/
+  ➜  Network: use --host to expose
+10:25:13 AM [vite] (client) hmr update /src/internal/pages/OrgMembers.tsx, /src/index.css
+10:25:13 AM [vite] (client) page reload src/i18n/index.ts
+10:25:13 AM [vite] (client) page reload src/i18n/locales/de.json
+10:25:13 AM [vite] (client) page reload src/i18n/locales/en.json
+10:25:13 AM [vite] (client) page reload src/i18n/locales/hu.json
+10:25:13 AM [vite] (client) hmr update /src/internal/layout/LanguageSwitcher.tsx, /src/index.css
+10:25:13 AM [vite] (client) page reload index.html
+10:25:13 AM [vite] (client) hmr update /src/internal/AppSwitcher.tsx, /src/index.css
+10:25:13 AM [vite] (client) hmr update /src/internal/components/ConfirmDialog.tsx, /src/index.css
+10:25:13 AM [vite] (client) hmr update /src/internal/components/OrgFooter.tsx, /src/index.css
+10:25:13 AM [vite] (client) hmr update /src/internal/components/OrgNotificationBell.tsx, /src/index.css
+10:25:13 AM [vite] (client) hmr update /src/internal/components/PageHelp.tsx, /src/index.css
+10:25:13 AM [vite] (client) hmr update /src/internal/layout/OrgSidebar.tsx, /src/index.css
+10:25:13 AM [vite] (client) hmr update /src/internal/layout/OrgTopbar.tsx, /src/index.css
+10:25:13 AM [vite] (client) hmr update /src/internal/pages/OrgAdminGuide.tsx, /src/index.css
+10:25:13 AM [vite] (client) page reload src/internal/pages/OrgAgreements.tsx
+10:25:13 AM [vite] (client) hmr update /src/internal/pages/OrgAnalytics.tsx, /src/index.css
+10:25:13 AM [vite] (client) page reload src/internal/pages/OrgAudit.tsx
+10:25:13 AM [vite] (client) hmr update /src/internal/pages/OrgChat.tsx, /src/index.css
+10:25:13 AM [vite] (client) page reload src/internal/pages/OrgCheckins.tsx
+10:25:13 AM [vite] (client) page reload src/internal/pages/OrgComingSoon.tsx
+10:25:13 AM [vite] (client) hmr update /src/internal/pages/OrgContributions.tsx, /src/index.css
+10:25:13 AM [vite] (client) hmr update /src/internal/pages/OrgDashboard.tsx, /src/index.css
+10:25:13 AM [vite] (client) hmr update /src/internal/pages/OrgDepartments.tsx, /src/index.css
+10:25:13 AM [vite] (client) hmr update /src/internal/pages/OrgDirectory.tsx, /src/index.css
+10:25:13 AM [vite] (client) hmr update /src/internal/pages/OrgDocTemplates.tsx, /src/index.css
+10:25:13 AM [vite] (client) hmr update /src/internal/pages/OrgDocuments.tsx, /src/index.css
+10:25:13 AM [vite] (client) hmr update /src/internal/pages/OrgEvents.tsx, /src/index.css
+10:25:13 AM [vite] (client) hmr update /src/internal/pages/OrgForms.tsx, /src/index.css
+10:25:13 AM [vite] (client) page reload src/internal/pages/OrgHelp.tsx
+10:25:13 AM [vite] (client) hmr update /src/internal/pages/OrgLearning.tsx, /src/index.css
+10:25:13 AM [vite] (client) hmr update /src/internal/pages/OrgMemberFingerprint.tsx, /src/index.css
+10:25:13 AM [vite] (client) page reload src/internal/pages/OrgMemberSettings.tsx
+10:25:14 AM [vite] (client) hmr update /src/internal/pages/OrgMembers.tsx, /src/index.css
+10:25:14 AM [vite] (client) hmr update /src/internal/pages/OrgMyForms.tsx, /src/index.css
+10:25:14 AM [vite] (client) hmr update /src/internal/pages/OrgMyOnboarding.tsx, /src/index.css
+10:25:14 AM [vite] (client) hmr update /src/internal/pages/OrgOnboardingMgmt.tsx, /src/index.css
+10:25:14 AM [vite] (client) page reload src/internal/pages/OrgPerformance.tsx
+10:25:14 AM [vite] (client) hmr update /src/internal/pages/OrgProfilePage.tsx, /src/index.css
+10:25:14 AM [vite] (client) hmr update /src/internal/pages/OrgRecruitment.tsx, /src/index.css
+10:25:14 AM [vite] (client) hmr update /src/internal/pages/OrgRoles.tsx, /src/index.css
+10:25:14 AM [vite] (client) page reload src/internal/pages/OrgSettings.tsx
+10:25:14 AM [vite] (client) hmr update /src/internal/pages/OrgTaskTemplates.tsx, /src/index.css
+10:25:14 AM [vite] (client) hmr update /src/internal/pages/OrgTemplateHub.tsx, /src/index.css
+10:25:14 AM [vite] (client) hmr update /src/internal/pages/OrgTraining.tsx, /src/index.css
+10:25:14 AM [vite] (client) page reload src/main.tsx
+10:25:14 AM [vite] (client) hmr update /src/pages/auth/LoginPage.tsx, /src/index.css
+11:40:00 AM [vite] (client) page reload index.html
+11:40:00 AM [vite] (client) page reload src/i18n/index.ts
+11:40:00 AM [vite] (client) page reload src/i18n/locales/de.json
+11:40:00 AM [vite] (client) page reload src/i18n/locales/en.json
+11:40:00 AM [vite] (client) page reload src/i18n/locales/hu.json
+11:40:00 AM [vite] (client) hmr update /src/internal/AppSwitcher.tsx, /src/index.css
+11:40:00 AM [vite] (client) hmr update /src/internal/components/ConfirmDialog.tsx, /src/index.css
+11:40:00 AM [vite] (client) hmr update /src/internal/components/OrgFooter.tsx, /src/index.css
+11:40:00 AM [vite] (client) hmr update /src/internal/components/OrgNotificationBell.tsx, /src/index.css
+11:40:00 AM [vite] (client) hmr update /src/internal/components/PageHelp.tsx, /src/index.css
+11:40:00 AM [vite] (client) hmr update /src/internal/layout/OrgSidebar.tsx, /src/index.css
+11:40:00 AM [vite] (client) hmr update /src/internal/layout/LanguageSwitcher.tsx, /src/index.css
+11:40:00 AM [vite] (client) hmr update /src/internal/layout/OrgTopbar.tsx, /src/index.css
+11:40:00 AM [vite] (client) hmr update /src/internal/pages/OrgAdminGuide.tsx, /src/index.css
+11:40:00 AM [vite] (client) page reload src/internal/pages/OrgAgreements.tsx
+11:40:00 AM [vite] (client) hmr update /src/internal/pages/OrgAnalytics.tsx, /src/index.css
+11:40:00 AM [vite] (client) page reload src/internal/pages/OrgAudit.tsx
+11:40:00 AM [vite] (client) hmr update /src/internal/pages/OrgChat.tsx, /src/index.css
+11:40:00 AM [vite] (client) page reload src/internal/pages/OrgCheckins.tsx
+11:40:00 AM [vite] (client) page reload src/internal/pages/OrgComingSoon.tsx
+11:40:00 AM [vite] (client) hmr update /src/internal/pages/OrgContributions.tsx, /src/index.css
+11:40:00 AM [vite] (client) hmr update /src/internal/pages/OrgDashboard.tsx, /src/index.css
+11:40:00 AM [vite] (client) hmr update /src/internal/pages/OrgDepartments.tsx, /src/index.css
+11:40:00 AM [vite] (client) hmr update /src/internal/pages/OrgDirectory.tsx, /src/index.css
+11:40:00 AM [vite] (client) hmr update /src/internal/pages/OrgDocTemplates.tsx, /src/index.css
+11:40:00 AM [vite] (client) hmr update /src/internal/pages/OrgDocuments.tsx, /src/index.css
+11:40:00 AM [vite] (client) hmr update /src/internal/pages/OrgEvents.tsx, /src/index.css
+11:40:00 AM [vite] (client) hmr update /src/internal/pages/OrgForms.tsx, /src/index.css
+11:40:00 AM [vite] (client) page reload src/internal/pages/OrgHelp.tsx
+11:40:00 AM [vite] (client) hmr update /src/internal/pages/OrgLearning.tsx, /src/index.css
+11:40:00 AM [vite] (client) hmr update /src/internal/pages/OrgMemberFingerprint.tsx, /src/index.css
+11:40:00 AM [vite] (client) page reload src/internal/pages/OrgMemberSettings.tsx
+11:40:00 AM [vite] (client) hmr update /src/internal/pages/OrgMembers.tsx, /src/index.css
+11:40:00 AM [vite] (client) hmr update /src/internal/pages/OrgMyForms.tsx, /src/index.css
+11:40:00 AM [vite] (client) hmr update /src/internal/pages/OrgMyOnboarding.tsx, /src/index.css
+11:40:00 AM [vite] (client) hmr update /src/internal/pages/OrgOnboardingMgmt.tsx, /src/index.css
+11:40:00 AM [vite] (client) page reload src/internal/pages/OrgPerformance.tsx
+11:40:00 AM [vite] (client) hmr update /src/internal/pages/OrgProfilePage.tsx, /src/index.css
+11:40:00 AM [vite] (client) hmr update /src/internal/pages/OrgRecruitment.tsx, /src/index.css
+11:40:00 AM [vite] (client) hmr update /src/internal/pages/OrgRoles.tsx, /src/index.css
+11:40:00 AM [vite] (client) page reload src/internal/pages/OrgSettings.tsx
+11:40:00 AM [vite] (client) hmr update /src/internal/pages/OrgTaskTemplates.tsx, /src/index.css
+11:40:00 AM [vite] (client) hmr update /src/internal/pages/OrgTemplateHub.tsx, /src/index.css
+11:40:00 AM [vite] (client) hmr update /src/internal/pages/OrgTraining.tsx, /src/index.css
+11:40:00 AM [vite] (client) page reload src/main.tsx
+11:40:00 AM [vite] (client) hmr update /src/pages/auth/LoginPage.tsx, /src/index.css
+11:13:20 AM [vite] (client) page reload src/i18n/index.ts
+11:13:20 AM [vite] (client) page reload src/i18n/locales/de.json
+11:13:20 AM [vite] (client) page reload src/i18n/locales/en.json
+11:13:20 AM [vite] (client) page reload src/i18n/locales/hu.json
+11:13:20 AM [vite] (client) hmr update /src/internal/layout/LanguageSwitcher.tsx, /src/index.css
+11:13:20 AM [vite] (client) page reload index.html
+11:13:20 AM [vite] (client) hmr update /src/internal/AppSwitcher.tsx, /src/index.css
+11:13:20 AM [vite] (client) hmr update /src/internal/components/ConfirmDialog.tsx, /src/index.css
+11:13:20 AM [vite] (client) hmr update /src/internal/components/OrgFooter.tsx, /src/index.css
+11:13:20 AM [vite] (client) hmr update /src/internal/components/OrgNotificationBell.tsx, /src/index.css
+11:13:20 AM [vite] (client) hmr update /src/internal/components/PageHelp.tsx, /src/index.css
+11:13:20 AM [vite] (client) hmr update /src/internal/layout/OrgSidebar.tsx, /src/index.css
+11:13:20 AM [vite] (client) hmr update /src/internal/layout/OrgTopbar.tsx, /src/index.css
+11:13:20 AM [vite] (client) hmr update /src/internal/pages/OrgAdminGuide.tsx, /src/index.css
+11:13:20 AM [vite] (client) page reload src/internal/pages/OrgAgreements.tsx
+11:13:20 AM [vite] (client) hmr update /src/internal/pages/OrgAnalytics.tsx, /src/index.css
+11:13:20 AM [vite] (client) page reload src/internal/pages/OrgAudit.tsx
+11:13:20 AM [vite] (client) hmr update /src/internal/pages/OrgChat.tsx, /src/index.css
+11:13:20 AM [vite] (client) page reload src/internal/pages/OrgCheckins.tsx
+11:13:20 AM [vite] (client) page reload src/internal/pages/OrgComingSoon.tsx
+11:13:20 AM [vite] (client) hmr update /src/internal/pages/OrgContributions.tsx, /src/index.css
+11:13:20 AM [vite] (client) hmr update /src/internal/pages/OrgDashboard.tsx, /src/index.css
+11:13:20 AM [vite] (client) hmr update /src/internal/pages/OrgDepartments.tsx, /src/index.css
+11:13:20 AM [vite] (client) hmr update /src/internal/pages/OrgDirectory.tsx, /src/index.css
+11:13:20 AM [vite] (client) hmr update /src/internal/pages/OrgDocTemplates.tsx, /src/index.css
+11:13:20 AM [vite] (client) hmr update /src/internal/pages/OrgDocuments.tsx, /src/index.css
+11:13:20 AM [vite] (client) hmr update /src/internal/pages/OrgEvents.tsx, /src/index.css
+11:13:20 AM [vite] (client) hmr update /src/internal/pages/OrgForms.tsx, /src/index.css
+11:13:20 AM [vite] (client) page reload src/internal/pages/OrgHelp.tsx
+11:13:20 AM [vite] (client) hmr update /src/internal/pages/OrgLearning.tsx, /src/index.css
+11:13:20 AM [vite] (client) hmr update /src/internal/pages/OrgMemberFingerprint.tsx, /src/index.css
+11:13:20 AM [vite] (client) page reload src/internal/pages/OrgMemberSettings.tsx
+11:13:20 AM [vite] (client) hmr update /src/internal/pages/OrgMembers.tsx, /src/index.css
+11:13:20 AM [vite] (client) hmr update /src/internal/pages/OrgMyForms.tsx, /src/index.css
+11:13:20 AM [vite] (client) hmr update /src/internal/pages/OrgMyOnboarding.tsx, /src/index.css
+11:13:20 AM [vite] (client) hmr update /src/internal/pages/OrgOnboardingMgmt.tsx, /src/index.css
+11:13:20 AM [vite] (client) page reload src/internal/pages/OrgPerformance.tsx
+11:13:20 AM [vite] (client) hmr update /src/internal/pages/OrgProfilePage.tsx, /src/index.css
+11:13:20 AM [vite] (client) hmr update /src/internal/pages/OrgRecruitment.tsx, /src/index.css
+11:13:20 AM [vite] (client) hmr update /src/internal/pages/OrgRoles.tsx, /src/index.css
+11:13:20 AM [vite] (client) page reload src/internal/pages/OrgSettings.tsx
+11:13:20 AM [vite] (client) hmr update /src/internal/pages/OrgTaskTemplates.tsx, /src/index.css
+11:13:20 AM [vite] (client) hmr update /src/internal/pages/OrgTemplateHub.tsx, /src/index.css
+11:13:20 AM [vite] (client) hmr update /src/internal/pages/OrgTraining.tsx, /src/index.css
+11:13:20 AM [vite] (client) page reload src/main.tsx
+11:13:20 AM [vite] (client) hmr update /src/pages/auth/LoginPage.tsx, /src/index.css
+11:13:28 AM [vite] (client) page reload index.html
+11:13:28 AM [vite] (client) page reload src/i18n/index.ts
+11:13:28 AM [vite] (client) page reload src/i18n/locales/en.json
+11:13:28 AM [vite] (client) page reload src/i18n/locales/de.json
+11:13:28 AM [vite] (client) page reload src/i18n/locales/hu.json
+11:13:28 AM [vite] (client) hmr update /src/internal/AppSwitcher.tsx, /src/index.css
+11:13:28 AM [vite] (client) hmr update /src/internal/components/ConfirmDialog.tsx, /src/index.css
+11:13:28 AM [vite] (client) hmr update /src/internal/components/OrgFooter.tsx, /src/index.css
+11:13:28 AM [vite] (client) hmr update /src/internal/components/OrgNotificationBell.tsx, /src/index.css
+11:13:28 AM [vite] (client) hmr update /src/internal/components/PageHelp.tsx, /src/index.css
+11:13:28 AM [vite] (client) hmr update /src/internal/layout/LanguageSwitcher.tsx, /src/index.css
+11:13:28 AM [vite] (client) hmr update /src/internal/layout/OrgSidebar.tsx, /src/index.css
+11:13:28 AM [vite] (client) hmr update /src/internal/layout/OrgTopbar.tsx, /src/index.css
+11:13:28 AM [vite] (client) hmr update /src/internal/pages/OrgAdminGuide.tsx, /src/index.css
+11:13:28 AM [vite] (client) page reload src/internal/pages/OrgAgreements.tsx
+11:13:28 AM [vite] (client) hmr update /src/internal/pages/OrgAnalytics.tsx, /src/index.css
+11:13:28 AM [vite] (client) page reload src/internal/pages/OrgAudit.tsx
+11:13:28 AM [vite] (client) hmr update /src/internal/pages/OrgChat.tsx, /src/index.css
+11:13:28 AM [vite] (client) page reload src/internal/pages/OrgCheckins.tsx
+11:13:28 AM [vite] (client) page reload src/internal/pages/OrgComingSoon.tsx
+11:13:28 AM [vite] (client) hmr update /src/internal/pages/OrgContributions.tsx, /src/index.css
+11:13:28 AM [vite] (client) hmr update /src/internal/pages/OrgDashboard.tsx, /src/index.css
+11:13:28 AM [vite] (client) hmr update /src/internal/pages/OrgDepartments.tsx, /src/index.css
+11:13:28 AM [vite] (client) hmr update /src/internal/pages/OrgDirectory.tsx, /src/index.css
+11:13:28 AM [vite] (client) hmr update /src/internal/pages/OrgDocTemplates.tsx, /src/index.css
+11:13:28 AM [vite] (client) hmr update /src/internal/pages/OrgDocuments.tsx, /src/index.css
+11:13:28 AM [vite] (client) hmr update /src/internal/pages/OrgEvents.tsx, /src/index.css
+11:13:28 AM [vite] (client) hmr update /src/internal/pages/OrgForms.tsx, /src/index.css
+11:13:28 AM [vite] (client) page reload src/internal/pages/OrgHelp.tsx
+11:13:28 AM [vite] (client) hmr update /src/internal/pages/OrgLearning.tsx, /src/index.css
+11:13:28 AM [vite] (client) hmr update /src/internal/pages/OrgMemberFingerprint.tsx, /src/index.css
+11:13:28 AM [vite] (client) page reload src/internal/pages/OrgMemberSettings.tsx
+11:13:28 AM [vite] (client) hmr update /src/internal/pages/OrgMembers.tsx, /src/index.css
+11:13:28 AM [vite] (client) hmr update /src/internal/pages/OrgMyForms.tsx, /src/index.css
+11:13:28 AM [vite] (client) hmr update /src/internal/pages/OrgMyOnboarding.tsx, /src/index.css
+11:13:28 AM [vite] (client) hmr update /src/internal/pages/OrgOnboardingMgmt.tsx, /src/index.css
+11:13:28 AM [vite] (client) page reload src/internal/pages/OrgPerformance.tsx
+11:13:28 AM [vite] (client) hmr update /src/internal/pages/OrgProfilePage.tsx, /src/index.css
+11:13:28 AM [vite] (client) hmr update /src/internal/pages/OrgRecruitment.tsx, /src/index.css
+11:13:28 AM [vite] (client) hmr update /src/internal/pages/OrgRoles.tsx, /src/index.css
+11:13:28 AM [vite] (client) page reload src/internal/pages/OrgSettings.tsx
+11:13:28 AM [vite] (client) hmr update /src/internal/pages/OrgTaskTemplates.tsx, /src/index.css
+11:13:28 AM [vite] (client) hmr update /src/internal/pages/OrgTemplateHub.tsx, /src/index.css
+11:13:28 AM [vite] (client) hmr update /src/internal/pages/OrgTraining.tsx, /src/index.css
+11:13:28 AM [vite] (client) page reload src/main.tsx
+11:13:28 AM [vite] (client) hmr update /src/pages/auth/LoginPage.tsx, /src/index.css

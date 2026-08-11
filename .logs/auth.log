@@ -1,0 +1,16 @@
+2026-08-10 05:43:55,315 INFO     Starting server at tcp:port=8001:interface=127.0.0.1
+2026-08-10 05:43:55,316 INFO     HTTP/2 support not enabled (install the http2 and tls Twisted extras)
+2026-08-10 05:43:55,316 INFO     Configuring endpoint tcp:port=8001:interface=127.0.0.1
+2026-08-10 05:43:55,316 INFO     Listening on TCP address 127.0.0.1:8001
+2026-08-10 05:49:20,173 WARNING  Bad Request: /api/auth/sso/exchange/
+2026-08-10 05:49:20,173 WARNING  Bad Request: /api/auth/sso/exchange/
+2026-08-10 06:09:16,066 WARNING  Bad Request: /api/auth/login/
+2026-08-10 07:09:46,341 WARNING  Bad Request: /api/auth/login/
+2026-08-10 07:46:27,095 WARNING  Unauthorized: /api/auth/token/refresh/
+2026-08-10 07:51:27,085 WARNING  Unauthorized: /api/auth/token/refresh/
+2026-08-10 07:51:27,087 WARNING  Unauthorized: /api/auth/token/refresh/
+2026-08-10 14:27:22,836 WARNING  Bad Request: /api/auth/login/
+2026-08-10 14:27:29,289 WARNING  Bad Request: /api/auth/login/
+2026-08-10 14:27:33,856 WARNING  Bad Request: /api/auth/login/
+2026-08-10 14:27:36,116 WARNING  Bad Request: /api/auth/login/
+2026-08-10 14:27:39,891 WARNING  Bad Request: /api/auth/login/

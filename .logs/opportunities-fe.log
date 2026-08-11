@@ -1,0 +1,168 @@
+
+> opportunities-portal@1.0.0 dev
+> vite
+
+
+  VITE v6.4.1  ready in 107 ms
+
+  ➜  Local:   http://localhost:5175/
+  ➜  Network: http://192.168.100.23:5175/
+Browserslist: browsers data (caniuse-lite) is 6 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+11:13:20 AM [vite] (client) page reload index.html
+11:13:20 AM [vite] (client) hmr update /src/App.tsx, /src/index.css
+11:13:20 AM [vite] (client) hmr update /src/index.css, /src/pages/admin/AuditLogPage.tsx, /src/pages/admin/AdminSettingsPage.tsx, /src/pages/admin/UserManagementPage.tsx, /src/pages/admin/AdminProfileEditPage.tsx
+11:13:20 AM [vite] (client) hmr update /src/index.css, /src/context/AuthContext.tsx
+11:13:20 AM [vite] (client) hmr update /src/index.css, /src/context/AuthContext.tsx, /src/pages/auth/AuthCallbackPage.tsx, /src/pages/user/UserProfilePage.tsx, /src/pages/organisation/OrganisationDashboard.tsx, /src/pages/user/UserDashboard.tsx, /src/pages/organisation/OrganisationProfilePage.tsx, /src/pages/admin/AdminDashboard.tsx, /src/pages/admin/AdminSettingsPage.tsx, /src/pages/admin/UserManagementPage.tsx, /src/pages/admin/AdminProfileEditPage.tsx, /src/pages/opportunities/OrgProfilePage.tsx, /src/pages/opportunities/ngo/NgoApplicationsPage.tsx, /src/components/feed/CreatePostModal.tsx, /src/components/feed/PostCard.tsx, /src/pages/shared/NotificationsPage.tsx, /src/pages/opportunities/OrgApplyPage.tsx, /src/pages/opportunities/PostingDetailPage.tsx, /src/pages/opportunities/OrgsPage.tsx, /src/pages/opportunities/MyApplicationsPage.tsx, /src/pages/opportunities/OrgInvitePage.tsx, /src/pages/opportunities/ngo/NgoDashboardPage.tsx, /src/pages/user/ApplyAsOrgPage.tsx, /src/pages/admin/OrgApplicationsAdminPage.tsx, /src/pages/shared/MessagesPage.tsx, /src/pages/shared/PublicProfilePage.tsx, /src/components/layout/Topbar.tsx, /src/components/ui/GlobalSearchModal.tsx, /src/components/feed/SharePostModal.tsx, /src/internal/AppSwitcher.tsx
+11:13:20 AM [vite] (client) hmr update /src/index.css, /src/pages/opportunities/OrgProfilePage.tsx, /src/pages/opportunities/ngo/NgoApplicationsPage.tsx, /src/pages/organisation/OrganisationDashboard.tsx, /src/components/feed/CreatePostModal.tsx, /src/components/feed/PostCard.tsx
+11:13:20 AM [vite] (client) page reload src/api/marketplace.ts
+11:13:20 AM [vite] (client) hmr update /src/index.css, /src/pages/shared/MessagesPage.tsx, /src/components/feed/SharePostModal.tsx
+11:13:20 AM [vite] (client) hmr update /src/index.css, /src/pages/opportunities/OrgApplyPage.tsx, /src/pages/opportunities/PostingDetailPage.tsx, /src/pages/opportunities/OrgProfilePage.tsx, /src/pages/opportunities/OrgsPage.tsx, /src/pages/opportunities/MyApplicationsPage.tsx, /src/pages/opportunities/OrgInvitePage.tsx, /src/pages/opportunities/ngo/NgoDashboardPage.tsx, /src/pages/user/ApplyAsOrgPage.tsx, /src/pages/admin/OrgApplicationsAdminPage.tsx, /src/components/feed/PostCard.tsx
+11:13:20 AM [vite] (client) hmr update /src/index.css, /src/pages/organisation/OrganisationProfilePage.tsx, /src/pages/shared/PublicProfilePage.tsx
+11:13:20 AM [vite] (client) hmr update /src/index.css, /src/pages/shared/PublicProfilePage.tsx
+11:13:20 AM [vite] (client) hmr update /src/index.css, /src/pages/shared/MessagesPage.tsx, /src/components/ui/GlobalSearchModal.tsx
+11:13:20 AM [vite] (client) hmr update /src/index.css, /src/pages/admin/AdminDashboard.tsx, /src/pages/admin/UserManagementPage.tsx
+11:13:20 AM [vite] (client) hmr update /src/components/ScrollToTop.tsx, /src/index.css
+11:13:20 AM [vite] (client) hmr update /src/components/ErrorBoundary.tsx, /src/index.css
+11:13:20 AM [vite] (client) hmr update /src/components/feed/CreatePostModal.tsx, /src/index.css
+11:13:20 AM [vite] (client) hmr update /src/components/feed/PostCard.tsx, /src/index.css
+11:13:20 AM [vite] (client) hmr update /src/components/feed/SharePostModal.tsx, /src/index.css
+11:13:20 AM [vite] (client) hmr update /src/components/layout/AppLayout.tsx, /src/index.css
+11:13:20 AM [vite] (client) hmr update /src/components/layout/Footer.tsx, /src/index.css
+11:13:20 AM [vite] (client) hmr update /src/components/layout/Sidebar.tsx, /src/index.css
+11:13:20 AM [vite] (client) hmr update /src/components/layout/Topbar.tsx, /src/index.css
+11:13:20 AM [vite] (client) hmr update /src/components/ui/Avatar.tsx, /src/index.css
+11:13:20 AM [vite] (client) hmr update /src/components/ui/CalendarCard.tsx, /src/index.css
+11:13:20 AM [vite] (client) page reload src/components/ui/EmptyState.tsx
+11:13:20 AM [vite] (client) hmr update /src/components/ui/Card.tsx, /src/index.css
+11:13:20 AM [vite] (client) hmr update /src/components/ui/FontPicker.tsx, /src/index.css
+11:13:20 AM [vite] (client) hmr update /src/components/ui/GlobalSearchModal.tsx, /src/index.css
+11:13:20 AM [vite] (client) page reload src/components/ui/MentionText.tsx
+11:13:20 AM [vite] (client) page reload src/components/ui/IntroMessageModal.tsx
+11:13:20 AM [vite] (client) page reload src/components/ui/MetricCard.tsx
+11:13:20 AM [vite] (client) page reload src/components/ui/MiniChatPopup.tsx
+11:13:20 AM [vite] (client) hmr update /src/components/ui/PageHeader.tsx, /src/index.css
+11:13:20 AM [vite] (client) hmr update /src/components/ui/OfflineBanner.tsx, /src/index.css
+11:13:20 AM [vite] (client) hmr update /src/components/ui/ProfileCompletionBanner.tsx, /src/index.css
+11:13:20 AM [vite] (client) page reload src/components/ui/ProgressBar.tsx
+11:13:20 AM [vite] (client) hmr update /src/components/ui/RichTextEditor.tsx, /src/index.css
+11:13:20 AM [vite] (client) hmr update /src/components/ui/ThemePicker.tsx, /src/index.css
+11:13:20 AM [vite] (client) hmr update /src/components/ui/RichTextInput.tsx, /src/index.css
+11:13:20 AM [vite] (client) page reload src/components/ui/Skeleton.tsx
+11:13:20 AM [vite] (client) page reload src/components/ui/UserProfileDrawer.tsx
+11:13:20 AM [vite] (client) hmr update /src/context/AuthContext.tsx, /src/index.css
+11:13:20 AM [vite] (client) hmr update /src/context/NavHistoryContext.tsx, /src/index.css
+11:13:20 AM [vite] (client) hmr update /src/context/ThemeContext.tsx, /src/index.css
+11:13:20 AM [vite] (client) hmr update /src/context/ToastContext.tsx, /src/index.css
+11:13:20 AM [vite] (client) hmr update /src/index.css, /src/pages/user/UserProfilePage.tsx, /src/pages/organisation/OrganisationDashboard.tsx, /src/pages/admin/AuditLogPage.tsx, /src/pages/user/ApplyAsOrgPage.tsx, /src/pages/user/UserDashboard.tsx, /src/pages/organisation/OrganisationProfilePage.tsx, /src/pages/admin/AdminDashboard.tsx, /src/pages/admin/UserManagementPage.tsx, /src/pages/shared/PublicProfilePage.tsx
+11:13:20 AM [vite] (client) hmr update /src/index.css, /src/pages/shared/messages/MessageThread.tsx
+11:13:20 AM [vite] (client) page reload src/hooks/useOnline.ts
+11:13:20 AM [vite] (client) hmr update /src/index.css
+11:13:20 AM [vite] (client) hmr update /src/internal/AppSwitcher.tsx
+11:13:20 AM [vite] (client) page reload src/internal/OrgPortalRoute.tsx
+11:13:20 AM [vite] (client) page reload src/internal/api/orgApi.ts
+11:13:20 AM [vite] (client) page reload src/internal/components/ConfirmDialog.tsx
+11:13:20 AM [vite] (client) page reload src/internal/components/OrgFooter.tsx
+11:13:20 AM [vite] (client) page reload src/internal/components/OrgNotificationBell.tsx
+11:13:20 AM [vite] (client) page reload src/internal/components/PageHelp.tsx
+11:13:20 AM [vite] (client) page reload src/internal/context/OrgContext.tsx
+11:13:20 AM [vite] (client) page reload src/internal/layout/OrgShell.tsx
+11:13:20 AM [vite] (client) page reload src/internal/layout/OrgSidebar.tsx
+11:13:20 AM [vite] (client) page reload src/internal/layout/OrgTopbar.tsx
+11:13:20 AM [vite] (client) page reload src/internal/pages/OrgAdminGuide.tsx
+11:13:20 AM [vite] (client) page reload src/internal/pages/OrgAgreements.tsx
+11:13:20 AM [vite] (client) page reload src/internal/pages/OrgAnalytics.tsx
+11:13:20 AM [vite] (client) page reload src/internal/pages/OrgAudit.tsx
+11:13:20 AM [vite] (client) page reload src/internal/pages/OrgChat.tsx
+11:13:20 AM [vite] (client) page reload src/internal/pages/OrgCheckins.tsx
+11:13:20 AM [vite] (client) page reload src/internal/pages/OrgComingSoon.tsx
+11:13:20 AM [vite] (client) page reload src/internal/pages/OrgContributions.tsx
+11:13:20 AM [vite] (client) page reload src/internal/pages/OrgDashboard.tsx
+11:13:20 AM [vite] (client) page reload src/internal/pages/OrgDepartments.tsx
+11:13:20 AM [vite] (client) page reload src/internal/pages/OrgDirectory.tsx
+11:13:20 AM [vite] (client) page reload src/internal/pages/OrgDocTemplates.tsx
+11:13:20 AM [vite] (client) page reload src/internal/pages/OrgDocuments.tsx
+11:13:20 AM [vite] (client) page reload src/internal/pages/OrgEvents.tsx
+11:13:20 AM [vite] (client) page reload src/internal/pages/OrgForms.tsx
+11:13:20 AM [vite] (client) page reload src/internal/pages/OrgHelp.tsx
+11:13:20 AM [vite] (client) page reload src/internal/pages/OrgLearning.tsx
+11:13:20 AM [vite] (client) page reload src/internal/pages/OrgMemberFingerprint.tsx
+11:13:20 AM [vite] (client) page reload src/internal/pages/OrgMemberSettings.tsx
+11:13:20 AM [vite] (client) page reload src/internal/pages/OrgMembers.tsx
+11:13:20 AM [vite] (client) page reload src/internal/pages/OrgMyForms.tsx
+11:13:20 AM [vite] (client) page reload src/internal/pages/OrgMyOnboarding.tsx
+11:13:20 AM [vite] (client) page reload src/internal/pages/OrgOnboardingMgmt.tsx
+11:13:20 AM [vite] (client) page reload src/internal/pages/OrgPerformance.tsx
+11:13:20 AM [vite] (client) page reload src/internal/pages/OrgRecruitment.tsx
+11:13:20 AM [vite] (client) page reload src/internal/pages/OrgRoles.tsx
+11:13:20 AM [vite] (client) page reload src/internal/pages/OrgSettings.tsx
+11:13:20 AM [vite] (client) page reload src/internal/pages/OrgTaskTemplates.tsx
+11:13:20 AM [vite] (client) page reload src/internal/pages/OrgTraining.tsx
+11:13:20 AM [vite] (client) page reload src/internal/pages/OrgTemplateHub.tsx
+11:13:20 AM [vite] (client) page reload src/internal/pages/chat/OrgChannelModals.tsx
+11:13:20 AM [vite] (client) page reload src/internal/pages/chat/OrgChatPrimitives.tsx
+11:13:20 AM [vite] (client) page reload src/internal/pages/chat/OrgChatUtils.tsx
+11:13:20 AM [vite] (client) page reload src/internal/pages/chat/OrgForwardModal.tsx
+11:13:20 AM [vite] (client) page reload src/internal/pages/chat/OrgMessageBubble.tsx
+11:13:20 AM [vite] (client) page reload src/internal/pages/chat/OrgNewDMModal.tsx
+11:13:20 AM [vite] (client) page reload src/internal/pages/chat/OrgPollCard.tsx
+11:13:20 AM [vite] (client) page reload src/internal/pages/chat/OrgSearchModal.tsx
+11:13:20 AM [vite] (client) page reload src/main.tsx
+11:13:20 AM [vite] (client) hmr update /src/pages/AboutPage.tsx
+11:13:20 AM [vite] (client) hmr update /src/pages/admin/AdminDashboard.tsx
+11:13:20 AM [vite] (client) hmr update /src/pages/admin/AdminProfileEditPage.tsx
+11:13:20 AM [vite] (client) hmr update /src/pages/admin/AdminSettingsPage.tsx
+11:13:20 AM [vite] (client) hmr update /src/pages/admin/AuditLogPage.tsx
+11:13:20 AM [vite] (client) hmr update /src/pages/admin/OrgApplicationsAdminPage.tsx
+11:13:20 AM [vite] (client) hmr update /src/pages/admin/UserManagementPage.tsx
+11:13:20 AM [vite] (client) hmr update /src/pages/auth/AuthCallbackPage.tsx
+11:13:20 AM [vite] (client) hmr update /src/pages/auth/LoginPage.tsx
+11:13:20 AM [vite] (client) hmr update /src/pages/auth/SignupPage.tsx
+11:13:20 AM [vite] (client) page reload src/pages/opportunities/DiscoverPage.tsx
+11:13:20 AM [vite] (client) hmr update /src/pages/opportunities/MyApplicationsPage.tsx
+11:13:20 AM [vite] (client) hmr update /src/pages/opportunities/OrgApplyPage.tsx
+11:13:20 AM [vite] (client) hmr update /src/pages/opportunities/OrgInvitePage.tsx
+11:13:20 AM [vite] (client) hmr update /src/pages/opportunities/OrgProfilePage.tsx
+11:13:20 AM [vite] (client) hmr update /src/pages/opportunities/OrgsPage.tsx
+11:13:20 AM [vite] (client) hmr update /src/pages/opportunities/PostingDetailPage.tsx
+11:13:20 AM [vite] (client) hmr update /src/pages/opportunities/ngo/NgoApplicationsPage.tsx
+11:13:20 AM [vite] (client) hmr update /src/pages/opportunities/ngo/NgoDashboardPage.tsx
+11:13:20 AM [vite] (client) hmr update /src/pages/organisation/OrganisationDashboard.tsx
+11:13:20 AM [vite] (client) hmr update /src/pages/organisation/OrganisationProfilePage.tsx
+11:13:20 AM [vite] (client) page reload src/pages/shared/ConversationPage.tsx
+11:13:20 AM [vite] (client) page reload src/pages/shared/FeedPage.tsx
+11:13:20 AM [vite] (client) page reload src/pages/shared/MarketplacePage.tsx
+11:13:20 AM [vite] (client) hmr update /src/pages/shared/MessagesPage.tsx
+11:13:20 AM [vite] (client) hmr update /src/pages/shared/NotificationsPage.tsx
+11:13:20 AM [vite] (client) hmr update /src/pages/shared/PublicProfilePage.tsx
+11:13:20 AM [vite] (client) hmr update /src/pages/shared/messages/ConversationContextMenu.tsx
+11:13:20 AM [vite] (client) hmr update /src/pages/shared/messages/ConversationDetailsPanel.tsx
+11:13:20 AM [vite] (client) hmr update /src/pages/shared/messages/ConversationItem.tsx
+11:13:20 AM [vite] (client) hmr update /src/pages/shared/messages/ForwardModal.tsx
+11:13:20 AM [vite] (client) hmr update /src/pages/shared/messages/MessageThread.tsx
+11:13:20 AM [vite] (client) hmr update /src/pages/shared/messages/NewMessageModal.tsx
+11:13:20 AM [vite] (client) page reload src/pages/shared/messages/messagesUtils.ts
+11:13:20 AM [vite] (client) hmr update /src/pages/user/ApplyAsOrgPage.tsx
+11:13:20 AM [vite] (client) hmr update /src/pages/user/UserDashboard.tsx
+11:13:20 AM [vite] (client) hmr update /src/pages/user/UserProfilePage.tsx
+11:13:20 AM [vite] (client) hmr update /src/router/AppRouter.tsx
+11:13:20 AM [vite] (client) hmr update /src/router/ProtectedRoute.tsx
+11:13:20 AM [vite] (client) page reload src/types/canvas.ts
+11:13:20 AM [vite] (client) page reload src/utils/appUtils.ts
+11:13:20 AM [vite] (client) page reload src/types/index.ts
+11:13:20 AM [vite] (client) page reload src/utils/sanitize.ts
+11:13:20 AM [vite] (client) page reload src/utils/time.ts
+11:13:20 AM [vite] (client) page reload src/utils/workspaceColors.ts
+11:13:20 AM [vite] (client) page reload tailwind.config.js
+11:13:20 AM [vite] changed tsconfig file detected: /Users/I770121/Documents/GILE org/opportunities/frontend/tsconfig.app.json - Clearing cache and forcing full-reload to ensure TypeScript is compiled with updated config values.
+11:13:20 AM [vite] changed tsconfig file detected: /Users/I770121/Documents/GILE org/opportunities/frontend/tsconfig.json - Clearing cache and forcing full-reload to ensure TypeScript is compiled with updated config values.
+11:13:20 AM [vite] vite.config.ts changed, restarting server...
+Port 5173 is in use, trying another one...
+Port 5174 is in use, trying another one...
+11:13:20 AM [vite] server restarted.
+
+  ➜  Local:   http://localhost:5175/
+  ➜  Network: use --host to expose
+11:13:28 AM [vite] (client) page reload index.html
+11:13:29 AM [vite] changed tsconfig file detected: /Users/I770121/Documents/GILE org/opportunities/frontend/tsconfig.json - Clearing cache and forcing full-reload to ensure TypeScript is compiled with updated config values.
