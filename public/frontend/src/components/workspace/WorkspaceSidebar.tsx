@@ -121,7 +121,7 @@ export default function WorkspaceSidebar({ width, collapsed = false, onToggle }:
                 <div className="flex items-center gap-1 mt-0.5">
                   <PrivacyIcon privacy={workspace.privacy} />
                   <span className="text-[10px] text-gray-400 capitalize">
-                    {isMentor ? 'Mentor' : `${workspace.privacy} workspace`}
+                    {isMentor ? 'Mentor' : workspace.privacy}
                   </span>
                 </div>
               </div>

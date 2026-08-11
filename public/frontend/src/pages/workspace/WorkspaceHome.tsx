@@ -4,8 +4,8 @@ import {
   Users, BookOpen, Clock3, FileText, Link as LinkIcon,
   ExternalLink, Copy, Check, Megaphone, Pencil, MessageCircle, Settings,
   ChevronRight, Globe, Upload, UserPlus, MoreHorizontal,
-  CheckCircle2, Circle, Folder, CheckSquare, MessageSquare, Leaf,
-  Plus, Trash2, X, Pin,
+  Folder, CheckSquare, MessageSquare, Leaf,
+  Trash2, X, Pin,
 } from 'lucide-react';
 import { useWorkspace } from '../../context/WorkspaceContext';
 import { useApiList, useApi } from '../../hooks/useApi';
@@ -516,9 +516,9 @@ export default function WorkspaceHome() {
                 {canWrite && eventFormId === null && (
                   <button
                     onClick={openNewEvent}
-                    className="text-[11.5px] text-primary-600 hover:text-primary-800 font-medium flex items-center gap-1 transition-colors"
+                    className="flex items-center gap-1 px-3 py-1.5 bg-primary-600 hover:bg-primary-700 text-white text-[12px] font-semibold rounded-lg transition-colors"
                   >
-                    <Plus size={12} /> Add event
+                    Add event
                   </button>
                 )}
               </div>
@@ -822,58 +822,24 @@ export default function WorkspaceHome() {
           )}
         </div>
 
-        {/* 3 — Tasks overview */}
-        {tasks.length > 0 && (
-          <div className="bg-white rounded-xl border border-[#e0e0e0] p-5">
-            <div className="flex items-center justify-between mb-3.5">
-              <p className="text-[15px] font-bold text-gray-900">Tasks overview</p>
-              <Link to={`${base}/tasks`} className="text-[12px] text-primary-600 hover:text-primary-800 font-medium">
-                View all
-              </Link>
-            </div>
-            <div className="space-y-2.5">
-              {tasks.slice(0, 5).map(t => (
-                <div key={t.id} className="flex items-center gap-2.5">
-                  {t.my_submission_status === 'completed'
-                    ? <CheckCircle2 size={15} className="text-green-500 shrink-0" />
-                    : <Circle size={15} className="text-gray-300 shrink-0" />
-                  }
-                  <p className={`text-[12.5px] flex-1 truncate ${t.my_submission_status === 'completed' ? 'line-through text-gray-400' : 'text-gray-700'}`}>
-                    {t.title}
-                  </p>
-                  <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full whitespace-nowrap"
-                    style={{ background: t.status === 'published' ? '#f0fdf4' : '#f1f5f9', color: t.status === 'published' ? '#16a34a' : '#475569' }}>
-                    {t.status === 'published' ? 'Active' : t.status === 'draft' ? 'Draft' : 'Archived'}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
         {/* 4 — Quick actions (owner only) */}
         {isOwner && (
-        <div className="bg-white rounded-xl border border-[#e0e0e0] p-5">
-          <p className="text-[15px] font-bold text-gray-900 mb-3.5">Quick actions</p>
-          <div className="grid grid-cols-2 gap-2.5">
+        <div className="bg-white rounded-xl border border-[#e0e0e0] px-4 py-3">
+          <p className="text-[12px] font-semibold text-gray-500 uppercase tracking-wide mb-2">Quick actions</p>
+          <div className="flex flex-col gap-0.5">
             {([
-              { label: 'Add member',      to: `${base}/members`,   iconBg: '#fdf3ec', iconFg: '#cf6535', icon: <UserPlus size={16} />       },
-              { label: 'Upload resource', to: `${base}/resources`, iconBg: '#f0fdf4', iconFg: '#22c55e', icon: <Upload size={16} />         },
-              { label: 'Create task',     to: `${base}/tasks`,     iconBg: '#fffbeb', iconFg: '#f59e0b', icon: <CheckSquare size={16} />    },
-              { label: 'Start chat',      to: `${base}/chat`,      iconBg: '#f5f3ff', iconFg: '#8b5cf6', icon: <MessageSquare size={16} /> },
+              { label: 'Add member',      to: `${base}/members`,   icon: <UserPlus size={13} />      },
+              { label: 'Upload resource', to: `${base}/resources`, icon: <Upload size={13} />         },
+              { label: 'Create task',     to: `${base}/tasks`,     icon: <CheckSquare size={13} />    },
+              { label: 'Start chat',      to: `${base}/chat`,      icon: <MessageSquare size={13} />  },
             ] as const).map((a, i) => (
               <Link
                 key={i}
                 to={a.to}
-                className="flex flex-col items-center gap-2 py-3.5 px-2 bg-gray-50 hover:bg-gray-100 rounded-xl transition-colors text-center"
+                className="flex items-center gap-2.5 px-2 py-1.5 rounded-lg hover:bg-gray-50 transition-colors group"
               >
-                <div
-                  className="w-10 h-10 rounded-xl flex items-center justify-center"
-                  style={{ background: a.iconBg, color: a.iconFg }}
-                >
-                  {a.icon}
-                </div>
-                <p className="text-[12px] font-medium text-gray-700 leading-tight">{a.label}</p>
+                <span className="shrink-0 text-gray-400 group-hover:text-gray-600 transition-colors">{a.icon}</span>
+                <span className="text-[12.5px] text-gray-600 group-hover:text-gray-900 transition-colors">{a.label}</span>
               </Link>
             ))}
           </div>

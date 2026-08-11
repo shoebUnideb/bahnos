@@ -1,6 +1,6 @@
 import { useState, useCallback, useEffect, useRef, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Plus, GitBranch, LayoutGrid, List, GanttChartSquare, Search, Download, Layers, ChevronDown, FileInput, Lock, Unlock } from 'lucide-react';
+import { Plus, GitBranch, LayoutGrid, List, GanttChartSquare, Search, Download, Layers, ChevronDown, FileInput, Lock, Unlock, ArrowLeft } from 'lucide-react';
 import { useWorkspace } from '../../context/WorkspaceContext';
 import { useAuth } from '../../context/AuthContext';
 import { nodesApi } from '../../api/nodes';
@@ -21,7 +21,7 @@ import { GanttView } from './canvas/gantt/GanttView';
 import { NodeSearchModal } from './canvas/NodeSearchModal';
 import { TemplatesModal } from './canvas/TemplatesModal';
 import { ImportTasksModal } from './canvas/ImportTasksModal';
-import { CanvasTreePanel } from './canvas/CanvasTreePanel';
+import { CanvasFileBrowser } from './canvas/CanvasFileBrowser';
 import { CanvasFilterBar } from './canvas/CanvasFilterBar';
 import { StatusManagerModal } from './canvas/StatusManagerModal';
 import { exportCSV, exportJSON } from './canvas/exportUtils';
@@ -315,28 +315,27 @@ export default function WorkspaceCanvasPage() {
 
   return (
     <div className="flex h-full" style={{ height: 'calc(100vh - 56px)' }}>
-      {/* Left: Canvas tree */}
-      <CanvasTreePanel
-        workspaceId={workspaceId}
-        selectedCanvasId={selectedCanvasId}
-        onSelectCanvas={setSelectedCanvasId}
-        canEdit={isOwner || isMentor}
-        canDelete={isOwner}
-      />
-
-      {/* Right: Canvas area */}
-      <div className="flex-1 flex flex-col overflow-hidden">
-        {selectedCanvasId === null ? (
-          /* Empty state — no canvas selected */
-          <div className="flex-1 flex flex-col items-center justify-center bg-gray-50">
-            <GitBranch size={36} className="text-gray-300 mb-3" />
-            <p className="text-[15px] font-semibold text-gray-400">Select or create a canvas to get started</p>
-            <p className="text-[12.5px] text-gray-400 mt-1">Use the panel on the left to navigate your projects and canvases.</p>
-          </div>
-        ) : (
+      {selectedCanvasId === null ? (
+        /* File browser — full-screen Finder-style */
+        <CanvasFileBrowser
+          workspaceId={workspaceId}
+          onSelectCanvas={setSelectedCanvasId}
+          canEdit={isOwner || isMentor}
+          canDelete={isOwner}
+        />
+      ) : (
+        <div className="flex-1 flex flex-col overflow-hidden">
           <>
             {/* Toolbar */}
             <div className="flex items-center gap-3 px-4 py-0.5 border-b border-gray-100 bg-white shrink-0">
+              {/* Back to projects */}
+              <button
+                onClick={() => setSelectedCanvasId(null)}
+                title="Back to projects"
+                className="p-1.5 text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded-lg transition-colors shrink-0"
+              >
+                <ArrowLeft size={15} />
+              </button>
               {/* Search + view toggles side by side */}
               <div className="flex items-center gap-2 shrink-0">
                 <button
@@ -552,8 +551,8 @@ export default function WorkspaceCanvasPage() {
               })()}
             </div>
           </>
-        )}
-      </div>
+        </div>
+      )}
 
       {/* Modals */}
       {createOpen && selectedCanvasId && (

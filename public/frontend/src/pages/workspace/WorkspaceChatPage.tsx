@@ -712,7 +712,7 @@ export default function WorkspaceChatPage() {
         </div>
 
         {/* Messages area */}
-        <div ref={messagesContainerRef} className="flex-1 overflow-y-auto px-2 py-1 bg-white">
+        <div ref={messagesContainerRef} className="flex-1 overflow-y-auto px-2 py-1" style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60' viewBox='0 0 60 60'%3E%3Cg fill='none' stroke='%23d1d5db' stroke-width='1.2' opacity='0.5' transform='rotate(45 30 30)'%3E%3Crect x='4' y='6' width='22' height='16' rx='5'/%3E%3Ccircle cx='11' cy='14' r='2'/%3E%3Ccircle cx='18' cy='14' r='2'/%3E%3Cpath d='M7 22 L4 27'/%3E%3C/g%3E%3C/svg%3E")`, backgroundRepeat: 'repeat', backgroundSize: '60px 60px' }}>
           {displayMsgGroups.length === 0 && (
             <div className="flex flex-col items-center justify-center h-full text-center">
               <div className="w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center mb-3">

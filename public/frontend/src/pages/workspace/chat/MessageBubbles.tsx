@@ -257,16 +257,16 @@ export function DMMessageBubble({
             </div>
           </div>
         ) : (
-          <div className={`px-2 py-1 rounded-xl ${isMe ? 'bg-[#1e2d3d] text-white rounded-br-sm' : 'bg-gray-100 text-gray-800 rounded-bl-sm'}`}>
+          <div className={`px-2 py-1 rounded-xl ${isMe ? 'bg-[#d4f5d4] text-gray-800 rounded-br-sm' : 'bg-white text-gray-800 rounded-bl-sm shadow-sm border border-gray-100'}`}>
             {dm.body && (
               <div
-                className={`text-[13px] leading-snug break-words rich-body ${isMe ? 'rich-body-dark' : ''}`}
+                className="text-[13px] leading-snug break-words rich-body"
                 dangerouslySetInnerHTML={{ __html: sanitizeHtml(dm.body) }}
               />
             )}
             {dm.attachment_url && <FileAttachmentCard url={dm.attachment_url} />}
             <div className={`flex items-center gap-1 mt-0.5 ${isMe ? 'justify-end' : 'justify-start'}`}>
-              <span className={`text-[9.5px] leading-none ${isMe ? 'text-white/40' : 'text-gray-400'}`}>
+              <span className="text-[9.5px] leading-none text-gray-400">
                 {relativeTime(dm.created_at)}
               </span>
               {isStarred && <Star size={9} className="text-yellow-400 fill-yellow-400 ml-0.5" />}

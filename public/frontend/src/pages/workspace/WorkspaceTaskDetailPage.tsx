@@ -2,7 +2,7 @@ import { useState, useRef, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import {
   ArrowLeft, Send, Calendar, Clock, Users, X,
-  Pencil, Copy, GitMerge, LayoutTemplate, Star, ChevronDown, RotateCcw,
+  Pencil, Copy, GitMerge, LayoutTemplate, Star, ChevronDown, RotateCcw, AlertTriangle,
 } from 'lucide-react';
 import { useWorkspace } from '../../context/WorkspaceContext';
 import { useApi } from '../../hooks/useApi';
@@ -16,6 +16,7 @@ import { ReportsTab }        from './task-detail/ReportsTab';
 import { ActivityLogTab }    from './task-detail/ActivityLogTab';
 import { SubmissionDrawer }  from './task-detail/SubmissionDrawer';
 import { StudentTaskDetailView } from './task-detail/StudentTaskDetailView';
+import ConfirmDialog from '../../components/ui/ConfirmDialog';
 
 const fmtDate = (d: string | null | undefined) =>
   d ? new Date(d).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '—';
@@ -46,6 +47,7 @@ export default function WorkspaceTaskDetailPage() {
   const [tab, setTab]               = useState<Tab>('overview');
   const [drawerSub, setDrawerSub]   = useState<WorkspaceTaskSubmissionSummary | null>(null);
   const [publishing, setPublishing] = useState(false);
+  const [confirmPublishNoMembers, setConfirmPublishNoMembers] = useState(false);
   const [savingTpl, setSavingTpl]   = useState(false);
   const [duplicating, setDuplicating] = useState(false);
   const [triggeringPR, setTriggeringPR] = useState(false);
@@ -201,7 +203,13 @@ export default function WorkspaceTaskDetailPage() {
         <div className="flex items-center gap-2 shrink-0 mt-1 flex-wrap justify-end">
           {task.status !== 'archived' && (
             <button
-              onClick={task.status === 'draft' ? handlePublish : undefined}
+              onClick={task.status === 'draft' ? () => {
+                if ((workspace?.member_count ?? 0) <= 1) {
+                  setConfirmPublishNoMembers(true);
+                } else {
+                  handlePublish();
+                }
+              } : undefined}
               disabled={publishing || task.status !== 'draft'}
               className={`flex items-center gap-2 px-4 py-2 rounded-xl text-[13px] font-semibold transition-colors ${
                 task.status === 'draft'
@@ -267,6 +275,25 @@ export default function WorkspaceTaskDetailPage() {
         </div>
       </div>
 
+      {/* No-members warning banner */}
+      {task.status === 'draft' && (workspace?.member_count ?? 0) <= 1 && (
+        <div className="flex items-start gap-3 px-4 py-3 mb-5 bg-amber-50 border border-amber-200 rounded-xl">
+          <AlertTriangle size={15} className="text-amber-500 shrink-0 mt-0.5" />
+          <div className="flex-1 min-w-0">
+            <p className="text-[13px] font-semibold text-amber-800">No students in this workspace yet</p>
+            <p className="text-[12.5px] text-amber-700 mt-0.5">
+              Publishing will assign this task to 0 students. &nbsp;
+              <Link
+                to={`/w/${workspace?.slug}/members`}
+                className="underline font-semibold hover:text-amber-900"
+              >
+                Add members first →
+              </Link>
+            </p>
+          </div>
+        </div>
+      )}
+
       {/* Tab bar */}
       <div className="flex gap-1 border-b border-gray-200 mb-6">
         {([
@@ -322,6 +349,19 @@ export default function WorkspaceTaskDetailPage() {
           existingTasks={[]}
           initialTask={task}
           taskId={task.id}
+        />
+      )}
+
+      {confirmPublishNoMembers && (
+        <ConfirmDialog
+          title="Publish with no students?"
+          description="This workspace has no students yet, so the task will be assigned to 0 people. You can still publish now and it will auto-assign when students join — but consider adding members first."
+          confirmLabel="Publish anyway"
+          cancelLabel="Add members first"
+          variant="warning"
+          busy={publishing}
+          onConfirm={() => { setConfirmPublishNoMembers(false); handlePublish(); }}
+          onCancel={() => setConfirmPublishNoMembers(false)}
         />
       )}
     </div>

@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react';
 import {
-  Newspaper, Plus, Bookmark, Calendar, Activity,
+  Newspaper, Bookmark, Calendar, Activity,
   TrendingUp, Award, ChevronDown,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
@@ -125,16 +125,13 @@ export default function FeedPage() {
       <div className="flex-1 min-w-0">
 
         {/* Header */}
-        <div className="flex items-start justify-between mb-4">
-          <div>
-            <h1 className="text-[22px] font-bold text-gray-900 tracking-tight">Feed</h1>
-          </div>
+        <div className="flex items-start mb-4">
           {canPost && (
             <button
               onClick={() => setModalState('create')}
               className="shrink-0 flex items-center gap-1.5 px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white text-[13px] font-semibold rounded-lg transition-colors"
             >
-              <Plus size={14} /> New Post
+              Create
             </button>
           )}
         </div>
