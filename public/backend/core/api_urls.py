@@ -19,7 +19,10 @@ urlpatterns = [
     path('messages/send/',                 api_views.message_send,           name='api_message_send'),
     path('messages/inbox/',                api_views.message_inbox,          name='api_message_inbox'),
     path('messages/conversations/',        api_views.message_conversations,  name='api_message_conversations'),
+    path('messages/typing/',               api_views.message_typing,         name='api_message_typing'),
     path('messages/thread/<int:user_id>/', api_views.message_clear_thread,   name='api_message_clear_thread'),
+    path('messages/<int:mid>/react/',      api_views.message_react,          name='api_message_react'),
+    path('messages/<int:mid>/',            api_views.message_detail,         name='api_message_detail'),
 
     # Marketplace
     path('marketplace/',                   api_views.marketplace_users,      name='api_marketplace'),

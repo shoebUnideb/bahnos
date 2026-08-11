@@ -61,3 +61,10 @@ export function groupByDate(msgs: Message[]): [string, Message[]][] {
 export function convName(conv: Conversation) {
   return `${conv.user.first_name ?? ''} ${conv.user.last_name ?? ''}`.trim() || conv.user.username;
 }
+
+/** Strip HTML tags and decode basic entities — used for previews, copy, etc. */
+export function stripHtml(html: string): string {
+  const div = document.createElement('div');
+  div.innerHTML = html;
+  return div.textContent ?? div.innerText ?? html;
+}

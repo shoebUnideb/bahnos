@@ -110,6 +110,9 @@ export interface Message {
   attachment?: string;
   timestamp: string;
   is_read: boolean;
+  is_forwarded?: boolean;
+  reply_to?: { id: number; body: string; sender_name: string } | null;
+  reactions?: { emoji: string; count: number; by_me: boolean }[];
 }
 
 // ── Workspace ─────────────────────────────────

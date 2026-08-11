@@ -1,9 +1,9 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import {
   Search, FilePen, SlidersHorizontal, Phone, Video, Info, MoreHorizontal,
   X, Users, MessageSquare, UserPlus, Check,
-  Ban, UserCheck, ExternalLink, ChevronDown, Archive,
+  Ban, UserCheck, ExternalLink, ChevronDown, Archive, ChevronUp,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { messagesApi, contactRequestApi, blocksApi } from '../../api/messages';
@@ -11,15 +11,17 @@ import { searchApi } from '../../api/search';
 import apiClient, { ApiError } from '../../api/apiClient';
 import Avatar from '../../components/ui/Avatar';
 import RichTextInput, { type RichTextInputHandle } from '../../components/ui/RichTextInput';
+import ConfirmDialog from '../../components/ui/ConfirmDialog';
 import type { Message, Conversation, BlockStatus, ContactRequestItem } from '../../types';
 import {
-  COMMON_EMOJIS, loadSet, saveSet, loadMuted, saveMuted, isMutedNow, groupByDate,
+  COMMON_EMOJIS, loadSet, saveSet, loadMuted, saveMuted, isMutedNow, groupByDate, stripHtml,
 } from './messages/messagesUtils';
 import { ConversationItem } from './messages/ConversationItem';
 import { ConversationContextMenu } from './messages/ConversationContextMenu';
 import { NewMessageModal, type SimpleUser } from './messages/NewMessageModal';
 import { MessageThread } from './messages/MessageThread';
 import { ConversationDetailsPanel } from './messages/ConversationDetailsPanel';
+import { ForwardModal } from './messages/ForwardModal';
 
 type TabKey = 'all' | 'unread' | 'mentors' | 'teams';
 
@@ -27,6 +29,8 @@ export default function MessagesPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const withUserIdParam = searchParams.get('with') ? Number(searchParams.get('with')) : null;
   const openUserFromNav = (location.state as { openUser?: import('./messages/NewMessageModal').SimpleUser } | null)?.openUser ?? null;
   const openUserHandled = useRef(false);
 
@@ -74,6 +78,15 @@ export default function MessagesPage() {
   const [manualUnreadIds, setManualUnreadIds] = useState<Set<number>>(new Set());
   const [showArchived,    setShowArchived]    = useState(false);
 
+  // ── Per-message state ─────────────────────────────────────────────
+  const [starredMsgIds,  setStarredMsgIds]  = useState<Set<number>>(() => loadSet('msgs_starred_msgs'));
+  const [forwardingMsg,  setForwardingMsg]  = useState<Message | null>(null);
+  const [pendingUnsendId, setPendingUnsendId] = useState<number | null>(null);
+  const [replyTo,        setReplyTo]        = useState<{ id: number; body: string; sender_name: string } | null>(null);
+  const [isOtherTyping,  setIsOtherTyping]  = useState(false);
+  const [showUnreadPill, setShowUnreadPill] = useState(false);
+  const lastTypingSentRef = useRef(0);
+
   // ── Context menu ──────────────────────────────────────────────────────
   const [ctxMenu,         setCtxMenu]         = useState<{ userId: number; x: number; y: number } | null>(null);
   const [ctxMuteOpen,     setCtxMuteOpen]     = useState(false);
@@ -105,6 +118,11 @@ export default function MessagesPage() {
   const sharedFiles  = messages.filter(m => m.attachment);
   const visibleFiles = showAllFiles ? sharedFiles : sharedFiles.slice(0, 4);
   const grouped      = useMemo(() => groupByDate(messages), [messages]);
+
+  const firstUnreadId = useMemo(
+    () => messages.find(m => !m.is_read && m.sender.id !== user?.id)?.id ?? null,
+    [messages, user?.id],
+  );
 
   const isBlocked  = blockStatus.blocked_ids.includes(selectedUserId ?? -1);
   const blockedMe  = blockStatus.blocked_me_ids.includes(selectedUserId ?? -1);
@@ -158,6 +176,13 @@ export default function MessagesPage() {
   }, []);
 
   useEffect(() => {
+    // ?with=<id> from notification link — open that conversation directly
+    if (withUserIdParam && !openUserHandled.current) {
+      openUserHandled.current = true;
+      setSelectedUserId(withUserIdParam);
+      setSearchParams({}, { replace: true });
+      return;
+    }
     if (openUserFromNav && !openUserHandled.current) {
       openUserHandled.current = true;
       setSelectedUserId(openUserFromNav.id);
@@ -189,8 +214,15 @@ export default function MessagesPage() {
     if (!selectedUserId) return;
     prevMsgCountRef.current = 0;
     loadMessages(selectedUserId);
+    setIsOtherTyping(false);
     if (pollRef.current) clearInterval(pollRef.current);
-    pollRef.current = setInterval(() => loadMessages(selectedUserId, true), 5000);
+    pollRef.current = setInterval(async () => {
+      loadMessages(selectedUserId, true);
+      try {
+        const { is_typing } = await messagesApi.getTypingStatus(selectedUserId);
+        setIsOtherTyping(is_typing);
+      } catch { /* silent */ }
+    }, 5000);
     return () => { if (pollRef.current) clearInterval(pollRef.current); };
   }, [selectedUserId]);
 
@@ -200,24 +232,38 @@ export default function MessagesPage() {
     const isInitialLoad = prevMsgCountRef.current === 0 && messages.length > 0;
     const isNearBottom  = el.scrollHeight - el.scrollTop - el.clientHeight < 150;
     if (isInitialLoad || isNearBottom) el.scrollTop = el.scrollHeight;
+    if (isInitialLoad && firstUnreadId && !isNearBottom) setShowUnreadPill(true);
+    else if (isNearBottom) setShowUnreadPill(false);
     prevMsgCountRef.current = messages.length;
-  }, [messages]);
+  }, [messages, firstUnreadId]);
 
   useEffect(() => { setShowAllFiles(false); }, [selectedUserId]);
 
+  useEffect(() => {
+    const el = messagesScrollRef.current;
+    if (!el) return;
+    const onScroll = () => {
+      if (el.scrollHeight - el.scrollTop - el.clientHeight < 100) setShowUnreadPill(false);
+    };
+    el.addEventListener('scroll', onScroll);
+    return () => el.removeEventListener('scroll', onScroll);
+  }, [selectedUserId]);
+
   // ── Send / respond ────────────────────────────────────────────────────
-  const handleSend = async (_html?: string, text?: string) => {
-    const body = text ?? input;
-    if (!body.trim() && !attachment) return;
+  const handleSend = async (html?: string, text?: string) => {
+    const body = html ?? text ?? input;
+    const plainText = text ?? input;
+    if (!plainText.trim() && !attachment) return;
     if (!selectedUserId) return;
     setSending(true);
     await apiClient.initCsrf();
     try {
-      await messagesApi.send(selectedUserId, body.trim(), attachment ?? undefined);
+      await messagesApi.send(selectedUserId, body.trim(), attachment ?? undefined, replyTo?.id);
       setInput('');
       setAttachment(null);
       setCrError(false);
       setPendingUser(null);
+      setReplyTo(null);
       await loadMessages(selectedUserId, true);
       await loadConversations();
     } catch (err: unknown) {
@@ -398,6 +444,67 @@ export default function MessagesPage() {
     if (selectedUserId === uid) { setSelectedUserId(null); setPendingUser(null); setMessages([]); }
   };
 
+  // ── Per-message actions ───────────────────────────────────────────
+  const handleEditMessage = async (msgId: number, newBody: string) => {
+    setMessages(prev => prev.map(m => m.id === msgId ? { ...m, body: newBody } : m));
+    try {
+      const updated = await messagesApi.edit(msgId, newBody);
+      setMessages(prev => prev.map(m => m.id === msgId ? { ...m, ...updated } : m));
+    } catch (err) {
+      console.error('Edit failed:', err);
+      if (selectedUserId) loadMessages(selectedUserId, true);
+    }
+  };
+
+  const handleUnsendMessage = async (msgId: number) => {
+    await apiClient.initCsrf();
+    await messagesApi.unsend(msgId);
+    setMessages(prev => prev.filter(m => m.id !== msgId));
+  };
+
+  const handleStarMessage = (msgId: number) => {
+    setStarredMsgIds(prev => {
+      const next = new Set(prev);
+      if (next.has(msgId)) next.delete(msgId); else next.add(msgId);
+      saveSet('msgs_starred_msgs', next);
+      return next;
+    });
+  };
+
+  const handleReactMessage = async (msgId: number, emoji: string) => {
+    await apiClient.initCsrf();
+    const result = await messagesApi.react(msgId, emoji);
+    setMessages(prev => prev.map(m => m.id === msgId ? { ...m, reactions: result.reactions } : m));
+  };
+
+  const handleForwardSend = async (targetUserId: number) => {
+    if (!forwardingMsg) return;
+    const body = forwardingMsg.body;
+    setForwardingMsg(null);
+    try {
+      await apiClient.initCsrf();
+      await messagesApi.send(targetUserId, body, undefined, undefined, true);
+      await loadConversations();
+      if (targetUserId === selectedUserId) loadMessages(targetUserId, true);
+    } catch (err) {
+      console.error('Forward failed:', err);
+    }
+  };
+
+  const handleTyping = () => {
+    const now = Date.now();
+    if (now - lastTypingSentRef.current < 3000 || !selectedUserId) return;
+    lastTypingSentRef.current = now;
+    apiClient.initCsrf().then(() => messagesApi.updateTyping(selectedUserId).catch(() => {}));
+  };
+
+  const handleReplyMessage = (msg: Message) => {
+    const senderName = msg.sender.id === user?.id
+      ? (`${user?.first_name ?? ''} ${user?.last_name ?? ''}`.trim() || user?.username || 'You')
+      : selectedName;
+    setReplyTo({ id: msg.id, body: stripHtml(msg.body), sender_name: senderName });
+  };
+
   // ── Derived list state ────────────────────────────────────────────────
   const mainConversations     = conversations.filter(c => !archivedIds.has(c.user.id));
   const archivedConversations = conversations.filter(c => archivedIds.has(c.user.id));
@@ -476,6 +583,27 @@ export default function MessagesPage() {
           loading={newMsgLoading}
           onSelect={startConversation}
           onClose={() => { setShowNewMsg(false); setNewMsgQuery(''); setNewMsgResults([]); }}
+        />
+      )}
+
+      {forwardingMsg && user && (
+        <ForwardModal
+          msg={forwardingMsg}
+          conversations={conversations}
+          currentUserId={user.id}
+          onForward={handleForwardSend}
+          onClose={() => setForwardingMsg(null)}
+        />
+      )}
+
+      {pendingUnsendId !== null && (
+        <ConfirmDialog
+          title="Unsend message?"
+          description="This message will be permanently removed for everyone."
+          confirmLabel="Unsend"
+          variant="danger"
+          onConfirm={() => { handleUnsendMessage(pendingUnsendId!); setPendingUnsendId(null); }}
+          onCancel={() => setPendingUnsendId(null)}
         />
       )}
 
@@ -701,7 +829,10 @@ export default function MessagesPage() {
                   <p className="text-[11.5px] text-gray-500 capitalize">
                     {chatTarget.role === 'superadmin' ? 'Admin' : chatTarget.role}
                     <span className="mx-1.5 text-gray-300">•</span>
-                    <span className="text-green-500 font-medium">Online</span>
+                    {isOtherTyping
+                      ? <span className="text-green-500 font-medium animate-pulse">typing…</span>
+                      : <span className="text-green-500 font-medium">Online</span>
+                    }
                   </p>
                 </div>
               </div>
@@ -779,7 +910,30 @@ export default function MessagesPage() {
               currentUser={user}
               selectedName={selectedName}
               scrollRef={messagesScrollRef}
+              starredIds={starredMsgIds}
+              firstUnreadId={firstUnreadId}
+              onEdit={handleEditMessage}
+              onUnsend={id => setPendingUnsendId(id)}
+              onForward={msg => setForwardingMsg(msg)}
+              onStar={handleStarMessage}
+              onReply={handleReplyMessage}
+              onReact={handleReactMessage}
             />
+
+            {/* Jump to first unread pill */}
+            {showUnreadPill && firstUnreadId && (
+              <div className="flex justify-center py-1.5 pointer-events-none">
+                <button
+                  className="pointer-events-auto flex items-center gap-1.5 px-3 py-1.5 bg-primary-600 text-white text-[12px] font-semibold rounded-full shadow-lg hover:bg-primary-700 transition-colors"
+                  onClick={() => {
+                    document.querySelector(`[data-msg-id="${firstUnreadId}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    setShowUnreadPill(false);
+                  }}
+                >
+                  <ChevronUp size={13} /> New messages
+                </button>
+              </div>
+            )}
 
             {/* Emoji picker */}
             {showEmoji && (
@@ -804,6 +958,9 @@ export default function MessagesPage() {
               fileInputRef={fileInputRef}
               imageInputRef={imageInputRef}
               docInputRef={docInputRef}
+              replyTo={replyTo}
+              onCancelReply={() => setReplyTo(null)}
+              onTyping={handleTyping}
             />
           </>
         )}

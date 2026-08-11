@@ -15,15 +15,22 @@ export const messagesApi = {
   getConversations: () => apiClient.get<Conversation[]>('/api/messages/conversations/'),
   getInbox: () => apiClient.get<InboxItem[]>('/api/messages/inbox/'),
   clearThread: (userId: number) => apiClient.delete(`/api/messages/thread/${userId}/`),
-  send: (receiverId: number | null, body: string, attachment?: File) => {
+  edit:            (msgId: number, body: string) => apiClient.patch<Message>(`/api/messages/${msgId}/`, { body }),
+  unsend:          (msgId: number) => apiClient.delete(`/api/messages/${msgId}/`),
+  react:           (msgId: number, emoji: string) => apiClient.post<{ reactions: Message['reactions'] }>(`/api/messages/${msgId}/react/`, { emoji }),
+  updateTyping:    (receiverId: number) => apiClient.post('/api/messages/typing/', { receiver_id: receiverId }),
+  getTypingStatus: (userId: number) => apiClient.get<{ is_typing: boolean }>(`/api/messages/typing/?with_user_id=${userId}`),
+  send: (receiverId: number | null, body: string, attachment?: File, replyToId?: number, isForwarded?: boolean) => {
     if (attachment) {
       const fd = new FormData();
       if (receiverId) fd.append('receiver_id', String(receiverId));
       fd.append('body', body);
       fd.append('attachment', attachment);
+      if (replyToId) fd.append('reply_to_id', String(replyToId));
+      if (isForwarded) fd.append('is_forwarded', 'true');
       return apiClient.post<Message>('/api/messages/send/', fd);
     }
-    return apiClient.post<Message>('/api/messages/send/', { receiver_id: receiverId, body });
+    return apiClient.post<Message>('/api/messages/send/', { receiver_id: receiverId, body, ...(replyToId ? { reply_to_id: replyToId } : {}), ...(isForwarded ? { is_forwarded: true } : {}) });
   },
 };
 

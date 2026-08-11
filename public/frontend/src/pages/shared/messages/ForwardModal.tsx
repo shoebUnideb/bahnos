@@ -2,6 +2,7 @@ import { useRef, useEffect } from 'react';
 import { X, Forward } from 'lucide-react';
 import Avatar from '../../../components/ui/Avatar';
 import type { Message, Conversation } from '../../../types';
+import { stripHtml } from './messagesUtils';
 
 interface ForwardModalProps {
   msg: Message;
@@ -38,7 +39,7 @@ export function ForwardModal({ msg, conversations, currentUserId, onForward, onC
         {/* Preview */}
         <div className="px-5 py-3 border-b border-gray-100 bg-gray-50">
           <p className="text-[11px] text-gray-400 mb-1">Message to forward</p>
-          <p className="text-[12.5px] text-gray-700 line-clamp-2">{msg.body || '📎 Attachment'}</p>
+          <p className="text-[12.5px] text-gray-700 line-clamp-2">{stripHtml(msg.body) || '📎 Attachment'}</p>
         </div>
 
         <div className="flex-1 overflow-y-auto py-2">

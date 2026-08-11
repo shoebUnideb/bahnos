@@ -60,12 +60,19 @@ def notify_workspace_membership(sender, instance, created, **kwargs):
 def notify_new_message(sender, instance, created, **kwargs):
     if created:
         sender_name = instance.sender.first_name or instance.sender.username
+        role = getattr(instance.receiver, 'role', 'student')
+        if role == 'mentor':
+            base = '/mentor/messages'
+        elif role in ('admin', 'superadmin'):
+            base = '/admin/messages'
+        else:
+            base = '/messages'
         _notif(
             instance.receiver,
             Notification.TYPE_MESSAGE,
             f"New message from {sender_name}",
             instance.body[:100],
-            f"/messages/{instance.sender_id}",
+            f"{base}?with={instance.sender_id}",
         )
 
 

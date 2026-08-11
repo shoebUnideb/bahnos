@@ -151,7 +151,9 @@ class Message(models.Model):
     body       = models.TextField(blank=True)
     attachment = models.FileField(upload_to='message_attachments/', blank=True, null=True)
     timestamp  = models.DateTimeField(auto_now_add=True)
-    is_read    = models.BooleanField(default=False)
+    is_read      = models.BooleanField(default=False)
+    is_forwarded = models.BooleanField(default=False)
+    reply_to     = models.ForeignKey('self', null=True, blank=True, on_delete=models.SET_NULL, related_name='replies')
 
     def __str__(self):
         return f"{self.sender.username} → {self.receiver.username}: {self.body[:40]}"
@@ -160,6 +162,24 @@ class Message(models.Model):
         verbose_name = 'Message'
         verbose_name_plural = 'Messages'
         ordering = ['timestamp']
+
+
+class MessageReaction(models.Model):
+    message = models.ForeignKey(Message, on_delete=models.CASCADE, related_name='reactions')
+    user    = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    emoji   = models.CharField(max_length=10)
+
+    class Meta:
+        unique_together = ('message', 'user', 'emoji')
+
+
+class TypingIndicator(models.Model):
+    user       = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='typing_sent')
+    to_user    = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='typing_received')
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        unique_together = ('user', 'to_user')
 
 
 # ---------------------------------------------------------------------------

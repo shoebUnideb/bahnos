@@ -7,7 +7,7 @@ import { forwardRef, useImperativeHandle } from 'react';
 import {
   Bold, Italic, Underline as UnderlineIcon, Strikethrough,
   List, ListOrdered, Link as LinkIcon, Paperclip, Smile,
-  ImageIcon, Gift, FileText, Send,
+  ImageIcon, Gift, FileText, Send, Reply, X,
 } from 'lucide-react';
 
 export interface RichTextInputHandle {
@@ -26,6 +26,9 @@ interface Props {
   fileInputRef: React.RefObject<HTMLInputElement>;
   imageInputRef: React.RefObject<HTMLInputElement>;
   docInputRef: React.RefObject<HTMLInputElement>;
+  replyTo?: { id: number; body: string; sender_name: string } | null;
+  onCancelReply?: () => void;
+  onTyping?: () => void;
 }
 
 function ToolBtn({
@@ -48,6 +51,7 @@ function ToolBtn({
 export default forwardRef<RichTextInputHandle, Props>(({
   onSend, disabled, placeholder, attachment, setAttachment,
   sending, showEmoji, setShowEmoji, fileInputRef, imageInputRef, docInputRef,
+  replyTo, onCancelReply, onTyping,
 }, ref) => {
   const editor = useEditor({
     extensions: [
@@ -56,6 +60,7 @@ export default forwardRef<RichTextInputHandle, Props>(({
       Link.configure({ openOnClick: false }),
       Placeholder.configure({ placeholder: placeholder ?? 'Type a message...' }),
     ],
+    onUpdate: () => onTyping?.(),
     editorProps: {
       attributes: {
         class: 'min-h-[40px] max-h-[140px] overflow-y-auto outline-none text-[14px] text-gray-700 leading-snug px-1',
@@ -133,6 +138,16 @@ export default forwardRef<RichTextInputHandle, Props>(({
             <span className="truncate max-w-[200px]">{attachment.name}</span>
             <button onClick={() => setAttachment(null)} className="ml-1 hover:text-red-500 transition-colors">✕</button>
           </div>
+        </div>
+      )}
+
+      {/* Reply preview */}
+      {replyTo && (
+        <div className="flex items-center gap-2 mx-4 mt-2 px-2.5 py-1.5 bg-primary-50 border border-primary-100 rounded-lg">
+          <Reply size={12} className="text-primary-500 shrink-0" />
+          <span className="text-[11.5px] text-primary-700 font-medium shrink-0">{replyTo.sender_name}:</span>
+          <span className="text-[11.5px] text-gray-500 truncate flex-1">{replyTo.body}</span>
+          <button onClick={onCancelReply} className="shrink-0 text-gray-400 hover:text-gray-600 ml-1"><X size={12} /></button>
         </div>
       )}
 

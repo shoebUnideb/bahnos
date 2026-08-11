@@ -3,6 +3,7 @@ from django.db.models.functions import TruncDate, TruncWeek
 from django.shortcuts import get_object_or_404
 from django.utils.crypto import get_random_string
 from django.utils.text import slugify
+from django.utils import timezone
 from datetime import datetime, timedelta
 from rest_framework.decorators import api_view, permission_classes, parser_classes
 from rest_framework.parsers import MultiPartParser, FormParser, JSONParser
@@ -22,6 +23,7 @@ from .models import (
     WorkspaceNode, WorkspaceNodeActivity, WorkspaceNodeComment, WorkspaceNodeCommentReaction, NodeChecklistItem,
     CanvasLabel, NodeWatcher, NodeTimeLog, NodeAttachment, NodeLink, WorkspaceNodeResource,
     Project, CanvasFolder, Canvas, NodeStatus,
+    MessageReaction, TypingIndicator,
 )
 from .serializers import (
     StudentProfileSerializer, MentorProfileSerializer,
@@ -264,6 +266,48 @@ def marketplace_users(request):
 
 # ── Messages ───────────────────────────────────
 
+def _serialize_reactions(msg, current_user):
+    from collections import Counter
+    reactions = list(msg.reactions.all())
+    counts = Counter(r.emoji for r in reactions)
+    by_me  = {r.emoji for r in reactions if r.user_id == current_user.id}
+    return [{'emoji': e, 'count': c, 'by_me': e in by_me} for e, c in counts.items()]
+
+
+def _serialize_message(msg, current_user):
+    def _user(u):
+        return {
+            'id': u.id,
+            'username': u.username,
+            'first_name': u.first_name or '',
+            'last_name': u.last_name or '',
+            'profile_picture': u.profile_picture.url if getattr(u, 'profile_picture', None) else None,
+        }
+    reply_data = None
+    if msg.reply_to_id:
+        try:
+            rt = msg.reply_to
+            reply_data = {
+                'id': rt.id,
+                'body': (rt.body or '')[:80],
+                'sender_name': (f"{rt.sender.first_name} {rt.sender.last_name}".strip() or rt.sender.username),
+            }
+        except Exception:
+            pass
+    return {
+        'id':         msg.id,
+        'sender':     _user(msg.sender),
+        'receiver':   _user(msg.receiver),
+        'body':       msg.body or '',
+        'attachment': msg.attachment.url if msg.attachment else None,
+        'timestamp':  msg.timestamp.isoformat(),
+        'is_read':    msg.is_read,
+        'is_forwarded': msg.is_forwarded,
+        'reply_to':   reply_data,
+        'reactions':  _serialize_reactions(msg, current_user),
+    }
+
+
 @api_view(['GET'])
 @permission_classes([IsAuthenticated])
 def message_thread(request):
@@ -291,11 +335,14 @@ def message_thread(request):
         return Response([], status=status.HTTP_200_OK)
 
     msgs = (
-        Message.objects.filter(sender=user, receiver=other) |
-        Message.objects.filter(sender=other, receiver=user)
-    ).order_by('timestamp')
+        Message.objects
+        .filter(Q(sender=user, receiver=other) | Q(sender=other, receiver=user))
+        .select_related('sender', 'receiver', 'reply_to__sender')
+        .prefetch_related('reactions')
+        .order_by('timestamp')
+    )
     msgs.filter(receiver=user, is_read=False).update(is_read=True)
-    return Response(MessageSerializer(msgs, many=True).data)
+    return Response([_serialize_message(m, user) for m in msgs])
 
 
 @api_view(['GET'])
@@ -386,8 +433,73 @@ def message_send(request):
     ).exists():
         return Response({'detail': 'Messaging not available.'}, status=status.HTTP_403_FORBIDDEN)
 
-    msg = Message.objects.create(sender=user, receiver=receiver, body=body, attachment=attachment)
-    return Response(MessageSerializer(msg).data, status=status.HTTP_201_CREATED)
+    reply_to = None
+    reply_to_id = request.data.get('reply_to_id')
+    if reply_to_id:
+        try:
+            reply_to = Message.objects.get(pk=reply_to_id)
+        except Message.DoesNotExist:
+            pass
+
+    is_forwarded = str(request.data.get('is_forwarded', '')).lower() in ('true', '1')
+    msg = Message.objects.create(sender=user, receiver=receiver, body=body, attachment=attachment, reply_to=reply_to, is_forwarded=is_forwarded)
+    msg = Message.objects.select_related('sender', 'receiver', 'reply_to__sender').prefetch_related('reactions').get(pk=msg.pk)
+    return Response(_serialize_message(msg, user), status=status.HTTP_201_CREATED)
+
+
+@api_view(['PATCH', 'DELETE'])
+@permission_classes([IsAuthenticated])
+def message_detail(request, mid):
+    """Edit (PATCH body) or delete a single message. Only the sender may act."""
+    msg = get_object_or_404(Message, pk=mid, sender=request.user)
+    if request.method == 'PATCH':
+        body = (request.data.get('body') or '').strip()
+        if not body:
+            return Response({'detail': 'body is required.'}, status=status.HTTP_400_BAD_REQUEST)
+        msg.body = body
+        msg.save(update_fields=['body'])
+        msg.refresh_from_db()
+        msg = Message.objects.select_related('sender', 'receiver', 'reply_to__sender').prefetch_related('reactions').get(pk=msg.pk)
+        return Response(_serialize_message(msg, request.user))
+    # DELETE
+    msg.delete()
+    return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def message_react(request, mid):
+    """Toggle an emoji reaction on a message."""
+    msg = get_object_or_404(Message, pk=mid)
+    emoji = (request.data.get('emoji') or '').strip()
+    if not emoji:
+        return Response({'detail': 'emoji required.'}, status=status.HTTP_400_BAD_REQUEST)
+    obj, created = MessageReaction.objects.get_or_create(message=msg, user=request.user, emoji=emoji)
+    if not created:
+        obj.delete()
+    msg = Message.objects.prefetch_related('reactions').get(pk=mid)
+    return Response({'reactions': _serialize_reactions(msg, request.user)})
+
+
+@api_view(['POST', 'GET'])
+@permission_classes([IsAuthenticated])
+def message_typing(request):
+    """POST { receiver_id } to mark self as typing. GET ?with_user_id=X to check."""
+    if request.method == 'POST':
+        to_id = request.data.get('receiver_id')
+        to_user = get_object_or_404(CustomUser, pk=to_id)
+        TypingIndicator.objects.update_or_create(
+            user=request.user, to_user=to_user,
+            defaults={},
+        )
+        return Response(status=status.HTTP_204_NO_CONTENT)
+    with_id = request.query_params.get('with_user_id')
+    other = get_object_or_404(CustomUser, pk=with_id)
+    cutoff = timezone.now() - timedelta(seconds=5)
+    is_typing = TypingIndicator.objects.filter(
+        user=other, to_user=request.user, updated_at__gte=cutoff
+    ).exists()
+    return Response({'is_typing': is_typing})
 
 
 @api_view(['DELETE'])
