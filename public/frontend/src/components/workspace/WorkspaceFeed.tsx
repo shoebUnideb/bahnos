@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
-import { Pencil, Trash2, Send, ImagePlus, X, ArrowUpDown, Pin, ChevronDown, ChevronUp } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Pencil, Trash2, Send, ImagePlus, X, ArrowUpDown, Pin, ChevronDown, ChevronUp, Share2, Check } from 'lucide-react';
 import { workspacesApi } from '../../api/workspaces';
 import RichTextEditor from '../ui/RichTextEditor';
 import { useWorkspace } from '../../context/WorkspaceContext';
@@ -57,6 +58,7 @@ function PostCard({ post, canEdit, canPin, onDelete, onUpdate, onPin, workspaceI
   const [removeImage, setRemoveImage] = useState(false);
   const [saving, setSaving] = useState(false);
   const [expanded, setExpanded] = useState(false);
+  const [copied, setCopied] = useState(false);
   const editImgRef = useRef<HTMLInputElement>(null);
 
   const plainText = post.body.replace(/<[^>]*>/g, '').trim();
@@ -101,7 +103,7 @@ function PostCard({ post, canEdit, canPin, onDelete, onUpdate, onPin, workspaceI
           <UserAvatar src={post.author.profile_picture} name={displayName} />
           <div>
             <p className="text-[13px] font-semibold text-gray-900 leading-none">{displayName}</p>
-            <p className="text-[11px] text-gray-400 mt-0.5">{timeAgo(post.created_at)}</p>
+            <Link to={`/feed/${post.id}`} className="text-[11px] text-gray-400 mt-0.5 hover:underline">{timeAgo(post.created_at)}</Link>
           </div>
         </div>
         {(canPin || canEdit) && !editing && (
@@ -217,6 +219,15 @@ function PostCard({ post, canEdit, canPin, onDelete, onUpdate, onPin, workspaceI
               {expanded ? 'See less' : 'See more'}
             </button>
           )}
+
+          <div className="flex justify-end mt-2">
+            <button
+              onClick={() => { navigator.clipboard.writeText(`${window.location.origin}/feed/${post.id}`); setCopied(true); setTimeout(() => setCopied(false), 2000); }}
+              className="flex items-center gap-1 px-2 py-1 rounded-lg text-[11.5px] text-gray-400 hover:bg-gray-100 transition-colors"
+            >
+              {copied ? <><Check size={11} className="text-green-500" /> Copied!</> : <><Share2 size={11} /> Share</>}
+            </button>
+          </div>
         </div>
       )}
     </div>

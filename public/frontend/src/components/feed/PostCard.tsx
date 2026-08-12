@@ -1,8 +1,9 @@
 import { useState, useRef, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import {
   Pin, MoreHorizontal, EyeOff, Eye, Pencil, Trash2,
   MessageCircle, Calendar, MapPin, ExternalLink, Send,
-  Bookmark, Share2, ChevronDown, ChevronUp,
+  Bookmark, Share2, ChevronDown, ChevronUp, Check,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { feedApi } from '../../api/feed';
@@ -36,6 +37,7 @@ export default function PostCard({ post, onUpdate, onDelete, onEdit }: Props) {
   const [commentsLoaded,    setCommentsLoaded]    = useState(!!post.comments);
   const [newComment,        setNewComment]        = useState('');
   const [submittingComment, setSubmittingComment] = useState(false);
+  const [copied,            setCopied]            = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
   const isAuthor  = user?.id === post.author.id;
@@ -130,6 +132,12 @@ export default function PostCard({ post, onUpdate, onDelete, onEdit }: Props) {
     }
   };
 
+  const handleShare = () => {
+    navigator.clipboard.writeText(`${window.location.origin}/feed/${post.id}`);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
   const authorName = `${post.author.first_name ?? ''} ${post.author.last_name ?? ''}`.trim() || post.author.username;
   const postedIn   = post.tags_list[0] ?? (post.post_type !== 'general' ? post.post_type : null);
 
@@ -216,7 +224,9 @@ export default function PostCard({ post, onUpdate, onDelete, onEdit }: Props) {
 
       {/* ── Content ───────────────────────────────────────────── */}
       <div className="px-5 pb-3">
-        <h3 className="text-[14.5px] font-bold text-gray-900 mb-2 leading-snug">{post.title}</h3>
+        <h3 className="text-[14.5px] font-bold text-gray-900 mb-2 leading-snug">
+          <Link to={`/feed/${post.id}`} className="hover:underline decoration-gray-400">{post.title}</Link>
+        </h3>
 
         {/* Body + image side-by-side */}
         {(post.body || post.image) && (
@@ -330,8 +340,10 @@ export default function PostCard({ post, onUpdate, onDelete, onEdit }: Props) {
             </button>
           )}
 
-          <button className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[12px] text-gray-500 hover:bg-gray-100 transition-colors ml-auto">
-            <Share2 size={13} /> Share
+          <button className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[12px] text-gray-500 hover:bg-gray-100 transition-colors ml-auto"
+            onClick={handleShare}
+          >
+            {copied ? <><Check size={13} className="text-green-500" /> Copied!</> : <><Share2 size={13} /> Share</>}
           </button>
         </div>
       )}

@@ -33,6 +33,7 @@ import WorkspacesPage       from '../pages/shared/WorkspacesPage';
 import WorkspaceDetailPage  from '../pages/shared/WorkspaceDetailPage';
 import MessagesPage         from '../pages/shared/MessagesPage';
 import FeedPage             from '../pages/shared/FeedPage';
+import FeedPostDetailPage   from '../pages/shared/FeedPostDetailPage';
 import PublicProfilePage    from '../pages/shared/PublicProfilePage';
 import NotificationsPage    from '../pages/shared/NotificationsPage';
 
@@ -99,6 +100,7 @@ export default function AppRouter() {
               <Route path="/workspaces"           element={<WorkspacesPage />} />
               <Route path="/workspaces/:id"       element={<WorkspaceDetailPage />} />
               <Route path="/feed"                 element={<FeedPage />} />
+              <Route path="/feed/:postId"         element={<FeedPostDetailPage />} />
               <Route path="/notifications"        element={<NotificationsPage />} />
               <Route path="/profiles/:userId"    element={<PublicProfilePage />} />
             </Route>
