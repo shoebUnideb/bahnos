@@ -1,6 +1,6 @@
 import { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   Users, Shield, Clock, Download, Settings,
   UserPlus, Search, SlidersHorizontal, X, Check, ChevronDown,
@@ -386,6 +386,7 @@ const PAGE_SIZE = 10;
 export default function WorkspaceMembersPage() {
   const { workspace, isOwner, isMentor } = useWorkspace();
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const { user } = useAuth();
 
   const { data, loading, refetch } = useApi<WorkspaceMembers>(
@@ -504,7 +505,10 @@ export default function WorkspaceMembersPage() {
   };
 
   // ── UI state ──
-  const [tab, setTab]           = useState<TabType>('all');
+  const VALID_TABS: TabType[] = ['all', 'admin', 'pending', 'invited', 'mentors'];
+  const tabParam = searchParams.get('tab') as TabType | null;
+  const tab = tabParam && VALID_TABS.includes(tabParam) ? tabParam : 'all';
+  const setTab = (t: TabType) => setSearchParams({ tab: t }, { replace: true });
   const [search, setSearch]     = useState('');
   const [statusFilter, setStatus] = useState('all');
   const [uniFilter, setUni]     = useState('all');
@@ -668,8 +672,37 @@ export default function WorkspaceMembersPage() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center h-48">
-        <div className="w-6 h-6 border-2 border-primary-500 border-t-transparent rounded-full animate-spin" />
+      <div className="space-y-5">
+        {/* Header skeleton */}
+        <div className="flex items-center justify-between">
+          <div className="space-y-2">
+            <div className="skeleton-shimmer h-5 w-28 rounded" />
+            <div className="skeleton-shimmer h-3 w-56 rounded" />
+          </div>
+          <div className="skeleton-shimmer h-8 w-24 rounded-lg" />
+        </div>
+        {/* Tab skeleton */}
+        <div className="flex gap-1 border-b border-gray-100 pb-0">
+          {[1,2,3].map(i => <div key={i} className="skeleton-shimmer h-8 w-24 rounded-t-lg mr-1" />)}
+        </div>
+        {/* Table skeleton */}
+        <div className="bg-white border border-gray-100 rounded-xl overflow-hidden">
+          <div className="border-b border-gray-100 px-4 py-3 flex items-center gap-4">
+            <div className="skeleton-shimmer h-4 w-32 rounded" />
+            <div className="skeleton-shimmer h-4 w-20 rounded ml-auto" />
+          </div>
+          {[1,2,3,4,5].map(i => (
+            <div key={i} className="flex items-center gap-3 px-4 py-3 border-b border-gray-50">
+              <div className="skeleton-shimmer w-9 h-9 rounded-full shrink-0" />
+              <div className="space-y-1.5 flex-1">
+                <div className="skeleton-shimmer h-3.5 w-36 rounded" />
+                <div className="skeleton-shimmer h-3 w-24 rounded" />
+              </div>
+              <div className="skeleton-shimmer h-6 w-20 rounded-full" />
+              <div className="skeleton-shimmer h-6 w-6 rounded-lg" />
+            </div>
+          ))}
+        </div>
       </div>
     );
   }

@@ -94,7 +94,7 @@ export default function WorkspaceHome() {
   const wid = workspace?.id ?? 0;
   const { data: resources }    = useApiList<WorkspaceResource>(() => workspacesApi.getResources(wid), [wid]);
   const { data: chatMessages } = useApiList<WorkspaceChatMessage>(() => workspacesApi.getChatMessages(wid), [wid]);
-  const { data: membersData }  = useApi<WorkspaceMembers>(() => workspacesApi.getMembers(wid), [wid]);
+  const { data: membersData, loading: membersLoading }  = useApi<WorkspaceMembers>(() => workspacesApi.getMembers(wid), [wid]);
   const { data: tasks }        = useApiList<WorkspaceTask>(() => workspacesApi.getTasks(wid), [wid]);
   const { data: sessions }     = useApiList<MentorSession>(() => sessionsApi.list());
   const { data: allEvents, refetch: refetchEvents } = useApiList<WorkspaceEvent>(() => workspacesApi.getEvents(wid), [wid]);
@@ -150,6 +150,57 @@ export default function WorkspaceHome() {
   }, [resources, tasks, approved]);
 
   if (!workspace) return null;
+
+  if (membersLoading) {
+    return (
+      <div className="flex gap-6 items-start">
+        {/* Main column */}
+        <div className="flex-1 min-w-0 space-y-5">
+          {/* Banner */}
+          <div className="skeleton-shimmer rounded-2xl h-40 w-full" />
+          {/* Stats strip */}
+          <div className="grid grid-cols-4 gap-3">
+            {[1,2,3,4].map(i => (
+              <div key={i} className="bg-white border border-gray-100 rounded-xl p-4 space-y-2">
+                <div className="skeleton-shimmer h-3 w-16 rounded" />
+                <div className="skeleton-shimmer h-6 w-10 rounded" />
+              </div>
+            ))}
+          </div>
+          {/* Feed cards */}
+          {[1,2,3].map(i => (
+            <div key={i} className="bg-white border border-gray-100 rounded-xl p-4 space-y-3">
+              <div className="flex items-center gap-3">
+                <div className="skeleton-shimmer w-9 h-9 rounded-full shrink-0" />
+                <div className="space-y-1.5 flex-1">
+                  <div className="skeleton-shimmer h-3.5 w-36 rounded" />
+                  <div className="skeleton-shimmer h-3 w-20 rounded" />
+                </div>
+              </div>
+              <div className="space-y-2">
+                <div className="skeleton-shimmer h-3.5 w-full rounded" />
+                <div className="skeleton-shimmer h-3.5 w-5/6 rounded" />
+              </div>
+            </div>
+          ))}
+        </div>
+        {/* Right sidebar */}
+        <div className="w-72 shrink-0 space-y-4">
+          {[1,2,3].map(i => (
+            <div key={i} className="bg-white border border-gray-100 rounded-xl p-4 space-y-3">
+              <div className="skeleton-shimmer h-4 w-24 rounded" />
+              {[1,2,3].map(j => (
+                <div key={j} className="flex items-center gap-2">
+                  <div className="skeleton-shimmer w-7 h-7 rounded-full" />
+                  <div className="skeleton-shimmer h-3 flex-1 rounded" />
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
 
   const base        = `/w/${workspace.slug}`;
   const createdLabel = new Date(workspace.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });

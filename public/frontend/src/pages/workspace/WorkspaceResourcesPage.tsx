@@ -4,8 +4,8 @@ import {
   BookOpen, Search, ChevronDown, SlidersHorizontal, Plus, Upload,
   Link as LinkIcon, FileText, Trash2, Pencil, EyeOff, Eye,
   Star, StarOff, X, AlertTriangle, ChevronLeft, ChevronRight,
-  Lightbulb, CloudUpload, ExternalLink, Download, Layers,
-  File as FileIcon, Database, List, LayoutGrid,
+  Lightbulb, ExternalLink, Download, Layers,
+  File as FileIcon, Database,
 } from 'lucide-react';
 import { useWorkspace } from '../../context/WorkspaceContext';
 import { useAuth } from '../../context/AuthContext';
@@ -576,19 +576,13 @@ export default function WorkspaceResourcesPage() {
   const canWrite = isOwner || isMentor;
   const workspaceId = workspace?.id ?? 0;
 
-  const { data: resources, refetch } = useApiList<WorkspaceResource>(
+  const { data: resources, loading: resourcesLoading, refetch } = useApiList<WorkspaceResource>(
     () => workspacesApi.getResources(workspaceId),
     [workspaceId],
   );
 
   // ── view state ──
-  const [viewMode, setViewMode]         = useState<'list' | 'grid'>('list');
-  const [visibleColumns, setVisibleColumns] = useState<Set<string>>(new Set(['size', 'addedBy', 'addedOn']));
-  const toggleColumn = (col: string) => setVisibleColumns(prev => {
-    const next = new Set(prev);
-    next.has(col) ? next.delete(col) : next.add(col);
-    return next;
-  });
+  const visibleColumns = new Set(['size', 'addedBy', 'addedOn']);
 
   // ── basic filters ──
   const [search, setSearch]   = useState('');
@@ -611,39 +605,6 @@ export default function WorkspaceResourcesPage() {
   const [tipsDismissed, setTipsDismissed] = useState(false);
   const [showAdd, setShowAdd]             = useState(false);
   const [addType, setAddType]             = useState<'file' | 'link' | 'note'>('link');
-  const [showStorage, setShowStorage]     = useState(false);
-
-  // ── drag-drop ──
-  const fileInputRef = useRef<HTMLInputElement>(null);
-  const [dragging, setDragging]   = useState(false);
-  const [uploading, setUploading] = useState(false);
-  const [uploadErr, setUploadErr] = useState('');
-
-  const uploadFile = useCallback(async (file: File) => {
-    setUploading(true); setUploadErr('');
-    try {
-      await apiClient.initCsrf();
-      const fd = new FormData();
-      fd.append('resource_type', 'file');
-      fd.append('title', file.name.replace(/\.[^.]+$/, ''));
-      fd.append('description', '');
-      fd.append('category', 'documents');
-      fd.append('is_template', 'false');
-      fd.append('file', file);
-      await workspacesApi.addResource(workspaceId, fd);
-      refetch();
-    } catch {
-      setUploadErr('Upload failed. Please try again.');
-    } finally {
-      setUploading(false);
-    }
-  }, [workspaceId, refetch]);
-
-  const onDrop = useCallback((e: React.DragEvent) => {
-    e.preventDefault(); setDragging(false);
-    const file = e.dataTransfer.files[0];
-    if (file) uploadFile(file);
-  }, [uploadFile]);
 
   // ── derived data ──
   const uniqueUploaders = useMemo(() => {
@@ -687,6 +648,61 @@ export default function WorkspaceResourcesPage() {
 
   if (!workspace) return null;
 
+  if (resourcesLoading) {
+    return (
+      <div className="flex gap-6">
+        {/* Main area skeleton */}
+        <div className="flex-1 space-y-4">
+          <div className="flex items-start justify-between gap-4">
+            <div className="space-y-2">
+              <div className="skeleton-shimmer h-5 w-28 rounded" />
+              <div className="skeleton-shimmer h-3 w-56 rounded" />
+            </div>
+            <div className="flex gap-2">
+              <div className="skeleton-shimmer h-8 w-24 rounded-lg" />
+              <div className="skeleton-shimmer h-8 w-24 rounded-lg" />
+            </div>
+          </div>
+          {/* Filter bar */}
+          <div className="flex gap-2">
+            <div className="skeleton-shimmer h-8 flex-1 rounded-lg" />
+            {[1,2,3].map(i => <div key={i} className="skeleton-shimmer h-8 w-28 rounded-lg" />)}
+          </div>
+          {/* Table */}
+          <div className="bg-white border border-gray-100 rounded-xl overflow-hidden">
+            <div className="flex items-center gap-4 px-4 py-3 border-b border-gray-100">
+              {[1,2,3,4,5].map(i => <div key={i} className="skeleton-shimmer h-3.5 w-20 rounded" />)}
+            </div>
+            {[1,2,3,4,5,6].map(i => (
+              <div key={i} className="flex items-center gap-4 px-4 py-3.5 border-b border-gray-50">
+                <div className="skeleton-shimmer w-10 h-10 rounded-lg shrink-0" />
+                <div className="flex-1 space-y-1.5">
+                  <div className="skeleton-shimmer h-3.5 w-48 rounded" />
+                  <div className="skeleton-shimmer h-3 w-28 rounded" />
+                </div>
+                <div className="skeleton-shimmer h-3.5 w-16 rounded" />
+                <div className="skeleton-shimmer h-3.5 w-24 rounded" />
+                <div className="skeleton-shimmer h-3.5 w-20 rounded" />
+                <div className="skeleton-shimmer h-6 w-6 rounded-lg" />
+              </div>
+            ))}
+          </div>
+        </div>
+        {/* Right sidebar skeleton */}
+        <div className="w-56 shrink-0 space-y-4">
+          {[1,2,3].map(i => (
+            <div key={i} className="bg-white border border-gray-100 rounded-xl p-4 space-y-3">
+              <div className="skeleton-shimmer h-4 w-24 rounded" />
+              <div className="space-y-2">
+                {[1,2,3].map(j => <div key={j} className="skeleton-shimmer h-3 w-full rounded" />)}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
   const selectCls = 'flex items-center gap-1.5 px-3 py-2 text-[12.5px] font-medium text-gray-600 bg-white border border-gray-200 rounded-lg hover:border-gray-300 transition-colors cursor-pointer appearance-none';
 
   return (
@@ -707,61 +723,6 @@ export default function WorkspaceResourcesPage() {
           </div>
           {canWrite && (
             <div className="flex items-center gap-2 shrink-0">
-              {/* View options dropdown */}
-              <Dropdown
-                align="right"
-                closeOnClick={false}
-                trigger={
-                  <button className="flex items-center gap-1.5 px-3 py-2 text-[12.5px] font-medium text-gray-600 bg-white border border-gray-200 rounded-lg hover:border-gray-300 transition-colors">
-                    <svg className="w-3.5 h-3.5" viewBox="0 0 14 14" fill="none">
-                      <rect x="1" y="1" width="5" height="5" rx="1" fill="currentColor" opacity=".6"/>
-                      <rect x="8" y="1" width="5" height="5" rx="1" fill="currentColor" opacity=".6"/>
-                      <rect x="1" y="8" width="5" height="5" rx="1" fill="currentColor" opacity=".6"/>
-                      <rect x="8" y="8" width="5" height="5" rx="1" fill="currentColor" opacity=".6"/>
-                    </svg>
-                    View options
-                    <ChevronDown size={12} />
-                  </button>
-                }
-              >
-                {/* View toggle */}
-                <div className="px-3 pt-2.5 pb-2 border-b border-gray-100">
-                  <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-2">View</p>
-                  <div className="flex gap-1">
-                    {([['list', <List size={13} />, 'List'], ['grid', <LayoutGrid size={13} />, 'Grid']] as const).map(([mode, icon, label]) => (
-                      <button
-                        key={mode}
-                        onClick={() => setViewMode(mode)}
-                        className={`flex items-center gap-1.5 flex-1 justify-center px-3 py-1.5 text-[12px] font-semibold rounded-lg border transition-colors ${
-                          viewMode === mode
-                            ? 'bg-primary-600 text-white border-primary-600'
-                            : 'text-gray-600 border-gray-200 hover:border-gray-300'
-                        }`}
-                      >
-                        {icon}{label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-                {/* Column toggles (list only) */}
-                {viewMode === 'list' && (
-                  <div className="px-3 pt-2.5 pb-2.5">
-                    <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-2">Columns</p>
-                    {ALL_COLUMNS.map(col => (
-                      <label key={col} className="flex items-center gap-2.5 py-1 cursor-pointer group">
-                        <input
-                          type="checkbox"
-                          checked={visibleColumns.has(col)}
-                          onChange={() => toggleColumn(col)}
-                          className="w-3.5 h-3.5 accent-primary-600 cursor-pointer"
-                        />
-                        <span className="text-[12.5px] text-gray-700 group-hover:text-gray-900">{COLUMN_LABELS[col]}</span>
-                      </label>
-                    ))}
-                  </div>
-                )}
-              </Dropdown>
-
               {/* Add resource split button */}
               <div className="flex h-9">
                 <button
@@ -786,30 +747,6 @@ export default function WorkspaceResourcesPage() {
             </div>
           )}
         </div>
-
-        {/* Drop zone */}
-        {canWrite && (
-          <div
-            onDragOver={e => { e.preventDefault(); setDragging(true); }}
-            onDragLeave={() => setDragging(false)}
-            onDrop={onDrop}
-            onClick={() => fileInputRef.current?.click()}
-            className={`border-2 border-dashed rounded-xl p-8 text-center cursor-pointer transition-colors ${
-              dragging ? 'border-primary-400 bg-primary-50' : 'border-gray-200 hover:border-gray-300 hover:bg-gray-50/50'
-            }`}
-          >
-            <div className="w-10 h-10 bg-primary-50 rounded-xl flex items-center justify-center mx-auto mb-3">
-              <CloudUpload size={20} className="text-primary-500" />
-            </div>
-            <p className="text-[13px] font-medium text-gray-700">
-              {uploading ? 'Uploading…' : <>Drag and drop files here, or <span className="text-primary-600">click to browse</span></>}
-            </p>
-            <p className="text-[11.5px] text-gray-400 mt-1">Supports: PDF, DOCX, XLSX, PPTX, ZIP, PNG, JPG (Max. 50MB)</p>
-            {uploadErr && <p className="text-[12px] text-red-500 mt-2">{uploadErr}</p>}
-            <input ref={fileInputRef} type="file" className="hidden"
-              onChange={e => { const f = e.target.files?.[0]; if (f) uploadFile(f); e.target.value = ''; }} />
-          </div>
-        )}
 
         {/* Filter toolbar */}
         <div className="flex items-center gap-2 flex-wrap">
@@ -911,9 +848,8 @@ export default function WorkspaceResourcesPage() {
           </div>
         )}
 
-        {/* Table / Grid */}
-        {viewMode === 'list' ? (
-          <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
+        {/* Table */}
+        <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
             {resources.length === 0 ? (
               <div className="py-14 text-center">
                 <div className="w-12 h-12 bg-gray-50 rounded-xl flex items-center justify-center mx-auto mb-3">
@@ -947,24 +883,6 @@ export default function WorkspaceResourcesPage() {
               </table>
             )}
           </div>
-        ) : (
-          <div>
-            {paginated.length === 0 ? (
-              <div className="bg-white border border-gray-200 rounded-xl py-14 text-center">
-                <BookOpen size={20} className="text-gray-300 mx-auto mb-3" />
-                <p className="text-[13px] font-medium text-gray-400">
-                  {resources.length === 0 ? (canWrite ? 'No resources yet. Upload files or add links.' : 'No resources available yet.') : 'No resources match your filters.'}
-                </p>
-              </div>
-            ) : (
-              <div className="grid grid-cols-3 gap-3">
-                {paginated.map(r => (
-                  <ResourceGridCard key={r.id} resource={r} canEdit={isOwner || (isMentor && r.posted_by.id === user?.id)} workspaceId={workspaceId} onRefetch={refetch} />
-                ))}
-              </div>
-            )}
-          </div>
-        )}
 
         {/* Pagination */}
         {filtered.length > 0 && (
@@ -1007,32 +925,6 @@ export default function WorkspaceResourcesPage() {
       {/* ── Right sidebar ── */}
       <div className="w-72 shrink-0 space-y-4">
 
-        {/* Resources overview — mentor only */}
-        {canWrite && (
-        <div className="bg-white border border-gray-200 rounded-xl p-4">
-          <div className="flex items-center gap-2 mb-3">
-            <BookOpen size={14} className="text-green-600" />
-            <p className="text-[12.5px] font-bold text-gray-800">Resources overview</p>
-          </div>
-          <div className="grid grid-cols-2 gap-2">
-            {[
-              { label: 'Total resources', value: resources.length, iconBg: 'bg-primary-50',   icon: <FileIcon size={16} className="text-primary-500" /> },
-              { label: 'Files',           value: totalFiles,       iconBg: 'bg-primary-50',   icon: <FileIcon size={16} className="text-primary-400" /> },
-              { label: 'Links',           value: totalLinks,       iconBg: 'bg-teal-50',   icon: <LinkIcon size={16} className="text-teal-500" /> },
-              { label: 'Notes',           value: totalNotes,       iconBg: 'bg-purple-50', icon: <FileText size={16} className="text-purple-500" /> },
-            ].map(stat => (
-              <div key={stat.label} className="bg-gray-50 rounded-lg p-2.5 flex items-center gap-2">
-                <div className={`w-7 h-7 ${stat.iconBg} rounded-lg flex items-center justify-center shrink-0`}>{stat.icon}</div>
-                <div>
-                  <p className="text-[14px] font-bold text-gray-900">{stat.value}</p>
-                  <p className="text-[10.5px] text-gray-400 leading-none">{stat.label}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-        )}
-
         {/* Categories */}
         <div className="bg-white border border-gray-200 rounded-xl p-4">
           <div className="flex items-center justify-between mb-3">
@@ -1047,10 +939,10 @@ export default function WorkspaceResourcesPage() {
             {CATEGORIES.map(cat => {
               const count = categoryCounts[cat.value] ?? 0;
               const icons: Record<string, React.ReactNode> = {
-                documents:     <FileIcon size={14} className="text-primary-500" />,
-                presentations: <FileIcon size={14} className="text-orange-500" />,
-                guides:        <FileIcon size={14} className="text-green-500" />,
-                links:         <LinkIcon size={14} className="text-teal-500" />,
+                documents:     <FileIcon size={14} className="text-gray-400" />,
+                presentations: <FileIcon size={14} className="text-gray-400" />,
+                guides:        <FileIcon size={14} className="text-gray-400" />,
+                links:         <LinkIcon size={14} className="text-gray-400" />,
                 other:         <FileIcon size={14} className="text-gray-400" />,
               };
               return (
@@ -1063,28 +955,6 @@ export default function WorkspaceResourcesPage() {
             })}
           </div>
         </div>
-
-        {/* Storage usage — owner only */}
-        {isOwner && <div className="bg-white border border-gray-200 rounded-xl p-4">
-          <div className="flex items-center gap-2 mb-3">
-            <Database size={14} className="text-gray-500" />
-            <p className="text-[12.5px] font-bold text-gray-800">Storage usage</p>
-          </div>
-          <div className="flex items-center justify-between mb-1.5">
-            <p className="text-[12px] text-gray-600">{formatBytes(totalBytes)} of 10 GB used</p>
-            <p className="text-[12px] font-semibold text-gray-500">{storagePercent.toFixed(0)}%</p>
-          </div>
-          <div className="w-full h-1.5 bg-gray-100 rounded-full overflow-hidden mb-3">
-            <div className="h-full bg-primary-500 rounded-full" style={{ width: `${storagePercent}%` }} />
-          </div>
-          <button
-            onClick={() => setShowStorage(true)}
-            className="flex items-center justify-center gap-1.5 w-full py-2 text-[12px] font-medium text-gray-600 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
-          >
-            <Database size={12} />
-            Manage storage
-          </button>
-        </div>}
 
         {/* Recent uploads */}
         {recentUploads.length > 0 && (
@@ -1118,9 +988,6 @@ export default function WorkspaceResourcesPage() {
         <AddResourceModal workspaceId={workspaceId} onClose={() => setShowAdd(false)}
           onAdded={() => { setShowAdd(false); refetch(); void addType; }} />
       )}
-
-      {/* Storage modal */}
-      {showStorage && <StorageModal resources={resources} onClose={() => setShowStorage(false)} />}
     </div>
   );
 }

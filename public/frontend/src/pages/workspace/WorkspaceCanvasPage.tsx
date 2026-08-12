@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect, useRef, useMemo } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams, useNavigate } from 'react-router-dom';
 import { Plus, GitBranch, LayoutGrid, List, GanttChartSquare, Search, Download, Layers, ChevronDown, FileInput, Lock, Unlock, ArrowLeft } from 'lucide-react';
 import { useWorkspace } from '../../context/WorkspaceContext';
 import { useAuth } from '../../context/AuthContext';
@@ -31,7 +31,10 @@ interface Member { id: number; full_name: string; avatar?: string | null; }
 export default function WorkspaceCanvasPage() {
   const { workspace, isOwner, isMentor, isMember } = useWorkspace();
   const { user } = useAuth();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const navigate = useNavigate();
+
+  const selectedCanvasId = searchParams.get('canvas') ? Number(searchParams.get('canvas')) : null;
 
   const [nodes,            setNodes]            = useState<WorkspaceNode[]>([]);
   const [members,          setMembers]          = useState<Member[]>([]);
@@ -39,7 +42,6 @@ export default function WorkspaceCanvasPage() {
   const [presence,         setPresence]         = useState<CanvasPresenceUser[]>([]);
   const [canvasDetails,    setCanvasDetails]    = useState<Canvas | null>(null);
   const [selectedNode,     setSelectedNode]     = useState<WorkspaceNode | null>(null);
-  const [selectedCanvasId, setSelectedCanvasId] = useState<number | null>(null);
   const [view,             setView]             = useState<'canvas' | 'kanban' | 'table' | 'gantt'>('canvas');
   const [createOpen,       setCreateOpen]       = useState(false);
   const [createPos,        setCreatePos]        = useState<{ x: number; y: number } | undefined>();
@@ -319,7 +321,7 @@ export default function WorkspaceCanvasPage() {
         /* File browser — full-screen Finder-style */
         <CanvasFileBrowser
           workspaceId={workspaceId}
-          onSelectCanvas={setSelectedCanvasId}
+          onSelectCanvas={id => setSearchParams({ canvas: String(id) })}
           canEdit={isOwner || isMentor}
           canDelete={isOwner}
         />
@@ -330,7 +332,7 @@ export default function WorkspaceCanvasPage() {
             <div className="flex items-center gap-3 px-4 py-0.5 border-b border-gray-100 bg-white shrink-0">
               {/* Back to projects */}
               <button
-                onClick={() => setSelectedCanvasId(null)}
+                onClick={() => navigate(-1)}
                 title="Back to projects"
                 className="p-1.5 text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded-lg transition-colors shrink-0"
               >
@@ -451,8 +453,16 @@ export default function WorkspaceCanvasPage() {
             {/* Canvas content */}
             <div className="flex-1 relative overflow-hidden">
               {nodesLoading ? (
-                <div className="absolute inset-0 flex items-center justify-center bg-gray-50">
-                  <div className="text-[13px] text-gray-400">Loading canvas…</div>
+                <div className="absolute inset-0 bg-white p-6">
+                  <div className="grid grid-cols-3 gap-4 max-w-2xl mx-auto pt-10">
+                    {[1,2,3,4,5,6].map(i => (
+                      <div key={i} className="space-y-2 p-3 border border-gray-100 rounded-xl">
+                        <div className="skeleton-shimmer h-4 w-3/4 rounded" />
+                        <div className="skeleton-shimmer h-3 w-full rounded" />
+                        <div className="skeleton-shimmer h-3 w-1/2 rounded" />
+                      </div>
+                    ))}
+                  </div>
                 </div>
               ) : nodes.length === 0 ? (
                 <div className="absolute inset-0 flex flex-col items-center justify-center bg-gray-50">

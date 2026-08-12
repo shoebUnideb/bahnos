@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   PenSquare, Search, Plus, Hash, Users, MessageSquare, Info,
   MoreHorizontal, ChevronDown, BellOff, Bell, Pin, FileText,
@@ -30,9 +30,11 @@ export default function WorkspaceChatPage() {
   const { workspace, isOwner } = useWorkspace();
   const { user } = useAuth();
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
 
   // Channels & messages
   const [channels, setChannels] = useState<WorkspaceChatChannel[]>([]);
+  const [channelsLoading, setChannelsLoading] = useState(true);
   const [activeChannelId, setActiveChannelId] = useState<number | null>(null);
   const [messages, setMessages] = useState<WorkspaceChatMessage[]>([]);
 
@@ -203,15 +205,42 @@ export default function WorkspaceChatPage() {
   useEffect(() => {
     workspacesApi.getChannels(workspace.id).then(chs => {
       setChannels(chs);
-      if (chs.length > 0) setActiveChannelId(chs[0].id);
+      setChannelsLoading(false);
+      const channelParam = searchParams.get('channel');
+      const dmParam = searchParams.get('dm');
+      if (dmParam) {
+        // DM will be activated via DM conversations load
+      } else if (channelParam) {
+        const match = chs.find(c => c.id === Number(channelParam));
+        setActiveChannelId(match ? match.id : (chs[0]?.id ?? null));
+      } else if (chs.length > 0) {
+        setActiveChannelId(chs[0].id);
+      }
+    }).catch(() => { setChannelsLoading(false); });
+    workspacesApi.getDMConversations(workspace.id).then(convs => {
+      setDmConversations(convs);
+      const dmParam = searchParams.get('dm');
+      if (dmParam) {
+        const conv = convs.find(c => c.other_user.id === Number(dmParam));
+        if (conv) { setActiveDMUserId(conv.other_user.id); setActiveDMUser(conv.other_user); setActiveChannelId(null); }
+      }
     }).catch(() => {});
-    workspacesApi.getDMConversations(workspace.id).then(setDmConversations).catch(() => {});
     workspacesApi.getPolls(workspace.id).then(setPolls).catch(() => {});
     try {
       const raw = localStorage.getItem(STARRED_KEY(workspace.id));
       if (raw) setStarredIds(new Set(JSON.parse(raw)));
     } catch { /* ignore */ }
   }, [workspace.id]);
+
+  // Sync active channel/DM to URL (replace so channel switches don't stack in history)
+  useEffect(() => {
+    if (activeDMUserId) {
+      setSearchParams({ dm: String(activeDMUserId) }, { replace: true });
+    } else if (activeChannelId) {
+      setSearchParams({ channel: String(activeChannelId) }, { replace: true });
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeChannelId, activeDMUserId]);
 
   // ── load messages when channel changes ────────────────────
   useEffect(() => {
@@ -549,7 +578,16 @@ export default function WorkspaceChatPage() {
                 </button>
               )}
             </div>
-            {filteredChannels.map(ch => (
+            {channelsLoading ? (
+              <div className="space-y-1 px-1.5">
+                {[1,2,3,4].map(i => (
+                  <div key={i} className="flex items-center gap-2 px-2 py-1">
+                    <div className="skeleton-shimmer w-3.5 h-3.5 rounded shrink-0" />
+                    <div className="skeleton-shimmer h-3 rounded flex-1" />
+                  </div>
+                ))}
+              </div>
+            ) : filteredChannels.map(ch => (
               <div key={ch.id} className="group relative mb-0.5">
                 <button
                   onClick={() => setActiveChannelId(ch.id)}

@@ -182,7 +182,7 @@ export default function Sidebar({ width, collapsed = false, onToggle }: SidebarP
 
   return (
     <aside
-      className="fixed top-10 bottom-0 left-0 z-20 flex flex-col bg-white border-r border-gray-200 overflow-hidden transition-all duration-200"
+      className="fixed top-10 bottom-0 left-0 z-20 flex flex-col bg-gray-100 border-r border-gray-200 overflow-hidden transition-all duration-200"
       style={{ width: width ?? 204 }}
     >
       {/* Role label */}
@@ -213,7 +213,7 @@ export default function Sidebar({ width, collapsed = false, onToggle }: SidebarP
             className={({ isActive }) =>
               [
                 'flex items-center justify-center w-9 h-9 rounded-lg transition-colors relative group/tip',
-                isActive ? 'bg-gray-100 text-gray-900' : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900',
+                isActive ? 'bg-gray-200 text-gray-900' : 'text-gray-600 hover:bg-gray-200 hover:text-gray-900',
               ].join(' ')
             }
           >
@@ -227,7 +227,7 @@ export default function Sidebar({ width, collapsed = false, onToggle }: SidebarP
             className={({ isActive }) =>
               [
                 'flex items-center gap-2.5 px-2.5 py-1 rounded-md text-[12.5px] font-medium transition-colors',
-                isActive ? 'bg-gray-100 text-gray-900' : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900',
+                isActive ? 'bg-gray-200 text-gray-900' : 'text-gray-600 hover:bg-gray-200 hover:text-gray-900',
               ].join(' ')
             }
           >
@@ -238,7 +238,7 @@ export default function Sidebar({ width, collapsed = false, onToggle }: SidebarP
       </nav>
 
       {/* Footer */}
-      <div className="relative px-3.5 py-3 bg-gray-50 border-t border-gray-100 shrink-0" data-appearance-root>
+      <div className="relative px-3.5 py-3 bg-gray-200 border-t border-gray-200 shrink-0" data-appearance-root>
         {collapsed ? (
           <div className="flex justify-center">
             <Avatar name={displayName} src={user.profile_picture ?? undefined} size="sm" />
@@ -250,7 +250,7 @@ export default function Sidebar({ width, collapsed = false, onToggle }: SidebarP
             <button
               onClick={() => setAppearanceOpen(o => !o)}
               title="Appearance settings"
-              className="shrink-0 p-1.5 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors"
+              className="shrink-0 p-1.5 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-200 transition-colors"
             >
               <Settings size={14} />
             </button>
@@ -287,7 +287,7 @@ export default function Sidebar({ width, collapsed = false, onToggle }: SidebarP
       <button
         onClick={onToggle}
         className={[
-          'flex items-center py-2.5 border-t border-gray-100 text-[12px] font-medium text-gray-400 hover:text-gray-700 hover:bg-gray-50 transition-colors shrink-0',
+          'flex items-center py-2.5 border-t border-gray-200 text-[12px] font-medium text-gray-400 hover:text-gray-700 hover:bg-gray-200 transition-colors shrink-0',
           collapsed ? 'justify-center px-0' : 'gap-1.5 px-3',
         ].join(' ')}
       >

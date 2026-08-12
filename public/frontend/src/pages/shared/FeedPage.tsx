@@ -36,7 +36,7 @@ export default function FeedPage() {
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [modalState,   setModalState]   = useState<null | 'create' | FeedPost>(null);
 
-  const { data,      refetch }       = useApi(() => feedApi.list());
+  const { data, loading: postsLoading, refetch }       = useApi(() => feedApi.list());
   const { data: savedData, refetch: refetchSaved } = useApi(feedApi.bookmarked);
   const { data: activityData } = useApi<FeedActivityItem[]>(
     () => apiClient.get('/api/feed/activity/')
@@ -211,7 +211,29 @@ export default function FeedPage() {
         </div>
 
         {/* Post list */}
-        {visiblePosts.length === 0 ? (
+        {postsLoading ? (
+          <div className="space-y-4">
+            {[1, 2, 3].map(i => (
+              <div key={i} className="bg-white border border-[#e0e0e0] rounded-xl p-4 space-y-3">
+                <div className="flex items-center gap-3">
+                  <div className="skeleton-shimmer w-9 h-9 rounded-full shrink-0" />
+                  <div className="space-y-1.5 flex-1">
+                    <div className="skeleton-shimmer h-3.5 w-32 rounded" />
+                    <div className="skeleton-shimmer h-3 w-20 rounded" />
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  <div className="skeleton-shimmer h-3.5 w-full rounded" />
+                  <div className="skeleton-shimmer h-3.5 w-5/6 rounded" />
+                  <div className="skeleton-shimmer h-3.5 w-4/6 rounded" />
+                </div>
+                <div className="flex gap-3 pt-1">
+                  {[1, 2, 3].map(j => <div key={j} className="skeleton-shimmer h-7 w-14 rounded-full" />)}
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : visiblePosts.length === 0 ? (
           <div className="text-center py-16 text-gray-400">
             {tab === 'saved'
               ? <Bookmark size={36} className="mx-auto mb-3 opacity-30" />

@@ -594,7 +594,22 @@ export default function MarketplacePage() {
                 )}
               </div>
 
-              {pagedUsers.length === 0 ? (
+              {loadingUsers ? (
+                <div className="grid grid-cols-3 gap-3">
+                  {[1, 2, 3, 4, 5, 6].map(i => (
+                    <div key={i} className="bg-white border border-[#e0e0e0] rounded-xl overflow-hidden">
+                      <div className="skeleton-shimmer h-20 w-full" />
+                      <div className="p-4 space-y-2">
+                        <div className="skeleton-shimmer h-8 w-8 rounded-full -mt-7 mb-2 border-2 border-white" />
+                        <div className="skeleton-shimmer h-4 w-24 rounded" />
+                        <div className="skeleton-shimmer h-3 w-16 rounded" />
+                        <div className="skeleton-shimmer h-3 w-32 rounded" />
+                        <div className="skeleton-shimmer h-8 w-full rounded-lg mt-3" />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : pagedUsers.length === 0 ? (
                 <div className="bg-white border border-[#e0e0e0] rounded-xl p-10 text-center">
                   <Users2 size={28} className="mx-auto text-gray-200 mb-2" />
                   <p className="text-[13px] text-gray-400">No members match your filters.</p>
@@ -692,7 +707,17 @@ export default function MarketplacePage() {
                 </div>
               </div>
               {loadingUsers ? (
-                <p className="text-[13px] text-gray-400 py-8 text-center">Loading…</p>
+                <div className="space-y-2 py-2">
+                  {[1, 2, 3, 4].map(i => (
+                    <div key={i} className="grid grid-cols-[2fr_1fr_2fr_1.5fr_1fr_1.5fr] gap-3 px-4 py-3 border-b border-gray-50">
+                      <div className="flex items-center gap-2">
+                        <div className="skeleton-shimmer w-7 h-7 rounded-full shrink-0" />
+                        <div className="skeleton-shimmer h-3 w-24 rounded" />
+                      </div>
+                      {[1,2,3,4,5].map(j => <div key={j} className="skeleton-shimmer h-3 rounded self-center" />)}
+                    </div>
+                  ))}
+                </div>
               ) : (hasFilters ? filtered : recentlyJoined).length === 0 ? (
                 <p className="text-[13px] text-gray-400 py-8 text-center">No members found.</p>
               ) : (

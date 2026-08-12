@@ -36,6 +36,7 @@ export default function MessagesPage() {
 
   // ── Core chat state ───────────────────────────────────────────────────
   const [conversations,   setConversations]   = useState<Conversation[]>([]);
+  const [convsLoading,    setConvsLoading]    = useState(true);
   const [selectedUserId,  setSelectedUserId]  = useState<number | null>(null);
   const [pendingUser,     setPendingUser]     = useState<SimpleUser | null>(null);
   const [messages,        setMessages]        = useState<Message[]>([]);
@@ -155,6 +156,7 @@ export default function MessagesPage() {
   // ── Data loading ──────────────────────────────────────────────────────
   const loadConversations = async () => {
     try { setConversations(await messagesApi.getConversations()); } catch { /* silent */ }
+    finally { setConvsLoading(false); }
   };
 
   const loadContactReqs = async () => {
@@ -711,7 +713,20 @@ export default function MessagesPage() {
 
         {/* Conversation list */}
         <div className="flex-1 overflow-y-auto px-2 py-2" onScroll={() => { setCtxMenu(null); setCtxMuteOpen(false); }}>
-          {tab === 'teams' ? (
+          {convsLoading ? (
+            <div className="space-y-1 px-1 py-1">
+              {[1, 2, 3, 4, 5].map(i => (
+                <div key={i} className="flex items-center gap-3 px-2 py-2.5 rounded-xl">
+                  <div className="skeleton-shimmer w-9 h-9 rounded-full shrink-0" />
+                  <div className="flex-1 space-y-1.5 min-w-0">
+                    <div className="skeleton-shimmer h-3.5 w-28 rounded" />
+                    <div className="skeleton-shimmer h-3 w-40 rounded" />
+                  </div>
+                  <div className="skeleton-shimmer h-3 w-10 rounded shrink-0" />
+                </div>
+              ))}
+            </div>
+          ) : tab === 'teams' ? (
             <div className="text-center py-12">
               <Users size={28} className="mx-auto text-gray-200 mb-2" />
               <p className="text-[12.5px] font-semibold text-gray-500">Team chats</p>

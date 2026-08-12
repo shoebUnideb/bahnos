@@ -58,7 +58,7 @@ export default function AppLayout() {
   const showGlobalBanner = user?.role === 'student' && user.onboarding_complete === false;
 
   return (
-    <div className="min-h-screen bg-[#f8f8f8] font-sans">
+    <div className="min-h-screen bg-white font-sans">
       <Sidebar width={effectiveWidth} collapsed={collapsed} onToggle={handleToggle} />
       <Topbar />
 

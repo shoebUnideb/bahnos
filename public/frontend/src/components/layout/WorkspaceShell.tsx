@@ -110,7 +110,7 @@ function WorkspaceShellInner() {
   }
 
   return (
-    <div className="min-h-screen bg-[#f8f8f8]">
+    <div className="min-h-screen bg-white">
       <Topbar />
       <WorkspaceSidebar width={effectiveWidth} collapsed={collapsed} onToggle={handleToggle} />
 

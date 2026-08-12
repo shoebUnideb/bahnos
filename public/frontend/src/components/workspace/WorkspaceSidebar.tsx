@@ -13,7 +13,7 @@ const NAV = [
   { label: 'Resources', path: '/resources', icon: <BookOpen size={15} />     },
   { label: 'Members',   path: '/members',   icon: <Users size={15} />        },
   { label: 'Tasks',     path: '/tasks',     icon: <CheckSquare size={15} />  },
-  { label: 'Canvas',    path: '/canvas',    icon: <GitBranch size={15} />    },
+  { label: 'Projects',    path: '/canvas',    icon: <GitBranch size={15} />    },
   { label: 'Chat',      path: '/chat',      icon: <MessageSquare size={15} /> },
 ];
 
@@ -81,13 +81,13 @@ export default function WorkspaceSidebar({ width, collapsed = false, onToggle }:
 
   return (
     <aside
-      className="fixed top-10 bottom-0 left-0 z-20 flex flex-col bg-white border-r border-gray-200 overflow-y-auto overflow-x-hidden transition-all duration-200"
+      className="fixed top-10 bottom-0 left-0 z-20 flex flex-col bg-gray-100 border-r border-gray-200 overflow-y-auto overflow-x-hidden transition-all duration-200"
       style={{ width: width ?? 204 }}
     >
 
       {/* Workspace switcher */}
       {collapsed ? (
-        <div className="px-2 py-3 bg-gray-50 border-b border-gray-100 shrink-0 flex justify-center">
+        <div className="px-2 py-3 bg-gray-200 border-b border-gray-200 shrink-0 flex justify-center">
           <button
             onClick={() => navigate(base)}
             className="relative group/tip"
@@ -103,11 +103,11 @@ export default function WorkspaceSidebar({ width, collapsed = false, onToggle }:
           </button>
         </div>
       ) : (
-        <div className="px-3.5 py-3 bg-gray-50 border-b border-gray-100 shrink-0 relative" ref={dropdownRef}>
+        <div className="px-3.5 py-3 bg-gray-200 border-b border-gray-200 shrink-0 relative" ref={dropdownRef}>
           <div className="flex items-center gap-1">
             <button
               onClick={() => setDropdownOpen(o => !o)}
-              className="flex-1 min-w-0 flex items-center gap-2.5 rounded-lg hover:bg-gray-100 px-1 py-1 transition-colors"
+              className="flex-1 min-w-0 flex items-center gap-2.5 rounded-lg hover:bg-gray-200 px-1 py-1 transition-colors"
             >
               {workspace.logo_url ? (
                 <img src={workspace.logo_url} alt="logo" className="w-8 h-8 rounded-lg object-cover shrink-0" />
@@ -134,7 +134,7 @@ export default function WorkspaceSidebar({ width, collapsed = false, onToggle }:
                 title="Workspace settings"
                 className={({ isActive }) =>
                   ['shrink-0 p-1.5 rounded-md transition-colors',
-                    isActive ? 'text-gray-900 bg-gray-100' : 'text-gray-500 hover:text-gray-800 hover:bg-gray-100',
+                    isActive ? 'text-gray-900 bg-gray-200' : 'text-gray-500 hover:text-gray-800 hover:bg-gray-200',
                   ].join(' ')
                 }
               >
@@ -189,14 +189,14 @@ export default function WorkspaceSidebar({ width, collapsed = false, onToggle }:
         {collapsed ? (
           <Link
             to="/workspaces"
-            className="flex items-center justify-center w-9 h-9 rounded-lg text-gray-500 hover:bg-gray-100 hover:text-gray-800 transition-colors relative group/tip mb-1"
+            className="flex items-center justify-center w-9 h-9 rounded-lg text-gray-500 hover:bg-gray-200 hover:text-gray-800 transition-colors relative group/tip mb-1"
           >
             <ArrowLeft size={15} />
             <Tooltip label="Back to platform" />
           </Link>
         ) : (
           <Link to="/workspaces"
-            className="flex items-center gap-2.5 px-2.5 py-1 rounded-md text-[12.5px] font-medium text-gray-500 hover:bg-gray-100 hover:text-gray-800 transition-colors mb-1">
+            className="flex items-center gap-2.5 px-2.5 py-1 rounded-md text-[12.5px] font-medium text-gray-500 hover:bg-gray-200 hover:text-gray-800 transition-colors mb-1">
             <ArrowLeft size={15} /> Back to platform
           </Link>
         )}
@@ -211,7 +211,7 @@ export default function WorkspaceSidebar({ width, collapsed = false, onToggle }:
               className={({ isActive }) =>
                 [
                   'flex items-center justify-center w-9 h-9 rounded-lg transition-colors relative group/tip',
-                  isActive ? 'bg-gray-100 text-gray-900' : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900',
+          isActive ? 'bg-gray-200 text-gray-900' : 'text-gray-600 hover:bg-gray-200 hover:text-gray-900',
                 ].join(' ')
               }
             >
@@ -227,7 +227,7 @@ export default function WorkspaceSidebar({ width, collapsed = false, onToggle }:
                 ['flex items-center gap-2.5 px-2.5 py-1 rounded-md text-[12.5px] font-medium transition-colors',
                   isActive
                     ? 'bg-gray-100 text-gray-900'
-                    : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900',
+                    : 'text-gray-600 hover:bg-gray-200 hover:text-gray-900',
                 ].join(' ')
               }
             >
@@ -244,7 +244,7 @@ export default function WorkspaceSidebar({ width, collapsed = false, onToggle }:
               className={({ isActive }) =>
                 [
                   'flex items-center justify-center w-9 h-9 rounded-lg transition-colors relative group/tip',
-                  isActive ? 'bg-gray-100 text-gray-900' : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900',
+          isActive ? 'bg-gray-200 text-gray-900' : 'text-gray-600 hover:bg-gray-200 hover:text-gray-900',
                 ].join(' ')
               }
             >
@@ -256,7 +256,7 @@ export default function WorkspaceSidebar({ width, collapsed = false, onToggle }:
               to={`${base}/submissions`}
               className={({ isActive }) =>
                 ['flex items-center gap-2.5 px-2.5 py-1 rounded-md text-[12.5px] font-medium transition-colors',
-                  isActive ? 'bg-gray-100 text-gray-900' : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900',
+          isActive ? 'bg-gray-200 text-gray-900' : 'text-gray-600 hover:bg-gray-200 hover:text-gray-900',
                 ].join(' ')
               }
             >
@@ -269,7 +269,7 @@ export default function WorkspaceSidebar({ width, collapsed = false, onToggle }:
 
       {/* Quick Access — hidden when collapsed */}
       {!collapsed && quickResources.length > 0 && (
-        <div className="px-3.5 py-3 border-t border-gray-100 shrink-0">
+        <div className="px-3.5 py-3 border-t border-gray-200 shrink-0">
           <p className="text-[10px] font-semibold text-gray-400 uppercase tracking-widest mb-2">
             Quick Access
           </p>
@@ -277,7 +277,7 @@ export default function WorkspaceSidebar({ width, collapsed = false, onToggle }:
             {quickResources.map(r => {
               const url = r.resource_type === 'link' ? r.url : r.file_url;
               const inner = (
-                <div className="flex items-center gap-2 px-2 py-1.5 rounded-md text-[12px] text-gray-600 hover:bg-gray-100 hover:text-gray-900 transition-colors">
+                <div className="flex items-center gap-2 px-2 py-1.5 rounded-md text-[12px] text-gray-600 hover:bg-gray-200 hover:text-gray-900 transition-colors">
                   <span className="shrink-0">{getResourceIcon(r)}</span>
                   <span className="truncate">{r.title}</span>
                 </div>
@@ -303,7 +303,7 @@ export default function WorkspaceSidebar({ width, collapsed = false, onToggle }:
       <div className="flex-1" />
 
       {/* Footer */}
-      <div className={['bg-gray-50 border-t border-gray-100 shrink-0', collapsed ? 'px-2 py-3 flex justify-center' : 'px-3.5 py-3 mb-2'].join(' ')}>
+      <div className={['bg-gray-200 border-t border-gray-200 shrink-0', collapsed ? 'px-2 py-3 flex justify-center' : 'px-3.5 py-3 mb-2'].join(' ')}>
         {collapsed ? (
           <Avatar name={displayName} size="sm" src={user?.profile_picture ?? undefined} />
         ) : (
@@ -318,7 +318,7 @@ export default function WorkspaceSidebar({ width, collapsed = false, onToggle }:
       <button
         onClick={onToggle}
         className={[
-          'flex items-center py-2.5 border-t border-gray-100 text-[12px] font-medium text-gray-400 hover:text-gray-700 hover:bg-gray-50 transition-colors shrink-0',
+          'flex items-center py-2.5 border-t border-gray-200 text-[12px] font-medium text-gray-400 hover:text-gray-700 hover:bg-gray-200 transition-colors shrink-0',
           collapsed ? 'justify-center px-0' : 'gap-1.5 px-3',
         ].join(' ')}
       >

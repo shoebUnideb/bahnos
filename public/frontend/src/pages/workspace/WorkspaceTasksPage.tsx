@@ -1,7 +1,7 @@
 import { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  Plus, List, LayoutGrid,
+  Plus,
   ChevronLeft, ChevronRight,
   BarChart2, AlertTriangle,
   TableProperties, Search, X,
@@ -44,7 +44,7 @@ export default function WorkspaceTasksPage() {
   const [actionError,   setActionError]   = useState('');
 
   const workspaceId = workspace?.id ?? 0;
-  const { data: tasks, refetch } = useApiList<WorkspaceTask>(
+  const { data: tasks, loading: tasksLoading, refetch } = useApiList<WorkspaceTask>(
     () => workspacesApi.getTasks(workspaceId), [workspaceId],
   );
   const { data: sections } = useApiList<WorkspaceTaskSection>(
@@ -52,6 +52,39 @@ export default function WorkspaceTasksPage() {
   );
 
   if (!workspace) return null;
+
+  if (tasksLoading) {
+    return (
+      <div className="max-w-7xl space-y-4">
+        <div className="flex items-start justify-between gap-4">
+          <div className="space-y-2">
+            <div className="skeleton-shimmer h-5 w-20 rounded" />
+            <div className="skeleton-shimmer h-3 w-64 rounded" />
+          </div>
+          <div className="skeleton-shimmer h-8 w-24 rounded-lg" />
+        </div>
+        {/* Filter bar */}
+        <div className="flex gap-2">
+          {[1,2,3].map(i => <div key={i} className="skeleton-shimmer h-8 w-28 rounded-lg" />)}
+        </div>
+        {/* Table */}
+        <div className="bg-white border border-gray-100 rounded-xl overflow-hidden">
+          <div className="flex items-center gap-4 px-4 py-3 border-b border-gray-100">
+            {[1,2,3,4,5].map(i => <div key={i} className="skeleton-shimmer h-3.5 w-20 rounded" />)}
+          </div>
+          {[1,2,3,4,5,6].map(i => (
+            <div key={i} className="flex items-center gap-4 px-4 py-3 border-b border-gray-50">
+              <div className="skeleton-shimmer w-4 h-4 rounded shrink-0" />
+              <div className="skeleton-shimmer h-3.5 flex-1 rounded" />
+              <div className="skeleton-shimmer h-5 w-16 rounded-full" />
+              <div className="skeleton-shimmer h-3.5 w-20 rounded" />
+              <div className="skeleton-shimmer w-6 h-6 rounded-full shrink-0" />
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
 
   const handleConfirm = async () => {
     if (!confirmAction) return;
@@ -127,14 +160,6 @@ export default function WorkspaceTasksPage() {
               <TableProperties size={13} /> Gradebook
             </Link>
           )}
-          <div className="flex items-center border border-gray-200 rounded-lg overflow-hidden shadow-sm">
-            <button onClick={() => setView('list')}
-              className={`p-1.5 transition-colors ${view === 'list' ? 'bg-primary-600 text-white' : 'bg-white text-gray-400 hover:text-gray-700'}`}
-              title="List view"><List size={14} /></button>
-            <button onClick={() => setView('board')}
-              className={`p-1.5 transition-colors ${view === 'board' ? 'bg-primary-600 text-white' : 'bg-white text-gray-400 hover:text-gray-700'}`}
-              title="Board view"><LayoutGrid size={14} /></button>
-          </div>
           {(isOwner || isMentor) && (
             <button onClick={() => setCreateOpen(true)}
               className="flex items-center gap-1.5 px-3 py-1.5 bg-primary-600 hover:bg-primary-700 text-white text-[12.5px] font-semibold rounded-lg transition-colors shadow-sm">

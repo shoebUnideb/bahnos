@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import { useParams, Link, useNavigate } from 'react-router-dom';
+import { useParams, Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   ArrowLeft, Send, Calendar, Clock, Users, X,
   Pencil, Copy, GitMerge, LayoutTemplate, Star, ChevronDown, RotateCcw, AlertTriangle,
@@ -37,6 +37,7 @@ export default function WorkspaceTaskDetailPage() {
   const { taskId }             = useParams<{ taskId: string }>();
   const { workspace, isOwner, isMentor } = useWorkspace();
   const navigate               = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
 
   const workspaceId = workspace?.id ?? 0;
   const { data: task, loading, refetch } = useApi<WorkspaceTask>(
@@ -44,7 +45,10 @@ export default function WorkspaceTaskDetailPage() {
     [workspaceId, taskId],
   );
 
-  const [tab, setTab]               = useState<Tab>('overview');
+  const VALID_TABS: Tab[] = ['overview', 'submissions', 'reports', 'activity'];
+  const tabParam = searchParams.get('tab') as Tab | null;
+  const tab = tabParam && VALID_TABS.includes(tabParam) ? tabParam : 'overview';
+  const setTab = (t: Tab) => setSearchParams({ tab: t }, { replace: true });
   const [drawerSub, setDrawerSub]   = useState<WorkspaceTaskSubmissionSummary | null>(null);
   const [publishing, setPublishing] = useState(false);
   const [confirmPublishNoMembers, setConfirmPublishNoMembers] = useState(false);
