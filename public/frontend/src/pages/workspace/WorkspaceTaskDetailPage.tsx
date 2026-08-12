@@ -140,7 +140,7 @@ export default function WorkspaceTaskDetailPage() {
       </Link>
 
       {/* Header */}
-      <div className="flex items-start justify-between gap-6 mb-6">
+      <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4 mb-6">
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 mb-2 flex-wrap">
             <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-[11px] font-bold uppercase tracking-widest ${TYPE_COLOR_MAP[task.task_type] ?? 'bg-gray-100 text-gray-500'}`}>

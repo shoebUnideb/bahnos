@@ -227,8 +227,8 @@ export function MentorOverviewTab({
           {hasRubric && (
             <div className="bg-white border border-gray-200 rounded-xl p-5">
               <p className="text-[14px] font-bold text-gray-900 mb-3">Rubric ({rubricTotal} pts total)</p>
-              <div className="border border-gray-100 rounded-xl overflow-hidden">
-                <table className="w-full text-[12.5px]">
+              <div className="border border-gray-100 rounded-xl overflow-hidden overflow-x-auto">
+                <table className="w-full min-w-[320px] text-[12.5px]">
                   <thead>
                     <tr className="bg-gray-50 text-gray-500 text-left">
                       <th className="px-4 py-2.5 font-semibold">Criteria</th>

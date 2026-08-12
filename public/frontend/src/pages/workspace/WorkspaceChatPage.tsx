@@ -3,7 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   PenSquare, Search, Plus, Hash, Users, MessageSquare, Info,
   MoreHorizontal, ChevronDown, BellOff, Bell, Pin, FileText,
-  Download, Check, UserCircle, Phone, Video, X, Edit2, Trash2,
+  Download, Check, UserCircle, Phone, Video, X, Edit2, Trash2, ChevronLeft,
 } from 'lucide-react';
 import { useWorkspace } from '../../context/WorkspaceContext';
 import { useAuth } from '../../context/AuthContext';
@@ -13,6 +13,7 @@ import apiClient from '../../api/apiClient';
 import Avatar from '../../components/ui/Avatar';
 import { relativeTime } from '../../utils/time';
 import RichTextEditor from '../../components/workspace/RichTextEditor';
+import { useMobile } from '../../hooks/useMobile';
 import type {
   WorkspaceChatChannel, WorkspaceChatMessage,
   WorkspaceDMConversation, WorkspaceDMMessage, WorkspacePoll, User,
@@ -29,6 +30,8 @@ import { ForwardMessageModal } from './chat/ForwardMessageModal';
 export default function WorkspaceChatPage() {
   const { workspace, isOwner } = useWorkspace();
   const { user } = useAuth();
+  const isMobile = useMobile();
+  const [mobileChatView, setMobileChatView] = useState<'sidebar' | 'messages'>('sidebar');
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -141,6 +144,18 @@ export default function WorkspaceChatPage() {
           if (!messageIds.current.has(msg.id)) {
             messageIds.current.add(msg.id);
             setMessages(prev => [...prev, msg]);
+            // Notify if sender is someone else and tab is not focused
+            if (msg.sender?.id !== user.id && document.hidden) {
+              const sName = [msg.sender?.first_name, msg.sender?.last_name].filter(Boolean).join(' ') || msg.sender?.username || 'Someone';
+              if ('Notification' in window && Notification.permission === 'granted') {
+                const n = new Notification(`#${channels.find(c => c.id === channelId)?.name ?? 'channel'} – ${workspace.name}`, {
+                  body: msg.body?.replace(/<[^>]+>/g, '') || '(attachment)',
+                  icon: '/favicon.ico',
+                  tag: `ch-${workspace.id}-${channelId}`,
+                });
+                n.onclick = () => { window.focus(); n.close(); };
+              }
+            }
           }
         } else if (data.type === 'reaction') {
           const { message_id, reactions } = data.data;
@@ -179,11 +194,28 @@ export default function WorkspaceChatPage() {
         if (data.type === 'message') {
           const msg: WorkspaceDMMessage = data.data;
           setDmMessages(prev => prev.some(m => m.id === msg.id) ? prev : [...prev, msg]);
-          setDmConversations(prev => prev.map(c =>
-            c.user.id === otherUserId || c.user.id === user.id
-              ? { ...c, last_message: msg.body, last_at: msg.created_at }
-              : c,
-          ));
+          // Browser notification when sender is the other person and tab is not focused
+          if (msg.sender.id !== user.id && document.hidden) {
+            const sName = [msg.sender.first_name, msg.sender.last_name].filter(Boolean).join(' ') || msg.sender.username;
+            if ('Notification' in window && Notification.permission === 'granted') {
+              const n = new Notification(`${sName} – ${workspace.name}`, {
+                body: msg.body?.replace(/<[^>]+>/g, '') || '(attachment)',
+                icon: '/favicon.ico',
+                tag: `dm-${workspace.id}-${otherUserId}`,
+              });
+              n.onclick = () => {
+                window.focus();
+                n.close();
+              };
+            }
+          }
+          const otherUser = msg.sender.id === user.id ? msg.receiver : msg.sender;
+          setDmConversations(prev => {
+            const exists = prev.find(c => c.user.id === otherUserId);
+            const updated = { last_message: msg.body, last_at: msg.created_at };
+            if (exists) return prev.map(c => c.user.id === otherUserId ? { ...c, ...updated } : c);
+            return [...prev, { user: otherUser, ...updated, unread: msg.sender.id !== user.id ? 1 : 0 }];
+          });
         } else if (data.type === 'dm_edit') {
           const updated: WorkspaceDMMessage = data.data;
           setDmMessages(prev => prev.map(m => m.id === updated.id ? updated : m));
@@ -221,8 +253,8 @@ export default function WorkspaceChatPage() {
       setDmConversations(convs);
       const dmParam = searchParams.get('dm');
       if (dmParam) {
-        const conv = convs.find(c => c.other_user.id === Number(dmParam));
-        if (conv) { setActiveDMUserId(conv.other_user.id); setActiveDMUser(conv.other_user); setActiveChannelId(null); }
+        const conv = convs.find(c => c.user.id === Number(dmParam));
+        if (conv) { setActiveDMUserId(conv.user.id); setActiveDMUser(conv.user); setActiveChannelId(null); }
       }
     }).catch(() => {});
     workspacesApi.getPolls(workspace.id).then(setPolls).catch(() => {});
@@ -273,6 +305,22 @@ export default function WorkspaceChatPage() {
       clearTimeout(reconnectTimer.current);
     };
   }, [activeDMUserId, workspace.id, connectDMWS]);
+
+  // ── poll DM list every 10 s so new incoming DMs show up without refresh ──
+  useEffect(() => {
+    const id = setInterval(() => {
+      workspacesApi.getDMConversations(workspace.id).then(convs => {
+        setDmConversations(prev => {
+          const merged = [...convs];
+          prev.forEach(p => {
+            if (!merged.find(c => c.user.id === p.user.id)) merged.push(p);
+          });
+          return merged;
+        });
+      }).catch(() => {});
+    }, 10_000);
+    return () => clearInterval(id);
+  }, [workspace.id]);
 
   // ── scroll to bottom ──────────────────────────────────────
   useEffect(() => {
@@ -480,6 +528,12 @@ export default function WorkspaceChatPage() {
     setActiveDMUser(u);
     setActiveDMUserId(u.id);
     setActiveChannelId(null);
+    setDmConversations(prev =>
+      prev.find(c => c.user.id === u.id)
+        ? prev
+        : [...prev, { user: u, last_message: '', last_at: new Date().toISOString(), unread: 0 }]
+    );
+    if (isMobile) setMobileChatView('messages');
   };
 
   const toggleMute = () => {
@@ -544,10 +598,14 @@ export default function WorkspaceChatPage() {
   const headerDesc = activeDMUserId ? 'Direct message' : activeChannel?.description ?? '';
 
   return (
-    <div className="-m-6 h-[calc(100vh-40px)] flex overflow-hidden bg-white rounded-none border-0 shadow-none">
+    <div className="-m-6 flex overflow-hidden bg-white rounded-none border-0 shadow-none" style={{ height: 'var(--shell-h)' }}>
 
       {/* ── Left sidebar ──────────────────────────────────── */}
-      <div className="w-56 shrink-0 border-r border-gray-100 flex flex-col bg-gray-50/60">
+      <div className={`border-r border-gray-100 flex-col bg-gray-50/60 ${
+        isMobile
+          ? mobileChatView === 'messages' ? 'hidden' : 'flex w-full'
+          : 'w-56 shrink-0 flex'
+      }`}>
         <div className="flex items-center justify-between px-3 h-[48px] border-b border-gray-100">
           <h2 className="text-[13px] font-bold text-gray-700">Chat</h2>
           <button onClick={() => setShowNewDM(true)}
@@ -590,7 +648,7 @@ export default function WorkspaceChatPage() {
             ) : filteredChannels.map(ch => (
               <div key={ch.id} className="group relative mb-0.5">
                 <button
-                  onClick={() => setActiveChannelId(ch.id)}
+                  onClick={() => { setActiveChannelId(ch.id); if (isMobile) setMobileChatView('messages'); }}
                   className={`w-full flex items-center gap-2 px-2 py-1 rounded-lg text-[12.5px] transition-colors ${
                     activeChannelId === ch.id
                       ? 'bg-primary-50 text-primary-700 font-semibold'
@@ -657,9 +715,19 @@ export default function WorkspaceChatPage() {
       </div>
 
       {/* ── Main content ──────────────────────────────────── */}
-      <div className="flex-1 min-w-0 flex flex-col">
+      <div className={`min-w-0 flex flex-col ${
+        isMobile
+          ? mobileChatView === 'sidebar' ? 'hidden' : 'flex-1'
+          : 'flex-1'
+      }`}>
         {/* Header */}
         <div className="flex items-center gap-3 px-4 h-[48px] bg-white border-b border-gray-100 shrink-0">
+          <button
+            onClick={() => setMobileChatView('sidebar')}
+            className="md:hidden p-1.5 -ml-1 rounded-md text-gray-500 hover:bg-gray-100 transition-colors shrink-0"
+          >
+            <ChevronLeft size={16} />
+          </button>
           <div className="flex items-center gap-2 min-w-0">
             {!activeDMUserId && activeChannel && (
               <span className="text-gray-400">{channelIcon(activeChannel.channel_type, 16)}</span>
@@ -827,7 +895,7 @@ export default function WorkspaceChatPage() {
       </div>
 
       {/* ── Right panel ───────────────────────────────────── */}
-      {rightOpen && (
+      {!isMobile && rightOpen && (
         <div className="w-64 shrink-0 border-l border-gray-100 flex flex-col bg-gray-50/40">
           <div className="flex items-center border-b border-gray-100 px-1 shrink-0 h-[48px]">
             {(['details', 'files', 'polls', ...(isOwner ? ['settings' as const] : [])] as const).map(t => (

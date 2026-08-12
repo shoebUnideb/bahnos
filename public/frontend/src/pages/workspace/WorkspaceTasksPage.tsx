@@ -53,39 +53,6 @@ export default function WorkspaceTasksPage() {
 
   if (!workspace) return null;
 
-  if (tasksLoading) {
-    return (
-      <div className="max-w-7xl space-y-4">
-        <div className="flex items-start justify-between gap-4">
-          <div className="space-y-2">
-            <div className="skeleton-shimmer h-5 w-20 rounded" />
-            <div className="skeleton-shimmer h-3 w-64 rounded" />
-          </div>
-          <div className="skeleton-shimmer h-8 w-24 rounded-lg" />
-        </div>
-        {/* Filter bar */}
-        <div className="flex gap-2">
-          {[1,2,3].map(i => <div key={i} className="skeleton-shimmer h-8 w-28 rounded-lg" />)}
-        </div>
-        {/* Table */}
-        <div className="bg-white border border-gray-100 rounded-xl overflow-hidden">
-          <div className="flex items-center gap-4 px-4 py-3 border-b border-gray-100">
-            {[1,2,3,4,5].map(i => <div key={i} className="skeleton-shimmer h-3.5 w-20 rounded" />)}
-          </div>
-          {[1,2,3,4,5,6].map(i => (
-            <div key={i} className="flex items-center gap-4 px-4 py-3 border-b border-gray-50">
-              <div className="skeleton-shimmer w-4 h-4 rounded shrink-0" />
-              <div className="skeleton-shimmer h-3.5 flex-1 rounded" />
-              <div className="skeleton-shimmer h-5 w-16 rounded-full" />
-              <div className="skeleton-shimmer h-3.5 w-20 rounded" />
-              <div className="skeleton-shimmer w-6 h-6 rounded-full shrink-0" />
-            </div>
-          ))}
-        </div>
-      </div>
-    );
-  }
-
   const handleConfirm = async () => {
     if (!confirmAction) return;
     setActionLoading(true); setActionError('');
@@ -141,8 +108,37 @@ export default function WorkspaceTasksPage() {
   return (
     <div className="max-w-7xl">
 
+      {tasksLoading ? (
+        <div className="space-y-4">
+          <div className="flex items-start justify-between gap-4">
+            <div className="space-y-2">
+              <div className="skeleton-shimmer h-5 w-20 rounded" />
+              <div className="skeleton-shimmer h-3 w-64 rounded" />
+            </div>
+            <div className="skeleton-shimmer h-8 w-24 rounded-lg" />
+          </div>
+          <div className="flex gap-2">
+            {[1,2,3].map(i => <div key={i} className="skeleton-shimmer h-8 w-28 rounded-lg" />)}
+          </div>
+          <div className="bg-white border border-gray-100 rounded-xl overflow-hidden">
+            <div className="flex items-center gap-4 px-4 py-3 border-b border-gray-100">
+              {[1,2,3,4,5].map(i => <div key={i} className="skeleton-shimmer h-3.5 w-20 rounded" />)}
+            </div>
+            {[1,2,3,4,5,6].map(i => (
+              <div key={i} className="flex items-center gap-4 px-4 py-3 border-b border-gray-50">
+                <div className="skeleton-shimmer w-4 h-4 rounded shrink-0" />
+                <div className="skeleton-shimmer h-3.5 flex-1 rounded" />
+                <div className="skeleton-shimmer h-5 w-16 rounded-full" />
+                <div className="skeleton-shimmer h-3.5 w-20 rounded" />
+                <div className="skeleton-shimmer w-6 h-6 rounded-full shrink-0" />
+              </div>
+            ))}
+          </div>
+        </div>
+      ) : (<>
+
       {/* Header */}
-      <div className="flex items-start justify-between mb-4 gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between mb-4 gap-3">
         <div>
           <h2 className="text-[17px] font-bold text-gray-900">Tasks</h2>
           <p className="text-[12px] text-gray-400 mt-0.5">
@@ -153,7 +149,7 @@ export default function WorkspaceTasksPage() {
               : 'View and complete your assigned tasks.'}
           </p>
         </div>
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-2 flex-wrap">
           {(isOwner || isMentor) && (
             <Link to={`/w/${workspace.slug}/gradebook`}
               className="flex items-center gap-1.5 px-3 py-1.5 text-[12px] font-medium text-gray-600 bg-white border border-gray-200 hover:bg-gray-50 rounded-lg transition-colors shadow-sm">
@@ -163,7 +159,7 @@ export default function WorkspaceTasksPage() {
           {(isOwner || isMentor) && (
             <button onClick={() => setCreateOpen(true)}
               className="flex items-center gap-1.5 px-3 py-1.5 bg-primary-600 hover:bg-primary-700 text-white text-[12.5px] font-semibold rounded-lg transition-colors shadow-sm">
-              <Plus size={14} /> New Task
+              Create Task
             </button>
           )}
         </div>
@@ -387,6 +383,7 @@ export default function WorkspaceTasksPage() {
           <button onClick={() => setActionError('')} className="ml-1 text-red-400 hover:text-red-600"><X size={12} /></button>
         </div>
       )}
+      </>)}
     </div>
   );
 }

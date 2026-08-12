@@ -107,7 +107,7 @@ export default function PublicProfilePage() {
 
       {/* Identity card */}
       <Card className="mb-5" padding="lg">
-        <div className="flex items-start gap-5">
+        <div className="flex flex-col sm:flex-row items-start gap-5">
           <Avatar name={displayName} src={profile.profile_picture} size="2xl" />
           <div className="flex-1">
             <h2 className="text-[18px] font-bold text-gray-900">{displayName}</h2>

@@ -331,11 +331,11 @@ export default function UserManagementPage() {
         </div>
         <input type="search" placeholder="Search users…" value={search}
           onChange={e => setSearch(e.target.value)}
-          className="px-3.5 py-1.5 text-[13px] border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 w-56" />
+          className="px-3.5 py-1.5 text-[13px] border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 w-full sm:w-56" />
       </div>
 
       {/* Table */}
-      <Card padding="none">
+      <Card padding="none" className="overflow-x-auto">
         {loading ? (
           <p className="text-center text-gray-400 py-10">Loading…</p>
         ) : (

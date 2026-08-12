@@ -344,8 +344,8 @@ export default function StudentDashboard() {
             <p className="text-[12px] text-gray-400 mt-1">Join a workspace to start receiving tasks.</p>
           </div>
         ) : (
-          <div className="bg-white border border-[#e0e0e0] rounded-lg overflow-hidden">
-            <div className="grid grid-cols-[minmax(0,1fr)_160px_130px_110px] items-center px-4 py-2 border-b border-[#e0e0e0] bg-gray-50 rounded-t-lg">
+          <div className="bg-white border border-[#e0e0e0] rounded-lg overflow-hidden overflow-x-auto">
+            <div className="grid grid-cols-[minmax(0,1fr)_160px_130px_110px] items-center px-4 py-2 border-b border-[#e0e0e0] bg-gray-50 rounded-t-lg min-w-[540px]">
               <span className="text-[11px] font-semibold text-gray-400 uppercase tracking-widest">Task</span>
               <span className="text-[11px] font-semibold text-gray-400 uppercase tracking-widest">Workspace</span>
               <span className="text-[11px] font-semibold text-gray-400 uppercase tracking-widest">Status</span>
@@ -357,7 +357,7 @@ export default function StudentDashboard() {
                 <Link
                   key={t.id}
                   to={`/w/${t.workspace_slug}/tasks/${t.task_id}`}
-                  className={`grid grid-cols-[minmax(0,1fr)_160px_130px_110px] items-center px-4 py-2.5 hover:bg-gray-50 transition-colors ${idx !== myTasks.length - 1 ? 'border-b border-[#f0f0f0]' : ''}`}
+                  className={`grid grid-cols-[minmax(0,1fr)_160px_130px_110px] items-center px-4 py-2.5 hover:bg-gray-50 transition-colors min-w-[540px] ${idx !== myTasks.length - 1 ? 'border-b border-[#f0f0f0]' : ''}`}
                 >
                   <p className="text-[13px] font-semibold text-gray-900 truncate pr-3">{t.task_title}</p>
                   <p className="text-[12px] text-gray-500 truncate pr-3">{t.workspace_name}</p>

@@ -277,7 +277,7 @@ export default function FeedPage() {
       </div>
 
       {/* ── Right sidebar ─────────────────────────────────────── */}
-      <div className="w-72 shrink-0 sticky top-6 space-y-4">
+      <div className="hidden md:block w-72 shrink-0 sticky top-6 space-y-4">
 
         {/* Upcoming events */}
         <div className="bg-white border border-[#e0e0e0] rounded-xl overflow-hidden">

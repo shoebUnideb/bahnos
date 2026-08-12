@@ -103,8 +103,8 @@ export default function AuditLogPage() {
       </div>
 
       {/* Table */}
-      <div className="border border-gray-200 rounded-sm overflow-hidden">
-        <table className="min-w-full text-[12.5px]">
+      <div className="border border-gray-200 rounded-sm overflow-hidden overflow-x-auto">
+        <table className="min-w-full min-w-[560px] text-[12.5px]">
           <thead>
             <tr className="bg-gray-50 border-b border-gray-200">
               <th className="text-left px-4 py-2.5 font-semibold text-gray-500 w-[180px]">Actor</th>

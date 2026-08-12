@@ -699,7 +699,6 @@ export default function WorkspacesPage() {
     } catch { refetch(); }
     finally { setDecliningId(null); }
   };
-  const firstName = user?.first_name || user?.username || 'there';
   const dashboardPath = user?.role === 'mentor' ? '/mentor/dashboard' : '/student/dashboard';
 
   if (loading) return (
@@ -729,10 +728,7 @@ export default function WorkspacesPage() {
 
       {/* ── Header ──────────────────────────────────────────────────────── */}
       <div className="flex items-start justify-between">
-        <div>
-          <h1 className="text-[22px] font-bold text-gray-900">Welcome back, {firstName}!</h1>
-          <p className="text-[13px] text-gray-500 mt-0.5">Here's what's happening across your workspaces today.</p>
-        </div>
+        <div />
         {user?.role === 'mentor' && (
           <button
             onClick={() => setShowCreate(true)}
@@ -751,14 +747,14 @@ export default function WorkspacesPage() {
 
           {/* Featured + side cards */}
           {workspaces.length > 0 && (
-            <div className="flex gap-3">
+            <div className="flex flex-col sm:flex-row gap-3">
               {featured && (
-                <div className="flex-[3]">
+                <div className="sm:flex-[3]">
                   <FeaturedCard ws={featured} navigate={navigate} onLeave={handleLeave} />
                 </div>
               )}
               {sideCards.length > 0 && (
-                <div className="flex-[2] flex flex-col gap-3">
+                <div className="sm:flex-[2] flex flex-col gap-3">
                   {sideCards.map(ws => (
                     <CompactSideCard key={ws.id} ws={ws} onClick={() => navigate(workspacePath(ws))} />
                   ))}

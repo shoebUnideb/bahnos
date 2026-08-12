@@ -352,7 +352,7 @@ export function StudentTaskDetailView({ workspaceId, task }: { workspaceId: numb
       </Link>
 
       {/* Header */}
-      <div className="flex items-start justify-between gap-6 mb-5">
+      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 mb-5">
         <div className="flex-1 min-w-0">
           <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded text-[11px] font-bold uppercase tracking-widest mb-2 ${TYPE_COLOR[task.task_type] ?? 'bg-gray-100 text-gray-500'}`}>
             {TYPE_ICON[task.task_type]} {TYPE_LABEL[task.task_type]}
@@ -496,8 +496,8 @@ export function StudentTaskDetailView({ workspaceId, task }: { workspaceId: numb
             {task.rubric_criteria && task.rubric_criteria.length > 0 && (
               <div className="bg-white border border-gray-200 rounded-xl p-5">
                 <p className="text-[14px] font-bold text-gray-900 mb-3">Rubric ({rubricTotal} pts total)</p>
-                <div className="border border-gray-100 rounded-xl overflow-hidden">
-                  <table className="w-full text-[12.5px]">
+                <div className="border border-gray-100 rounded-xl overflow-hidden overflow-x-auto">
+                  <table className="w-full min-w-[320px] text-[12.5px]">
                     <thead>
                       <tr className="bg-gray-50 text-gray-500 text-left border-b border-gray-100">
                         <th className="px-4 py-2.5 font-semibold">Criteria</th>

@@ -473,7 +473,7 @@ function SettingsForm({ workspace, refetch, navigate }: {
       )}
 
       {/* Two-column layout */}
-      <div className="grid grid-cols-[3fr_2fr] gap-4 items-start">
+      <div className="grid grid-cols-1 md:grid-cols-[3fr_2fr] gap-4 items-start">
 
         {/* ── LEFT COLUMN ── */}
         <div className="space-y-4">
@@ -494,7 +494,7 @@ function SettingsForm({ workspace, refetch, navigate }: {
               <input value={goal} onChange={e => setGoal(e.target.value)} className={inputCls}
                 placeholder="e.g. Build 3 full-stack projects and land a job" />
             </div>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className={labelCls}>Icon emoji</label>
                 <input value={emoji} onChange={e => setEmoji(e.target.value)} maxLength={4} className={inputCls} placeholder="🎓" />
@@ -555,7 +555,7 @@ function SettingsForm({ workspace, refetch, navigate }: {
           <SectionCard title="Enrollment & Access" desc="Control who can join and how enrollment works.">
             <div>
               <label className={labelCls}>Enrollment type</label>
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 {([
                   { id: 'public',  title: 'Open',    icon: <Globe size={13} />,  desc: 'Anyone can request to join' },
                   { id: 'private', title: 'Private', icon: <Lock size={13} />,   desc: 'Hidden — you add members directly' },
@@ -571,7 +571,7 @@ function SettingsForm({ workspace, refetch, navigate }: {
                 ))}
               </div>
             </div>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className={labelCls}>Max students <span className="normal-case font-normal text-gray-400">(blank = unlimited)</span></label>
                 <input type="number" min="1" value={maxMembers} onChange={e => setMaxMembers(e.target.value)}
@@ -602,7 +602,7 @@ function SettingsForm({ workspace, refetch, navigate }: {
               <label className={labelCls}>Syllabus URL</label>
               <input value={syllabusUrl} onChange={e => setSyllabus(e.target.value)} className={inputCls} placeholder="https://…" />
             </div>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className={labelCls}>Pinned resource URL</label>
                 <input value={pinnedUrl} onChange={e => setPinnedUrl(e.target.value)} className={inputCls} placeholder="https://…" />
@@ -626,7 +626,7 @@ function SettingsForm({ workspace, refetch, navigate }: {
 
           {/* WORKSPACE DETAILS */}
           <SectionCard title="Workspace Details" desc="Classification, scheduling, and context.">
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <div>
                 <label className={labelCls}>Category</label>
                 <select value={category} onChange={e => setCategory(e.target.value as WorkspaceCategory | '')}
@@ -653,7 +653,7 @@ function SettingsForm({ workspace, refetch, navigate }: {
                 </select>
               </div>
             </div>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <div>
                 <label className={labelCls}>Language</label>
                 <input value={language} onChange={e => setLanguage(e.target.value)} className={inputCls} placeholder="e.g. English" />
@@ -667,7 +667,7 @@ function SettingsForm({ workspace, refetch, navigate }: {
               <label className={labelCls}>Focus area</label>
               <input value={targetCountry} onChange={e => setCountry(e.target.value)} className={inputCls} placeholder="e.g. Software Engineering" />
             </div>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <div>
                 <label className={labelCls}>Start date</label>
                 <input type="date" value={startDate} onChange={e => setStartDate(e.target.value)} className={inputCls} />
@@ -677,7 +677,7 @@ function SettingsForm({ workspace, refetch, navigate }: {
                 <input type="date" value={endDate} onChange={e => setEndDate(e.target.value)} className={inputCls} />
               </div>
             </div>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <div>
                 <label className={labelCls}>Target date</label>
                 <input type="date" value={deadline} onChange={e => setDeadline(e.target.value)} className={inputCls} />

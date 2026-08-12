@@ -71,7 +71,7 @@ export default function WorkspaceGradebookPage() {
   return (
     <div className="max-w-full">
       {/* Header */}
-      <div className="flex items-center justify-between mb-5">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-5">
         <div className="flex items-center gap-3">
           <Link to={`/w/${workspace.slug}/tasks`}
             className="text-gray-400 hover:text-gray-700 transition-colors">
@@ -88,7 +88,7 @@ export default function WorkspaceGradebookPage() {
           <input
             value={search} onChange={e => setSearch(e.target.value)}
             placeholder="Search students…"
-            className="px-3 py-1.5 text-[12.5px] border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-400 w-40"
+            className="px-3 py-1.5 text-[12.5px] border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-400 w-full sm:w-40"
           />
           <button onClick={exportCsv}
             className="flex items-center gap-1.5 px-3 py-1.5 text-[12px] font-medium text-gray-600 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors">

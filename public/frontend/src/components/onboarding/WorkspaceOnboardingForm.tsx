@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { X, Save } from 'lucide-react';
 import { onboardingApi } from '../../api/onboarding';
 import type { WorkspaceOnboardingQuestion, WorkspaceOnboardingAnswer } from '../../types';
+import { decodeQuestion, encodeAnswer, type QuestionType } from '../../utils/surveyQuestion';
 
 interface Props {
   workspaceId: number;
@@ -11,12 +12,11 @@ interface Props {
 
 export default function WorkspaceOnboardingForm({ workspaceId, onClose, onSaved }: Props) {
   const [questions, setQuestions] = useState<WorkspaceOnboardingQuestion[]>([]);
-  const [answers, setAnswers]     = useState<Record<number, string>>({});
-  const [saving, setSaving]       = useState(false);
-  const [saved, setSaved]         = useState(false);
-  const [loading, setLoading]     = useState(true);
+  const [answers,   setAnswers]   = useState<Record<number, string | string[]>>({});
+  const [saving,    setSaving]    = useState(false);
+  const [saved,     setSaved]     = useState(false);
+  const [loading,   setLoading]   = useState(true);
 
-  // Auto-close after save, with cleanup on unmount
   useEffect(() => {
     if (!saved) return;
     const t = setTimeout(onClose, 800);
@@ -29,8 +29,15 @@ export default function WorkspaceOnboardingForm({ workspaceId, onClose, onSaved 
       onboardingApi.getMyResponse(workspaceId),
     ]).then(([qs, existing]) => {
       setQuestions(qs);
-      const map: Record<number, string> = {};
-      existing.forEach((a: WorkspaceOnboardingAnswer) => { map[a.question] = a.answer_text; });
+      const map: Record<number, string | string[]> = {};
+      existing.forEach((a: WorkspaceOnboardingAnswer) => {
+        const { type } = decodeQuestion(qs.find(q => q.id === a.question)?.question_text ?? '');
+        if (type === 'checkbox') {
+          try { map[a.question] = JSON.parse(a.answer_text) as string[]; } catch { map[a.question] = []; }
+        } else {
+          map[a.question] = a.answer_text;
+        }
+      });
       setAnswers(map);
     }).catch(() => {}).finally(() => setLoading(false));
   }, [workspaceId]);
@@ -38,15 +45,24 @@ export default function WorkspaceOnboardingForm({ workspaceId, onClose, onSaved 
   const handleSave = async () => {
     setSaving(true);
     try {
-      const payload = questions.map(q => ({ question: q.id, answer_text: answers[q.id] ?? '' }));
+      const payload = questions.map(q => ({
+        question:    q.id,
+        answer_text: encodeAnswer(answers[q.id] ?? ''),
+      }));
       await onboardingApi.submitMyResponse(workspaceId, payload);
       setSaved(true);
       onSaved?.();
-    } catch (_) {
-      // noop
-    } finally {
-      setSaving(false);
-    }
+    } catch (_) { /* noop */ } finally { setSaving(false); }
+  };
+
+  const setAnswer = (qid: number, value: string | string[]) =>
+    setAnswers(a => ({ ...a, [qid]: value }));
+
+  const toggleCheckbox = (qid: number, option: string) => {
+    const current = (answers[qid] as string[] | undefined) ?? [];
+    setAnswer(qid, current.includes(option)
+      ? current.filter(v => v !== option)
+      : [...current, option]);
   };
 
   return (
@@ -69,21 +85,74 @@ export default function WorkspaceOnboardingForm({ workspaceId, onClose, onSaved 
           ) : questions.length === 0 ? (
             <p className="text-[13px] text-gray-400 text-center py-4">No questions yet.</p>
           ) : (
-            questions.map(q => (
-              <div key={q.id}>
-                <label className="block text-[12.5px] font-semibold text-gray-800 mb-1.5">
-                  {q.question_text}
-                  {q.required && <span className="text-red-500 ml-1">*</span>}
-                </label>
-                <textarea
-                  rows={3}
-                  value={answers[q.id] ?? ''}
-                  onChange={e => setAnswers(a => ({ ...a, [q.id]: e.target.value }))}
-                  className="w-full px-3 py-2 text-[13px] border border-gray-300 rounded-lg resize-none focus:outline-none focus:ring-2 focus:ring-primary-400 bg-white"
-                  placeholder="Your answer…"
-                />
-              </div>
-            ))
+            questions.map(q => {
+              const { text, type, options } = decodeQuestion(q.question_text);
+              return (
+                <div key={q.id}>
+                  <label className="block text-[12.5px] font-semibold text-gray-800 mb-1.5">
+                    {text}
+                    {q.required && <span className="text-red-500 ml-1">*</span>}
+                  </label>
+
+                  {type === 'short_text' && (
+                    <input
+                      type="text"
+                      value={(answers[q.id] as string) ?? ''}
+                      onChange={e => setAnswer(q.id, e.target.value)}
+                      className="w-full px-3 py-2 text-[13px] border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-400 bg-white"
+                      placeholder="Your answer…"
+                    />
+                  )}
+
+                  {type === 'long_text' && (
+                    <textarea
+                      rows={3}
+                      value={(answers[q.id] as string) ?? ''}
+                      onChange={e => setAnswer(q.id, e.target.value)}
+                      className="w-full px-3 py-2 text-[13px] border border-gray-300 rounded-lg resize-none focus:outline-none focus:ring-2 focus:ring-primary-400 bg-white"
+                      placeholder="Your answer…"
+                    />
+                  )}
+
+                  {type === 'multiple_choice' && (
+                    <div className="space-y-2 mt-1">
+                      {options.map((opt, i) => (
+                        <label key={i} className="flex items-center gap-2.5 cursor-pointer group">
+                          <input
+                            type="radio"
+                            name={`q-${q.id}`}
+                            value={opt}
+                            checked={(answers[q.id] as string) === opt}
+                            onChange={() => setAnswer(q.id, opt)}
+                            className="w-4 h-4 accent-primary-600"
+                          />
+                          <span className="text-[13px] text-gray-700 group-hover:text-gray-900 transition-colors">{opt}</span>
+                        </label>
+                      ))}
+                    </div>
+                  )}
+
+                  {type === 'checkbox' && (
+                    <div className="space-y-2 mt-1">
+                      {options.map((opt, i) => {
+                        const checked = ((answers[q.id] as string[]) ?? []).includes(opt);
+                        return (
+                          <label key={i} className="flex items-center gap-2.5 cursor-pointer group">
+                            <input
+                              type="checkbox"
+                              checked={checked}
+                              onChange={() => toggleCheckbox(q.id, opt)}
+                              className="w-4 h-4 accent-primary-600 rounded"
+                            />
+                            <span className="text-[13px] text-gray-700 group-hover:text-gray-900 transition-colors">{opt}</span>
+                          </label>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              );
+            })
           )}
         </div>
 

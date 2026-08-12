@@ -3,9 +3,11 @@ import { Outlet } from 'react-router-dom';
 import Sidebar from './Sidebar';
 import Topbar from './Topbar';
 import Footer from './Footer';
+import MobileBottomBar from './MobileBottomBar';
 import OnboardingBanner from '../onboarding/OnboardingBanner';
 import GlobalOnboardingModal from '../onboarding/GlobalOnboardingModal';
 import { useAuth } from '../../context/AuthContext';
+import { useMobile } from '../../hooks/useMobile';
 
 const MIN_WIDTH = 120;
 const MAX_WIDTH = 360;
@@ -14,6 +16,7 @@ const COLLAPSED_WIDTH = 56;
 
 export default function AppLayout() {
   const { user, refreshUser } = useAuth();
+  const isMobile = useMobile();
   const [sidebarWidth, setSidebarWidth] = useState(DEFAULT_WIDTH);
   const [collapsed, setCollapsed] = useState(() => localStorage.getItem('sidebar_collapsed') === 'true');
   const [showOnboarding, setShowOnboarding] = useState(false);
@@ -54,7 +57,7 @@ export default function AppLayout() {
     document.addEventListener('mouseup', onMouseUp);
   }, [sidebarWidth]);
 
-  const effectiveWidth = collapsed ? COLLAPSED_WIDTH : sidebarWidth;
+  const effectiveWidth = isMobile ? 0 : (collapsed ? COLLAPSED_WIDTH : sidebarWidth);
   const showGlobalBanner = user?.role === 'student' && user.onboarding_complete === false;
 
   return (
@@ -62,8 +65,8 @@ export default function AppLayout() {
       <Sidebar width={effectiveWidth} collapsed={collapsed} onToggle={handleToggle} />
       <Topbar />
 
-      {/* Drag handle — only when expanded */}
-      {!collapsed && (
+      {/* Drag handle — only when expanded on desktop */}
+      {!collapsed && !isMobile && (
         <div
           onMouseDown={onDragStart}
           className="fixed top-10 bottom-0 z-30 w-1 cursor-col-resize group"
@@ -74,8 +77,8 @@ export default function AppLayout() {
       )}
 
       <div
-        className="mt-10 flex flex-col min-h-[calc(100vh-40px)] transition-all duration-200"
-        style={{ marginLeft: effectiveWidth }}
+        className="md:mt-10 flex flex-col min-h-[var(--shell-h)] pb-14 md:pb-0 transition-all duration-200"
+        style={{ marginLeft: isMobile ? 0 : effectiveWidth }}
       >
         {showGlobalBanner && (
           <OnboardingBanner
@@ -96,6 +99,8 @@ export default function AppLayout() {
           onClose={() => setShowOnboarding(false)}
         />
       )}
+
+      <MobileBottomBar />
     </div>
   );
 }

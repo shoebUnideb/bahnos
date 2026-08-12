@@ -81,7 +81,7 @@ export default function WorkspaceSidebar({ width, collapsed = false, onToggle }:
 
   return (
     <aside
-      className="fixed top-10 bottom-0 left-0 z-20 flex flex-col bg-gray-100 border-r border-gray-200 overflow-y-auto overflow-x-hidden transition-all duration-200"
+      className="fixed top-10 bottom-0 left-0 z-20 hidden md:flex flex-col bg-gray-100 border-r border-gray-200 overflow-y-auto overflow-x-hidden transition-all duration-200"
       style={{ width: width ?? 204 }}
     >
 

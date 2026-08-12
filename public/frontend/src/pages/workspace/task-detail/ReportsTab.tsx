@@ -51,8 +51,8 @@ export function ReportsTab({ workspaceId, taskId }: { workspaceId: number; taskI
 
       <div>
         <p className="text-[11px] font-semibold uppercase tracking-widest text-gray-400 mb-2">All Submissions</p>
-        <div className="border border-gray-200 rounded-xl overflow-hidden">
-          <table className="w-full text-[12.5px]">
+        <div className="border border-gray-200 rounded-xl overflow-hidden overflow-x-auto">
+          <table className="w-full min-w-[480px] text-[12.5px]">
             <thead>
               <tr className="bg-gray-50 text-gray-500 text-left">
                 <th className="px-4 py-2.5 font-semibold">Student</th>

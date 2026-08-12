@@ -505,19 +505,8 @@ export default function MarketplacePage() {
         </div>
       )}
 
-      {/* ── Header ──────────────────────────────────────────────────────── */}
-      <div className="flex items-start gap-3 mb-5">
-        <div className="w-10 h-10 bg-primary-50 rounded-xl flex items-center justify-center shrink-0 mt-0.5">
-          <Users2 size={20} className="text-primary-600" />
-        </div>
-        <div>
-          <h1 className="text-[22px] font-bold text-gray-900 tracking-tight">Directory</h1>
-        </div>
-      </div>
-
-
       {/* ── BROWSE TAB ──────────────────────────────────────────────────── */}
-      <div className="flex gap-6 items-start">
+      <div className="flex flex-col lg:flex-row gap-6 items-start">
 
           {/* ── Main column ───────────────────────────────────────────── */}
           <div className="flex-1 min-w-0">
@@ -658,89 +647,10 @@ export default function MarketplacePage() {
               )}
             </div>
 
-            {/* Explore by expertise */}
-            {!hasFilters && allExpertiseCategories.length > 0 && (
-              <div className="mb-6">
-                <div className="flex items-start justify-between mb-3">
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <Target size={13} className="text-primary-500" />
-                      <p className="text-[14px] font-bold text-gray-900">Explore by expertise</p>
-                    </div>
-                    <p className="text-[12px] text-gray-500 mt-0.5">Find people by what they do best.</p>
-                  </div>
-                  {allExpertiseCategories.length > 8 && (
-                    <button
-                      onClick={() => setShowAllExpertise(v => !v)}
-                      className="text-[12.5px] font-semibold text-primary-600 hover:underline flex items-center gap-0.5 shrink-0 mt-0.5"
-                    >
-                      {showAllExpertise ? <><ChevronUp size={13} /> Show less</> : <>View all <ChevronRight size={13} /></>}
-                    </button>
-                  )}
-                </div>
-                <div className={`${showAllExpertise ? 'flex flex-wrap gap-3' : 'flex gap-3 overflow-x-auto pb-1 scrollbar-none'}`}>
-                  {expertiseCategories.map(([tag, count]) => (
-                    <button key={tag} onClick={() => setExpertiseFilter(tag)}
-                      className="shrink-0 flex items-center gap-3 px-4 py-3 bg-white border border-[#e0e0e0] rounded-xl hover:border-primary-300 hover:bg-primary-50 transition-colors min-w-[155px]">
-                      <div className="w-8 h-8 bg-gray-50 rounded-lg flex items-center justify-center shrink-0">{expertiseIcon(tag)}</div>
-                      <div className="text-left">
-                        <p className="text-[12.5px] font-bold text-gray-900 leading-snug">{tag}</p>
-                        <p className="text-[11px] text-gray-400">{count} member{count !== 1 ? 's' : ''}</p>
-                      </div>
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Recently joined / results table */}
-            <div>
-              <div className="flex items-start justify-between mb-3">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <TrendingUp size={13} className="text-primary-500" />
-                    <p className="text-[14px] font-bold text-gray-900">
-                      {hasFilters ? `Results (${filtered.length})` : 'Recently joined'}
-                    </p>
-                  </div>
-                  {!hasFilters && <p className="text-[12px] text-gray-500 mt-0.5">Welcome new faces to the community.</p>}
-                </div>
-              </div>
-              {loadingUsers ? (
-                <div className="space-y-2 py-2">
-                  {[1, 2, 3, 4].map(i => (
-                    <div key={i} className="grid grid-cols-[2fr_1fr_2fr_1.5fr_1fr_1.5fr] gap-3 px-4 py-3 border-b border-gray-50">
-                      <div className="flex items-center gap-2">
-                        <div className="skeleton-shimmer w-7 h-7 rounded-full shrink-0" />
-                        <div className="skeleton-shimmer h-3 w-24 rounded" />
-                      </div>
-                      {[1,2,3,4,5].map(j => <div key={j} className="skeleton-shimmer h-3 rounded self-center" />)}
-                    </div>
-                  ))}
-                </div>
-              ) : (hasFilters ? filtered : recentlyJoined).length === 0 ? (
-                <p className="text-[13px] text-gray-400 py-8 text-center">No members found.</p>
-              ) : (
-                <div className="bg-white border border-[#e0e0e0] rounded-xl overflow-hidden">
-                  <div className="grid grid-cols-[2fr_1fr_2fr_1.5fr_1fr_1.5fr] gap-3 px-4 py-2.5 border-b border-gray-100 bg-gray-50/70">
-                    {['Name', 'Role', 'Expertise', 'Location', 'Joined', ''].map((h, i) => (
-                      <p key={i} className="text-[10.5px] font-bold text-gray-400 uppercase tracking-wider">{h}</p>
-                    ))}
-                  </div>
-                  {(hasFilters ? filtered : recentlyJoined).map(u => (
-                    <RecentlyJoinedRow key={u.id} user={u}
-                      onView={() => openDrawer(u)}
-                      onMessage={() => handleMessage(u)}
-                      onMenuOpen={e => openRowMenu(e, u)}
-                    />
-                  ))}
-                </div>
-              )}
-            </div>
           </div>
 
           {/* ── Right sidebar ────────────────────────────────────────── */}
-          <div className="w-72 shrink-0 space-y-4 sticky top-6">
+          <div className="hidden lg:block w-72 shrink-0 space-y-4 sticky top-6">
 
             {/* Quick start */}
             <div className="bg-white border border-[#e0e0e0] rounded-xl overflow-hidden">

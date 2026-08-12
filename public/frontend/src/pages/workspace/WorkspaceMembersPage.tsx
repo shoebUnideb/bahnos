@@ -765,7 +765,7 @@ export default function WorkspaceMembersPage() {
           </div>
         </div>
       )}
-      <div className="flex items-start justify-between mb-5">
+      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between mb-5 gap-3">
         <div>
           <div className="flex items-center gap-2.5 mb-1">
             <Users size={20} className="text-primary-600" />
@@ -775,7 +775,7 @@ export default function WorkspaceMembersPage() {
             Manage workspace members and their access.
           </p>
         </div>
-        <div className="flex items-center gap-2 shrink-0 ml-4">
+        <div className="flex items-center gap-2 flex-shrink-0">
           {isOwner && (
             <button onClick={handleExport}
               className="flex items-center gap-1.5 px-3.5 py-2 text-[12.5px] font-semibold text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors shadow-sm">
@@ -912,7 +912,7 @@ export default function WorkspaceMembersPage() {
       {/* Stats bar removed */}
 
       {/* Main 2-column layout */}
-      <div className="flex gap-5">
+      <div className="flex flex-col lg:flex-row gap-5">
 
         {/* Left: table area */}
         <div className="flex-1 min-w-0">
@@ -1014,7 +1014,8 @@ export default function WorkspaceMembersPage() {
           )}
 
           {/* Table */}
-          <div className="space-y-1.5">
+          <div className="overflow-x-auto">
+          <div className="space-y-1.5 min-w-[640px]">
             {/* Header */}
             <div className="flex items-center gap-2 px-4 pb-2 border-b border-gray-200">
               <div className={CC.check} />
@@ -1149,6 +1150,7 @@ export default function WorkspaceMembersPage() {
               </>
             )}
           </div>
+          </div>
 
           {/* Pagination */}
           {totalRows > PAGE_SIZE && (
@@ -1182,7 +1184,7 @@ export default function WorkspaceMembersPage() {
         </div>
 
         {/* Right sidebar */}
-        <div className="w-64 xl:w-72 shrink-0 space-y-3">
+        <div className="hidden lg:block w-64 xl:w-72 shrink-0 space-y-3">
 
           {/* Member activity */}
           <div className="bg-white border border-gray-200 rounded-xl p-3">

@@ -650,7 +650,7 @@ export default function WorkspaceResourcesPage() {
 
   if (resourcesLoading) {
     return (
-      <div className="flex gap-6">
+      <div className="flex flex-col lg:flex-row gap-6">
         {/* Main area skeleton */}
         <div className="flex-1 space-y-4">
           <div className="flex items-start justify-between gap-4">
@@ -689,7 +689,7 @@ export default function WorkspaceResourcesPage() {
           </div>
         </div>
         {/* Right sidebar skeleton */}
-        <div className="w-56 shrink-0 space-y-4">
+        <div className="hidden lg:block w-56 shrink-0 space-y-4">
           {[1,2,3].map(i => (
             <div key={i} className="bg-white border border-gray-100 rounded-xl p-4 space-y-3">
               <div className="skeleton-shimmer h-4 w-24 rounded" />
@@ -706,12 +706,12 @@ export default function WorkspaceResourcesPage() {
   const selectCls = 'flex items-center gap-1.5 px-3 py-2 text-[12.5px] font-medium text-gray-600 bg-white border border-gray-200 rounded-lg hover:border-gray-300 transition-colors cursor-pointer appearance-none';
 
   return (
-    <div className="flex gap-6">
+    <div className="flex flex-col lg:flex-row gap-6">
       {/* ── Main ── */}
       <div className="flex-1 min-w-0 space-y-4">
 
         {/* Header */}
-        <div className="flex items-start justify-between gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 bg-primary-50 rounded-xl flex items-center justify-center shrink-0">
               <BookOpen size={18} className="text-primary-600" />
@@ -849,7 +849,7 @@ export default function WorkspaceResourcesPage() {
         )}
 
         {/* Table */}
-        <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
+        <div className="bg-white border border-gray-200 rounded-xl overflow-hidden overflow-x-auto">
             {resources.length === 0 ? (
               <div className="py-14 text-center">
                 <div className="w-12 h-12 bg-gray-50 rounded-xl flex items-center justify-center mx-auto mb-3">
@@ -860,7 +860,7 @@ export default function WorkspaceResourcesPage() {
                 </p>
               </div>
             ) : (
-              <table className="w-full">
+              <table className="w-full min-w-[560px]">
                 <thead>
                   <tr className="border-b border-gray-100 bg-gray-50/50">
                     <th className="text-left py-2.5 px-4 text-[10.5px] font-semibold text-gray-400 uppercase tracking-widest">Resource</th>
@@ -923,7 +923,7 @@ export default function WorkspaceResourcesPage() {
       </div>
 
       {/* ── Right sidebar ── */}
-      <div className="w-72 shrink-0 space-y-4">
+      <div className="hidden lg:block w-72 shrink-0 space-y-4">
 
         {/* Categories */}
         <div className="bg-white border border-gray-200 rounded-xl p-4">

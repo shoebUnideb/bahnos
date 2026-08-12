@@ -150,7 +150,7 @@ export default function MentorProfilePage() {
 
       {/* Page header */}
       <form onSubmit={handleSave}>
-        <div className="flex items-start justify-between mb-4">
+        <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between mb-4 gap-3">
           <div>
             <h1 className="text-[22px] font-bold text-gray-900 leading-tight">My Profile</h1>
             <p className="text-[13px] text-gray-500 mt-0.5">Your profile is visible to assigned students and connected users.</p>
@@ -211,7 +211,7 @@ export default function MentorProfilePage() {
                     placeholder="A short introduction about yourself…"
                     className={`${inputCls} resize-none`} />
                 </Field>
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <Field label="Nationality">
                     <input type="text" value={nationality} onChange={e => setNationality(e.target.value)}
                       placeholder="e.g. Egyptian" className={inputCls} />
@@ -228,7 +228,7 @@ export default function MentorProfilePage() {
             <div className="bg-white rounded-xl border border-gray-200 p-4">
               <SectionTitle>Contact &amp; Links</SectionTitle>
               <div className="space-y-3">
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <Field label="Phone">
                     <input type="tel" value={phone} onChange={e => setPhone(e.target.value)}
                       placeholder="+43 699 000 0000" className={inputCls} />
@@ -238,7 +238,7 @@ export default function MentorProfilePage() {
                       placeholder="https://linkedin.com/in/…" className={inputCls} />
                   </Field>
                 </div>
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <Field label="GitHub">
                     <input type="url" value={github} onChange={e => setGithub(e.target.value)}
                       placeholder="https://github.com/…" className={inputCls} />
@@ -306,7 +306,7 @@ export default function MentorProfilePage() {
               <SectionTitle>Academic Background</SectionTitle>
               <p className="text-[12px] text-gray-400 -mt-1 mb-3">Your own degrees and qualifications.</p>
               <div className="space-y-3">
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <Field label="Degree">
                     <input type="text" value={ownDegree} onChange={e => setOwnDegree(e.target.value)}
                       placeholder="e.g. MSc, PhD, BSc, MBA" className={inputCls} />
@@ -316,7 +316,7 @@ export default function MentorProfilePage() {
                       placeholder="e.g. Computer Science" className={inputCls} />
                   </Field>
                 </div>
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <Field label="University / Institution">
                     <input type="text" value={ownUniversity} onChange={e => setOwnUniversity(e.target.value)}
                       placeholder="e.g. TU Berlin" className={inputCls} />
@@ -368,7 +368,7 @@ export default function MentorProfilePage() {
             <div className="bg-white rounded-xl border border-gray-200 p-4">
               <SectionTitle>Professional Background</SectionTitle>
               <div className="space-y-3">
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <Field label="Current Role">
                     <input type="text" value={currentRole} onChange={e => setCurrentRole(e.target.value)}
                       placeholder="e.g. Software Engineer" className={inputCls} />
@@ -378,7 +378,7 @@ export default function MentorProfilePage() {
                       placeholder="e.g. Google" className={inputCls} />
                   </Field>
                 </div>
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <Field label="Years of Experience">
                     <input type="text" value={yearsExp} onChange={e => setYearsExp(e.target.value)}
                       placeholder="e.g. 5" className={inputCls} />

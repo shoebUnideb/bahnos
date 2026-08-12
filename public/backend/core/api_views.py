@@ -4149,50 +4149,39 @@ def workspace_dms(request, pk):
         return Response({'detail': 'Not a member.'}, status=403)
 
     user = request.user
-    sent_ids    = WorkspaceDMMessage.objects.filter(workspace=workspace, sender=user).values_list('receiver_id', flat=True).distinct()
-    recv_ids    = WorkspaceDMMessage.objects.filter(workspace=workspace, receiver=user).values_list('sender_id', flat=True).distinct()
-    other_ids   = set(sent_ids) | set(recv_ids)
-
-    # Fetch all relevant users with profiles in one query
-    other_users = {u.id: u for u in CustomUser.objects.filter(pk__in=other_ids)
-                   .select_related('mentor_profile', 'student_profile')}
-
-    # Fetch last message per partner in a single pass using subquery approach
-    from django.db.models import OuterRef, Subquery
-    last_msg_qs = (WorkspaceDMMessage.objects
-                   .filter(workspace=workspace)
-                   .filter(
-                       Q(sender_id=OuterRef('pk'), receiver=user) |
-                       Q(sender=user, receiver_id=OuterRef('pk'))
-                   )
-                   .order_by('-created_at')
-                   .values('id')[:1])
-    last_msg_ids = CustomUser.objects.filter(pk__in=other_ids).annotate(
-        last_msg_id=Subquery(last_msg_qs)
-    ).values_list('pk', 'last_msg_id')
-    last_msgs = {m.id: m for m in WorkspaceDMMessage.objects.filter(
-        pk__in=[mid for _, mid in last_msg_ids if mid]
-    ).select_related('sender', 'receiver')}
-    uid_to_last_id = {uid: mid for uid, mid in last_msg_ids if mid}
-
-    # Fetch unread counts in a single aggregation
     from django.db.models import Count
+
+    # Collect all messages involving this user in one query
+    all_msgs = (
+        WorkspaceDMMessage.objects
+        .filter(workspace=workspace)
+        .filter(Q(sender=user) | Q(receiver=user))
+        .order_by('-created_at')
+        .select_related('sender__mentor_profile', 'sender__student_profile',
+                        'receiver__mentor_profile', 'receiver__student_profile')
+    )
+
+    # Walk messages once, keeping only the most-recent per partner
+    seen: set = set()
+    last_by_partner: dict = {}
+    for msg in all_msgs:
+        partner = msg.receiver if msg.sender_id == user.id else msg.sender
+        if partner.id not in seen:
+            seen.add(partner.id)
+            last_by_partner[partner.id] = (partner, msg)
+
+    # Unread counts (messages received from each partner that haven't been read)
     unread_counts = dict(
         WorkspaceDMMessage.objects
-        .filter(workspace=workspace, receiver=user, is_read=False, sender_id__in=other_ids)
+        .filter(workspace=workspace, receiver=user, is_read=False,
+                sender_id__in=last_by_partner.keys())
         .values('sender_id')
         .annotate(cnt=Count('id'))
         .values_list('sender_id', 'cnt')
     )
 
     convs = []
-    for uid, other in other_users.items():
-        last_id = uid_to_last_id.get(uid)
-        if not last_id:
-            continue
-        last = last_msgs.get(last_id)
-        if not last:
-            continue
+    for uid, (other, last) in last_by_partner.items():
         convs.append({
             'user': {'id': other.id, 'username': other.username,
                      'first_name': other.first_name or '', 'last_name': other.last_name or '',

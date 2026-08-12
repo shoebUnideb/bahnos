@@ -3,7 +3,7 @@ import { useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import {
   Search, FilePen, SlidersHorizontal, Phone, Video, Info, MoreHorizontal,
   X, Users, MessageSquare, UserPlus, Check,
-  Ban, UserCheck, ExternalLink, ChevronDown, Archive, ChevronUp,
+  Ban, UserCheck, ExternalLink, ChevronDown, Archive, ChevronUp, ChevronLeft,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { messagesApi, contactRequestApi, blocksApi } from '../../api/messages';
@@ -22,11 +22,14 @@ import { NewMessageModal, type SimpleUser } from './messages/NewMessageModal';
 import { MessageThread } from './messages/MessageThread';
 import { ConversationDetailsPanel } from './messages/ConversationDetailsPanel';
 import { ForwardModal } from './messages/ForwardModal';
+import { useMobile } from '../../hooks/useMobile';
 
 type TabKey = 'all' | 'unread' | 'mentors' | 'teams';
 
 export default function MessagesPage() {
   const { user } = useAuth();
+  const isMobile = useMobile();
+  const [mobileView, setMobileView] = useState<'list' | 'conversation'>('list');
   const navigate = useNavigate();
   const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -328,6 +331,7 @@ export default function MessagesPage() {
     const existing = conversations.find(c => c.user.id === u.id);
     if (existing) { setPendingUser(null); }
     else { setPendingUser(u); setMessages([]); }
+    if (isMobile) setMobileView('conversation');
   };
 
   const selectConv = (uid: number) => {
@@ -335,6 +339,7 @@ export default function MessagesPage() {
     setPendingUser(null);
     setCrError(false);
     setManualUnreadIds(prev => { const n = new Set(prev); n.delete(uid); return n; });
+    if (isMobile) setMobileView('conversation');
   };
 
   const insertEmoji = (emoji: string) => { richTextRef.current?.insertText(emoji); setShowEmoji(false); };
@@ -551,7 +556,7 @@ export default function MessagesPage() {
     <div
       ref={containerRef}
       className="-m-5 flex overflow-hidden rounded-xl border border-gray-200 select-none"
-      style={{ height: 'calc(100vh - 40px)' }}
+      style={{ height: 'var(--shell-h)' }}
     >
 
       {ctxMenu && (
@@ -610,7 +615,14 @@ export default function MessagesPage() {
       )}
 
       {/* ── Left sidebar ───────────────────────────────────────────── */}
-      <div className="shrink-0 flex flex-col bg-gray-50/60 border-r border-gray-100" style={{ width: leftW }}>
+      <div
+        className={`bg-gray-50/60 border-r border-gray-100 ${
+          isMobile
+            ? mobileView === 'conversation' ? 'hidden' : 'flex flex-col w-full'
+            : 'shrink-0 flex flex-col'
+        }`}
+        style={isMobile ? undefined : { width: leftW }}
+      >
 
         {/* Header row */}
         <div className="flex items-center justify-between px-4 pt-4 pb-3">
@@ -821,7 +833,7 @@ export default function MessagesPage() {
       </div>
 
       {/* ── Middle: Chat panel ─────────────────────────────────────── */}
-      <div className="flex-1 flex flex-col min-w-0 bg-white">
+      <div className={`min-w-0 bg-white ${isMobile ? (mobileView === 'list' ? 'hidden' : 'flex flex-1 flex-col') : 'flex-1 flex flex-col'}`}>
         {!chatTarget ? (
           <div className="flex-1 flex items-center justify-center">
             <div className="text-center">
@@ -834,9 +846,16 @@ export default function MessagesPage() {
           <>
             {/* Chat header */}
             <div className="flex items-center justify-between px-4 h-[48px] border-b border-gray-100 shrink-0">
-              <div className="flex items-center gap-3">
-                <div className="relative">
-                  <Avatar name={selectedName} src={chatTarget.profile_picture ?? undefined} size="md" />
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => { setMobileView('list'); setSelectedUserId(null); }}
+                  className="md:hidden p-1.5 -ml-1 rounded-md text-gray-500 hover:bg-gray-100 transition-colors"
+                >
+                  <ChevronLeft size={16} />
+                </button>
+                <div className="flex items-center gap-3">
+                  <div className="relative">
+                    <Avatar name={selectedName} src={chatTarget.profile_picture ?? undefined} size="md" />
                   <span className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-green-400 border-2 border-white rounded-full" />
                 </div>
                 <div>
@@ -850,6 +869,7 @@ export default function MessagesPage() {
                     }
                   </p>
                 </div>
+              </div>
               </div>
               <div className="flex items-center gap-0.5">
                 <button className="p-2 text-gray-400 rounded-lg cursor-not-allowed" title="Call (coming soon)"><Phone size={15} /></button>
@@ -982,7 +1002,7 @@ export default function MessagesPage() {
       </div>
 
       {/* ── Right: Details panel ────────────────────────────────────── */}
-      {showDetails && chatTarget && (
+      {!isMobile && showDetails && chatTarget && (
         <ConversationDetailsPanel
           chatTarget={chatTarget as Parameters<typeof ConversationDetailsPanel>[0]['chatTarget']}
           selectedUserId={selectedUserId!}

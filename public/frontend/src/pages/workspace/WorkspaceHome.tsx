@@ -153,13 +153,13 @@ export default function WorkspaceHome() {
 
   if (membersLoading) {
     return (
-      <div className="flex gap-6 items-start">
+      <div className="flex flex-col lg:flex-row gap-6 items-start">
         {/* Main column */}
         <div className="flex-1 min-w-0 space-y-5">
           {/* Banner */}
           <div className="skeleton-shimmer rounded-2xl h-40 w-full" />
           {/* Stats strip */}
-          <div className="grid grid-cols-4 gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             {[1,2,3,4].map(i => (
               <div key={i} className="bg-white border border-gray-100 rounded-xl p-4 space-y-2">
                 <div className="skeleton-shimmer h-3 w-16 rounded" />
@@ -185,7 +185,7 @@ export default function WorkspaceHome() {
           ))}
         </div>
         {/* Right sidebar */}
-        <div className="w-72 shrink-0 space-y-4">
+        <div className="hidden lg:block w-72 shrink-0 space-y-4">
           {[1,2,3].map(i => (
             <div key={i} className="bg-white border border-gray-100 rounded-xl p-4 space-y-3">
               <div className="skeleton-shimmer h-4 w-24 rounded" />
@@ -291,7 +291,7 @@ export default function WorkspaceHome() {
   };
 
   return (
-    <div className="flex gap-6 items-start">
+    <div className="flex flex-col lg:flex-row gap-6 items-start">
 
       {confirmDeleteEventId !== null && (
         <ConfirmDialog
@@ -514,7 +514,7 @@ export default function WorkspaceHome() {
       </div>{/* end LEFT COLUMN */}
 
       {/* ── RIGHT SIDEBAR ───────────────────────────────────────────────── */}
-      <div className="w-[288px] shrink-0 space-y-4">
+      <div className="w-full lg:w-[288px] lg:shrink-0 space-y-4">
 
         {/* Workspace overview removed */}
 

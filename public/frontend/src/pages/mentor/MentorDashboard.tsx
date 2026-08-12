@@ -73,7 +73,7 @@ function RangeToggle({ value, onChange }: { value: Range; onChange: (r: Range) =
 
 function SectionCard({ title, children, className = '' }: { title: string; children: React.ReactNode; className?: string }) {
   return (
-    <div className={`bg-white border border-gray-200 rounded-xl overflow-hidden ${className}`}>
+    <div className={`bg-white border border-gray-200 rounded-xl overflow-x-auto ${className}`}>
       <div className="px-4 py-3 border-b border-gray-100">
         <p className="text-[13px] font-bold text-gray-900">{title}</p>
       </div>
@@ -952,12 +952,6 @@ export default function MentorDashboard() {
     <>
       {/* ── Compact top strip ──────────────────────────────────────────── */}
       <div className="flex items-center justify-between gap-4 mb-5">
-        <div>
-          <h1 className="text-[18px] font-bold text-gray-900 tracking-tight">
-            {getGreeting()}, {firstName}!
-          </h1>
-          <p className="text-[12px] text-gray-400 mt-0.5">Analytics dashboard</p>
-        </div>
         <div className="flex items-center gap-2">
           {/* Workspace filter dropdown */}
           <div className="relative">
@@ -989,10 +983,28 @@ export default function MentorDashboard() {
         </div>
       </div>
 
+      {/* ── Mobile: horizontal scrollable section tabs ─────────────────── */}
+      <div className="md:hidden flex gap-1 overflow-x-auto scrollbar-none mb-4 -mx-5 px-5 pb-1">
+        {SECTIONS.map(s => (
+          <button
+            key={s.id}
+            onClick={() => setSection(s.id)}
+            className={`shrink-0 flex items-center gap-1.5 px-3 py-2 rounded-lg text-[12.5px] font-semibold transition-colors ${
+              section === s.id
+                ? 'bg-primary-50 text-primary-700'
+                : 'text-gray-500 bg-white border border-gray-200 hover:bg-gray-50'
+            }`}
+          >
+            {s.icon}
+            {s.label}
+          </button>
+        ))}
+      </div>
+
       {/* ── Main body: left nav + chart area ──────────────────────────── */}
       <div className="flex gap-5 items-start">
-        {/* Left nav */}
-        <div className="shrink-0 w-[170px] bg-white border border-gray-200 rounded-xl p-2 sticky top-4">
+        {/* Left nav — desktop only */}
+        <div className="hidden md:block shrink-0 w-[170px] bg-white border border-gray-200 rounded-xl p-2 sticky top-4">
           {SECTIONS.map(s => (
             <button
               key={s.id}

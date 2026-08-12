@@ -316,7 +316,7 @@ export default function WorkspaceCanvasPage() {
   const slug = workspace.slug ?? workspace.id;
 
   return (
-    <div className="flex h-full" style={{ height: 'calc(100vh - 56px)' }}>
+    <div className="flex h-full" style={{ height: 'var(--shell-h)' }}>
       {selectedCanvasId === null ? (
         /* File browser — full-screen Finder-style */
         <CanvasFileBrowser
@@ -339,11 +339,11 @@ export default function WorkspaceCanvasPage() {
                 <ArrowLeft size={15} />
               </button>
               {/* Search + view toggles side by side */}
-              <div className="flex items-center gap-2 shrink-0">
+              <div className="flex items-center gap-2 flex-1 min-w-0">
                 <button
                   onClick={() => setSearchOpen(true)}
                   title="Search nodes (⌘K)"
-                  className="flex items-center gap-2 h-7 px-2.5 border border-gray-300 rounded-md text-[12px] text-gray-400 hover:border-gray-400 bg-white transition-colors w-[320px]"
+                  className="flex items-center gap-2 h-7 px-2.5 border border-gray-300 rounded-md text-[12px] text-gray-400 hover:border-gray-400 bg-white transition-colors w-full sm:w-[320px] max-w-[320px]"
                 >
                   <Search size={13} className="shrink-0" />
                   <span className="flex-1 text-left">Search</span>

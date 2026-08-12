@@ -1,14 +1,17 @@
 import { useRef, useState, useCallback, useEffect } from 'react';
-import { Outlet, useLocation } from 'react-router-dom';
+import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { WorkspaceProvider, useWorkspace } from '../../context/WorkspaceContext';
 import WorkspaceSidebar from '../workspace/WorkspaceSidebar';
 import WorkspaceLandingPage from '../../pages/workspace/WorkspaceLandingPage';
 import Topbar from './Topbar';
 import Footer from './Footer';
+import MobileBottomBar from './MobileBottomBar';
 import OnboardingBanner from '../onboarding/OnboardingBanner';
 import WorkspaceOnboardingForm from '../onboarding/WorkspaceOnboardingForm';
 import { useAuth } from '../../context/AuthContext';
 import { onboardingApi } from '../../api/onboarding';
+import { workspacesApi } from '../../api/workspaces';
+import { useMobile } from '../../hooks/useMobile';
 import type { WorkspaceOnboardingQuestion, WorkspaceOnboardingAnswer } from '../../types';
 
 const MIN_WIDTH = 120;
@@ -19,7 +22,9 @@ const COLLAPSED_WIDTH = 56;
 function WorkspaceShellInner() {
   const { workspace, loading, error, isMember } = useWorkspace();
   const { user } = useAuth();
+  const isMobile = useMobile();
   const location = useLocation();
+  const navigate = useNavigate();
   const [sidebarWidth, setSidebarWidth] = useState(DEFAULT_WIDTH);
   const [collapsed, setCollapsed] = useState(() => localStorage.getItem('ws_sidebar_collapsed') === 'true');
   const dragging = useRef(false);
@@ -34,6 +39,46 @@ function WorkspaceShellInner() {
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [location.pathname]);
+
+  // ── Global DM notifications ──────────────────────────────────────────────
+  const prevUnread = useRef<Record<number, number>>({});
+  useEffect(() => {
+    if (!workspace || !user) return;
+
+    // Request browser notification permission once
+    if ('Notification' in window && Notification.permission === 'default') {
+      Notification.requestPermission();
+    }
+
+    const check = () => {
+      workspacesApi.getDMConversations(workspace.id).then(convs => {
+        convs.forEach(conv => {
+          const prev = prevUnread.current[conv.user.id] ?? conv.unread;
+          if (conv.unread > prev) {
+            const name = [conv.user.first_name, conv.user.last_name].filter(Boolean).join(' ') || conv.user.username;
+            const body = conv.last_message || 'Sent you a message';
+            if ('Notification' in window && Notification.permission === 'granted') {
+              const n = new Notification(`${name} – ${workspace.name}`, {
+                body,
+                icon: '/favicon.ico',
+                tag: `dm-${workspace.id}-${conv.user.id}`,
+              });
+              n.onclick = () => {
+                window.focus();
+                navigate(`/w/${workspace.slug}/chat?dm=${conv.user.id}`);
+                n.close();
+              };
+            }
+          }
+          prevUnread.current[conv.user.id] = conv.unread;
+        });
+      }).catch(() => {});
+    };
+
+    check();
+    const id = setInterval(check, 15_000);
+    return () => clearInterval(id);
+  }, [workspace?.id, user?.id]);
 
   useEffect(() => {
     if (!workspace || !isMember || user?.role !== 'student') return;
@@ -79,7 +124,7 @@ function WorkspaceShellInner() {
     document.addEventListener('mouseup', onMouseUp);
   }, [sidebarWidth]);
 
-  const effectiveWidth = collapsed ? COLLAPSED_WIDTH : sidebarWidth;
+  const effectiveWidth = isMobile ? 0 : (collapsed ? COLLAPSED_WIDTH : sidebarWidth);
 
   const answeredIds = new Set(wsAnswers.filter(a => a.answer_text.trim()).map(a => a.question));
   const hasUnanswered = wsOnboardingLoaded &&
@@ -114,8 +159,8 @@ function WorkspaceShellInner() {
       <Topbar />
       <WorkspaceSidebar width={effectiveWidth} collapsed={collapsed} onToggle={handleToggle} />
 
-      {/* Drag handle — only when expanded */}
-      {!collapsed && (
+      {/* Drag handle — only when expanded on desktop */}
+      {!collapsed && !isMobile && (
         <div
           onMouseDown={onDragStart}
           className="fixed top-10 bottom-0 z-30 w-1 cursor-col-resize group"
@@ -126,8 +171,8 @@ function WorkspaceShellInner() {
       )}
 
       <div
-        className="mt-10 flex flex-col min-h-[calc(100vh-40px)] transition-all duration-200"
-        style={{ marginLeft: effectiveWidth }}
+        className="md:mt-10 flex flex-col min-h-[var(--shell-h)] pb-14 md:pb-0 transition-all duration-200"
+        style={{ marginLeft: isMobile ? 0 : effectiveWidth }}
       >
         {showWsBanner && (
           <OnboardingBanner
@@ -160,6 +205,8 @@ function WorkspaceShellInner() {
           }}
         />
       )}
+
+      <MobileBottomBar />
     </div>
   );
 }

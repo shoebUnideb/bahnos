@@ -4,7 +4,7 @@ import {
   Bell, ChevronDown, ChevronLeft, ChevronRight, LogOut, User, Search,
   CheckSquare, CheckCircle2, ClipboardList, UserPlus, XCircle,
   MessageSquare, Newspaper, Calendar, Clock, Settings, X,
-  Trash2, Users, AtSign,
+  Trash2, Users, AtSign, Menu,
 } from 'lucide-react';
 import { useNavHistory } from '../../context/NavHistoryContext';
 import { useAuth } from '../../context/AuthContext';
@@ -12,6 +12,7 @@ import apiClient from '../../api/apiClient';
 import { relativeTime } from '../../utils/time';
 import GlobalSearchModal from '../ui/GlobalSearchModal';
 import AppSwitcher from '../../internal/AppSwitcher';
+import MobileNavDrawer from './MobileNavDrawer';
 
 interface Notif {
   id: number;
@@ -70,6 +71,7 @@ export default function Topbar() {
   const [unread, setUnread]             = useState(0);
   const [searchOpen, setSearchOpen]     = useState(false);
   const [logoutConfirm, setLogoutConfirm] = useState(false);
+  const [drawerOpen, setDrawerOpen]     = useState(false);
   const pollRef     = useRef<ReturnType<typeof setInterval> | null>(null);
   const notifRef    = useRef<HTMLDivElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -79,7 +81,7 @@ export default function Topbar() {
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key === 'k') { e.preventDefault(); setSearchOpen(p => !p); }
-      if (e.key === 'Escape') { setSearchOpen(false); setNotifOpen(false); setDropdownOpen(false); }
+      if (e.key === 'Escape') { setSearchOpen(false); setNotifOpen(false); setDropdownOpen(false); setDrawerOpen(false); }
     };
     document.addEventListener('keydown', handler);
     return () => document.removeEventListener('keydown', handler);
@@ -174,20 +176,30 @@ export default function Topbar() {
 
   return (
     <>
-      <header className="fixed top-0 left-0 right-0 z-30 h-10 bg-gray-100 border-b border-gray-200 flex items-center px-4">
+      <header className="fixed top-0 left-0 right-0 z-30 h-10 bg-gray-100 border-b border-gray-200 hidden md:flex items-center px-2 md:px-4">
 
-        {/* ── LEFT: Brand ───────────────────────────────── */}
-        <div className="flex items-center shrink-0 self-stretch py-1">
+        {/* ── MOBILE: Hamburger ─────────────────────────── */}
+        <button
+          onClick={() => setDrawerOpen(true)}
+          className="md:hidden p-1.5 rounded-md text-gray-600 hover:bg-gray-200 hover:text-gray-900 transition-colors shrink-0 mr-0.5"
+          aria-label="Open navigation"
+        >
+          <Menu size={17} />
+        </button>
+
+        {/* ── DESKTOP: Brand ────────────────────────────── */}
+        <div className="hidden md:flex items-center shrink-0 self-stretch py-1">
           <Link to={homeRoute} className="flex items-center gap-2 self-stretch">
             <div className="h-full flex items-center px-1">
               <img src="/gile.png" alt="GILE Foundation" className="h-full w-auto" />
             </div>
-            <span className="hidden sm:inline text-[15px] font-bold text-gray-900 tracking-tight whitespace-nowrap">GILE Foundation</span>
+            <span className="hidden lg:inline text-[15px] font-bold text-gray-900 tracking-tight whitespace-nowrap">GILE Foundation</span>
           </Link>
         </div>
 
         {/* ── CENTER: Nav arrows + Search ───────────────── */}
-        <div className="flex-1 md:flex-none md:absolute md:left-1/2 md:-translate-x-1/2 pointer-events-none flex items-center gap-1 mx-2 md:mx-0">
+        {/* Mobile: flex-1 in flow | Desktop: absolute center */}
+        <div className="flex-1 md:flex-none md:absolute md:left-1/2 md:-translate-x-1/2 pointer-events-none flex items-center gap-1 mx-1 md:mx-0">
           <button
             onClick={goBack}
             disabled={!canGoBack}
@@ -214,18 +226,21 @@ export default function Topbar() {
           </button>
           <button
             onClick={() => setSearchOpen(true)}
-            className="pointer-events-auto flex items-center gap-2 px-3 py-1 text-[12px] text-gray-500 border border-gray-300 rounded-md hover:border-gray-400 hover:text-gray-800 transition-colors w-[224px] sm:w-[360px] md:w-[480px] lg:w-[660px] bg-white shadow-sm ring-1 ring-white"
+            className="pointer-events-auto flex items-center gap-2 px-3 py-1 text-[12px] text-gray-500 border border-gray-300 rounded-md hover:border-gray-400 hover:text-gray-800 transition-colors w-full md:w-[480px] lg:w-[660px] bg-white shadow-sm ring-1 ring-white"
           >
-            <Search size={13} className="shrink-0 md:w-3 md:h-3" />
+            <Search size={13} className="shrink-0" />
             <span className="flex-1 text-left">Search here...</span>
-            <kbd className="hidden sm:inline text-[10px] bg-gray-100 text-gray-500 px-1 rounded font-mono leading-4">⌘K</kbd>
+            <kbd className="hidden md:inline text-[10px] bg-gray-100 text-gray-500 px-1 rounded font-mono leading-4">⌘K</kbd>
           </button>
         </div>
 
         {/* ── RIGHT: Controls ───────────────────────────── */}
         <div className="flex items-center gap-0.5 shrink-0 md:ml-auto">
 
-          <AppSwitcher variant="light" />
+          {/* AppSwitcher — desktop only */}
+          <div className="hidden md:block">
+            <AppSwitcher variant="light" />
+          </div>
 
           {/* Bell */}
           <div ref={notifRef} className="relative">
@@ -242,7 +257,7 @@ export default function Topbar() {
             </button>
 
             {notifOpen && (
-              <div className="absolute right-0 top-full mt-2 w-[400px] bg-white rounded-2xl shadow-2xl border border-gray-100 z-50 overflow-hidden">
+              <div className="absolute right-0 top-full mt-2 w-[calc(100vw-1rem)] md:w-[400px] bg-white rounded-2xl shadow-2xl border border-gray-100 z-50 overflow-hidden">
                 <div className="px-5 pt-4 pb-3 flex items-center justify-between border-b border-gray-100">
                   <p className="text-[15px] font-bold text-gray-900">Notifications</p>
                   <div className="flex items-center gap-2">
@@ -340,11 +355,11 @@ export default function Topbar() {
                   {initials}
                 </div>
               )}
-              <ChevronDown size={11} className="text-gray-400" />
+              <ChevronDown size={11} className="hidden md:block text-gray-400" />
             </button>
 
             {dropdownOpen && (
-              <div className="absolute right-0 top-full mt-1 w-52 bg-white border border-gray-200 rounded-xl shadow-xl py-1.5 z-50">
+              <div className="absolute right-0 top-full mt-1 w-[260px] md:w-52 bg-white border border-gray-200 rounded-xl shadow-xl py-1.5 z-50">
                 <div className="px-4 py-3 border-b border-gray-100 flex items-center gap-3">
                   {user?.profile_picture ? (
                     <img src={user.profile_picture} alt={displayName} className="w-9 h-9 rounded-md object-cover shrink-0" />
@@ -378,11 +393,13 @@ export default function Topbar() {
         </div>
       </header>
 
+      {drawerOpen && <MobileNavDrawer onClose={() => setDrawerOpen(false)} />}
+
       {searchOpen && <GlobalSearchModal onClose={() => setSearchOpen(false)} />}
 
       {logoutConfirm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
-          <div className="bg-white rounded-2xl shadow-2xl border border-gray-100 w-[340px] p-6">
+          <div className="bg-white rounded-2xl shadow-2xl border border-gray-100 w-[calc(100vw-2rem)] md:w-[340px] p-6">
             <div className="flex items-center gap-3 mb-4">
               <div className="w-10 h-10 rounded-full bg-red-50 flex items-center justify-center shrink-0">
                 <LogOut size={18} className="text-red-500" />

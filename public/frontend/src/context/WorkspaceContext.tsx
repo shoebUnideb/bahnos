@@ -21,6 +21,10 @@ export function useWorkspace() {
   return ctx;
 }
 
+export function useWorkspaceSafe(): WorkspaceContextValue | null {
+  return useContext(WorkspaceCtx);
+}
+
 export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
   const { slug } = useParams<{ slug: string }>();
   const [workspace, setWorkspace] = useState<Workspace | null>(null);

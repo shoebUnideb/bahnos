@@ -105,7 +105,7 @@ export default function StudentProfilePage() {
     <form onSubmit={handleSave} className="h-full flex flex-col">
 
       {/* Page header */}
-      <div className="flex items-start justify-between mb-4">
+      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between mb-4 gap-3">
         <div>
           <h1 className="text-[22px] font-bold text-gray-900 leading-tight">My Profile</h1>
           <p className="text-[13px] text-gray-500 mt-0.5">Complete your profile so your mentor can get to know you better.</p>
@@ -162,7 +162,7 @@ export default function StudentProfilePage() {
                 <input type="text" maxLength={120} value={form.headline} onChange={set('headline')}
                   placeholder="e.g. CS student aiming for MSc in AI" className={inputCls} />
               </Field>
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <Field label="Pronouns" hint="e.g. she/her, they/them">
                   <input type="text" maxLength={50} value={form.pronouns} onChange={set('pronouns')}
                     placeholder="she/her" className={inputCls} />
@@ -272,7 +272,7 @@ export default function StudentProfilePage() {
                   <option value="other">Other</option>
                 </select>
               </Field>
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <Field label="University / Institution">
                   <input type="text" value={form.university} onChange={set('university')}
                     placeholder="e.g. TU Wien" className={inputCls} />

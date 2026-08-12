@@ -2,6 +2,12 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ── Shell height: desktop = viewport minus topbar; mobile = viewport minus bottom bar ── */
+:root { --shell-h: calc(100vh - 40px); }
+@media (max-width: 767px) {
+  :root { --shell-h: calc(100dvh - 56px); }
+}
+
 /* ── Skeleton shimmer ── */
 @keyframes shimmer {
   0%   { background-position: -400px 0; }

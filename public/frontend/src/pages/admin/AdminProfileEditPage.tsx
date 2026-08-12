@@ -120,7 +120,7 @@ function MentorForm({ profile, onSave }: { profile: Record<string, unknown>; onS
             <div className="space-y-3">
               <Field label="Headline"><input type="text" value={headline} onChange={e => setHeadline(e.target.value)} placeholder="e.g. PhD at MIT | ML researcher | 5 yrs in Germany" className={inputCls} maxLength={160} /></Field>
               <Field label="Bio"><textarea rows={3} value={bio} onChange={e => setBio(e.target.value)} placeholder="A short introduction about yourself…" className={`${inputCls} resize-none`} /></Field>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <Field label="Nationality"><input type="text" value={nationality} onChange={e => setNationality(e.target.value)} placeholder="e.g. Egyptian" className={inputCls} /></Field>
                 <Field label="City / Location"><input type="text" value={city} onChange={e => setCity(e.target.value)} placeholder="e.g. Berlin, Germany" className={inputCls} /></Field>
               </div>
@@ -130,11 +130,11 @@ function MentorForm({ profile, onSave }: { profile: Record<string, unknown>; onS
           <div className="bg-white rounded-xl border border-gray-200 p-4">
             <SectionTitle>Contact &amp; Links</SectionTitle>
             <div className="space-y-3">
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <Field label="Phone"><input type="tel" value={phone} onChange={e => setPhone(e.target.value)} placeholder="+43 699 000 0000" className={inputCls} /></Field>
                 <Field label="LinkedIn"><input type="url" value={linkedin} onChange={e => setLinkedin(e.target.value)} placeholder="https://linkedin.com/in/…" className={inputCls} /></Field>
               </div>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <Field label="GitHub"><input type="url" value={github} onChange={e => setGithub(e.target.value)} placeholder="https://github.com/…" className={inputCls} /></Field>
                 <Field label="Website"><input type="url" value={website} onChange={e => setWebsite(e.target.value)} placeholder="https://yoursite.com" className={inputCls} /></Field>
               </div>
@@ -146,11 +146,11 @@ function MentorForm({ profile, onSave }: { profile: Record<string, unknown>; onS
           <div className="bg-white rounded-xl border border-gray-200 p-4">
             <SectionTitle>Academic Background</SectionTitle>
             <div className="space-y-3">
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <Field label="Degree"><input type="text" value={ownDegree} onChange={e => setOwnDegree(e.target.value)} placeholder="e.g. MSc, PhD, BSc" className={inputCls} /></Field>
                 <Field label="Field of Study"><input type="text" value={ownField} onChange={e => setOwnField(e.target.value)} placeholder="e.g. Computer Science" className={inputCls} /></Field>
               </div>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <Field label="University"><input type="text" value={ownUniversity} onChange={e => setOwnUniversity(e.target.value)} placeholder="e.g. TU Berlin" className={inputCls} /></Field>
                 <Field label="Graduation Year"><input type="text" maxLength={4} value={ownYear} onChange={e => setOwnYear(e.target.value)} placeholder="e.g. 2020" className={inputCls} /></Field>
               </div>
@@ -187,11 +187,11 @@ function MentorForm({ profile, onSave }: { profile: Record<string, unknown>; onS
           <div className="bg-white rounded-xl border border-gray-200 p-4">
             <SectionTitle>Professional Background</SectionTitle>
             <div className="space-y-3">
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <Field label="Current Role"><input type="text" value={currentRole} onChange={e => setCurrentRole(e.target.value)} placeholder="e.g. Software Engineer" className={inputCls} /></Field>
                 <Field label="Company"><input type="text" value={currentCompany} onChange={e => setCurrentCompany(e.target.value)} placeholder="e.g. Google" className={inputCls} /></Field>
               </div>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <Field label="Years of Experience"><input type="text" value={yearsExp} onChange={e => setYearsExp(e.target.value)} placeholder="e.g. 5" className={inputCls} /></Field>
                 <Field label="Languages Spoken"><input type="text" value={languages} onChange={e => setLanguages(e.target.value)} placeholder="e.g. English, Arabic" className={inputCls} /></Field>
               </div>
@@ -298,7 +298,7 @@ function StudentForm({ profile, onSave }: { profile: Record<string, unknown>; on
             <SectionTitle>Personal Information</SectionTitle>
             <div className="space-y-3">
               <Field label="Headline"><input type="text" maxLength={120} value={form.headline} onChange={set('headline')} placeholder="e.g. CS student aiming for MSc in AI" className={inputCls} /></Field>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <Field label="Pronouns"><input type="text" value={form.pronouns} onChange={set('pronouns')} placeholder="she/her" className={inputCls} /></Field>
                 <Field label="City"><input type="text" value={form.city} onChange={set('city')} placeholder="Vienna" className={inputCls} /></Field>
               </div>
@@ -332,7 +332,7 @@ function StudentForm({ profile, onSave }: { profile: Record<string, unknown>; on
                   <option value="other">Other</option>
                 </select>
               </Field>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <Field label="University"><input type="text" value={form.university} onChange={set('university')} placeholder="e.g. TU Wien" className={inputCls} /></Field>
                 <Field label="Field of Study"><input type="text" value={form.field_of_study} onChange={set('field_of_study')} placeholder="e.g. Computer Science" className={inputCls} /></Field>
               </div>
