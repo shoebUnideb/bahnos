@@ -74,10 +74,13 @@ export const CanvasNode = memo(({ data, selected }: NodeProps) => {
           )}
           {node.assignee && (
             <div
-              className="w-[18px] h-[18px] rounded-full bg-primary-100 flex items-center justify-center text-[8px] font-bold text-primary-700 shrink-0"
+              className="w-[20px] h-[20px] rounded-[4px] overflow-hidden bg-primary-100 flex items-center justify-center text-[8px] font-bold text-primary-700 shrink-0"
               title={node.assignee.full_name}
             >
-              {node.assignee.full_name.charAt(0).toUpperCase()}
+              {node.assignee.avatar
+                ? <img src={node.assignee.avatar} alt={node.assignee.full_name} className="w-full h-full object-cover" />
+                : node.assignee.full_name.charAt(0).toUpperCase()
+              }
             </div>
           )}
         </div>

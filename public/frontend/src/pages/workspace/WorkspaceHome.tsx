@@ -763,48 +763,6 @@ export default function WorkspaceHome() {
         )}
 
 
-        {/* 4 — Recent activity */}
-        <div className="bg-white rounded-xl border border-[#e0e0e0] p-4">
-          <div className="mb-3">
-            <p className="text-[13.5px] font-bold text-gray-900">Recent activity</p>
-          </div>
-
-          {activityFeed.length === 0 ? (
-            <p className="text-[12px] text-gray-400 text-center py-4">No activity yet</p>
-          ) : (
-            <div className="space-y-3">
-              {activityFeed.map(item => {
-                const ai = getActivityIcon(item.kind);
-                return (
-                  <div key={item.id} className="flex items-center gap-2.5">
-                    {item.kind === 'member' ? (
-                      <div
-                        className="w-7 h-7 rounded-full flex items-center justify-center shrink-0 text-[11px] font-extrabold text-white bg-primary-600"
-                      >
-                        {(item.personName ?? 'U').charAt(0).toUpperCase()}
-                      </div>
-                    ) : (
-                      <div
-                        className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0"
-                        style={{ background: ai.bg, color: ai.fg }}
-                      >
-                        {ai.icon}
-                      </div>
-                    )}
-                    <div className="flex-1 min-w-0">
-                      <p className="text-[12px] font-semibold text-gray-800 truncate leading-snug">{item.primary}</p>
-                      <p className="text-[11px] text-gray-400 truncate">{item.secondary}</p>
-                    </div>
-                    <span className="text-[10.5px] text-gray-400 shrink-0 whitespace-nowrap">
-                      {relativeTime(item.time)}
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </div>
-
         {/* 5 — Pinned resources */}
         <div className="bg-white rounded-xl border border-[#e0e0e0] p-4">
           <div className="flex items-center justify-between mb-3">
@@ -827,8 +785,7 @@ export default function WorkspaceHome() {
                 return (
                   <div key={r.id} className="flex items-center gap-2.5 group py-0.5 relative">
                     <div
-                      className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0"
-                      style={{ background: fi.iconBg, color: fi.iconColor }}
+                      className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 bg-gray-100 text-gray-400"
                     >
                       {r.resource_type === 'link' ? <Globe size={13} /> : <FileText size={13} />}
                     </div>
@@ -876,21 +833,21 @@ export default function WorkspaceHome() {
         {/* 4 — Quick actions (owner only) */}
         {isOwner && (
         <div className="bg-white rounded-xl border border-[#e0e0e0] px-4 py-3">
-          <p className="text-[12px] font-semibold text-gray-500 uppercase tracking-wide mb-2">Quick actions</p>
-          <div className="flex flex-col gap-0.5">
+          <p className="text-[12px] font-semibold text-gray-500 uppercase tracking-wide mb-2.5">Quick actions</p>
+          <div className="grid grid-cols-2 gap-1.5">
             {([
-              { label: 'Add member',      to: `${base}/members`,   icon: <UserPlus size={13} />      },
-              { label: 'Upload resource', to: `${base}/resources`, icon: <Upload size={13} />         },
-              { label: 'Create task',     to: `${base}/tasks`,     icon: <CheckSquare size={13} />    },
-              { label: 'Start chat',      to: `${base}/chat`,      icon: <MessageSquare size={13} />  },
+              { label: 'Add member',      to: `${base}/members`,   icon: <UserPlus size={14} />      },
+              { label: 'Upload resource', to: `${base}/resources`, icon: <Upload size={14} />         },
+              { label: 'Create task',     to: `${base}/tasks`,     icon: <CheckSquare size={14} />    },
+              { label: 'Start chat',      to: `${base}/chat`,      icon: <MessageSquare size={14} />  },
             ] as const).map((a, i) => (
               <Link
                 key={i}
                 to={a.to}
-                className="flex items-center gap-2.5 px-2 py-1.5 rounded-lg hover:bg-gray-50 transition-colors group"
+                className="flex items-center gap-2 px-3 py-2 rounded-lg bg-gray-50 hover:bg-gray-100 border border-gray-200 transition-colors group"
               >
-                <span className="shrink-0 text-gray-400 group-hover:text-gray-600 transition-colors">{a.icon}</span>
-                <span className="text-[12.5px] text-gray-600 group-hover:text-gray-900 transition-colors">{a.label}</span>
+                <span className="shrink-0 text-gray-500 group-hover:text-gray-700 transition-colors">{a.icon}</span>
+                <span className="text-[12px] font-medium text-gray-700 group-hover:text-gray-900 transition-colors leading-tight">{a.label}</span>
               </Link>
             ))}
           </div>

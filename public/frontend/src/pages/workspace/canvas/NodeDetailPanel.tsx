@@ -1131,9 +1131,8 @@ export function NodeDetailPanel({
                   <button
                     onClick={() => fileInputRef.current?.click()}
                     disabled={uploading}
-                    className="flex items-center gap-1 text-[11.5px] text-primary-600 hover:text-primary-800 disabled:opacity-50"
+                    className="px-3 py-1 text-[11.5px] font-medium bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg transition-colors disabled:opacity-50"
                   >
-                    <Paperclip size={11} />
                     {uploading ? 'Uploading…' : 'Attach file'}
                   </button>
                 )}
@@ -1255,9 +1254,9 @@ export function NodeDetailPanel({
                   <div className="relative" ref={linkPickerRef}>
                     <button
                       onClick={() => setLinkPickerOpen(v => !v)}
-                      className="flex items-center gap-1 text-[11.5px] text-primary-600 hover:text-primary-800"
+                      className="px-3 py-1 text-[11.5px] font-medium bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg transition-colors"
                     >
-                      <Plus size={11} /> Add link
+                      Add link
                     </button>
                     {linkPickerOpen && (
                       <div className="absolute right-0 top-5 w-60 bg-white border border-gray-200 rounded-xl shadow-lg z-20 p-2">
@@ -1366,9 +1365,9 @@ export function NodeDetailPanel({
                 <p className="text-[13.5px] font-semibold text-gray-800">Linked Resources</p>
                 <button
                   onClick={openResourcePicker}
-                  className="flex items-center gap-1 text-[11.5px] text-primary-600 hover:text-primary-800 transition-colors"
+                  className="px-3 py-1 text-[11.5px] font-medium bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg transition-colors"
                 >
-                  <Plus size={13} /> Add resource
+                  Add resource
                 </button>
               </div>
 

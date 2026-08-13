@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useRef, useCallback } from 'react';
 import { ChevronDown, Check, X } from 'lucide-react';
 import type { NodeType, NodePriority, CanvasLabel } from '../../../types/canvas';
 
@@ -39,16 +39,21 @@ function FilterDropdown({
   selected: string[];
   onToggle: (v: string) => void;
 }) {
-  const [open, setOpen] = useState(false);
+  const [pos, setPos] = useState<{ top: number; left: number } | null>(null);
+  const btnRef = useRef<HTMLButtonElement>(null);
   const active = selected.length > 0;
+
+  const open = useCallback(() => {
+    const r = btnRef.current?.getBoundingClientRect();
+    if (r) setPos({ top: r.bottom + 4, left: r.left });
+  }, []);
 
   return (
     <div className="relative">
-      {open && (
-        <div className="fixed inset-0 z-10" onPointerDown={() => setOpen(false)} />
-      )}
+      {pos && <div className="fixed inset-0 z-40" onPointerDown={() => setPos(null)} />}
       <button
-        onClick={() => setOpen(o => !o)}
+        ref={btnRef}
+        onClick={() => pos ? setPos(null) : open()}
         className={[
           'flex items-center gap-1 h-7 px-2.5 text-[12px] font-medium rounded-lg border transition-colors',
           active
@@ -65,8 +70,11 @@ function FilterDropdown({
         <ChevronDown size={10} className={active ? 'text-blue-500' : 'text-gray-400'} />
       </button>
 
-      {open && (
-        <div className="absolute top-9 left-0 z-20 bg-white border border-gray-200 rounded-xl shadow-lg py-1.5 min-w-[160px]">
+      {pos && (
+        <div
+          className="fixed z-50 bg-white border border-gray-200 rounded-xl shadow-lg py-1.5 min-w-[160px]"
+          style={{ top: pos.top, left: pos.left }}
+        >
           {items.map(item => {
             const on = selected.includes(item.value);
             return (
@@ -114,6 +122,83 @@ const PRIORITY_ITEMS: DropdownItem[] = [
 
 const MAX_VISIBLE_AVATARS = 5;
 
+// ─── assignee dropdown ────────────────────────────────────────────────────────
+
+function AssigneeDropdown({
+  members, selected, onToggle,
+}: {
+  members: Member[];
+  selected: number[];
+  onToggle: (id: number) => void;
+}) {
+  const [pos, setPos] = useState<{ top: number; left: number } | null>(null);
+  const btnRef = useRef<HTMLButtonElement>(null);
+  const active = selected.length > 0;
+
+  const open = useCallback(() => {
+    const r = btnRef.current?.getBoundingClientRect();
+    if (r) setPos({ top: r.bottom + 4, left: r.left });
+  }, []);
+
+  return (
+    <div className="relative">
+      {pos && <div className="fixed inset-0 z-40" onPointerDown={() => setPos(null)} />}
+      <button
+        ref={btnRef}
+        onClick={() => pos ? setPos(null) : open()}
+        className={[
+          'flex items-center gap-1 h-7 px-2.5 text-[12px] font-medium rounded-lg border transition-colors',
+          active
+            ? 'border-blue-300 bg-blue-50 text-blue-700'
+            : 'border-gray-200 text-gray-500 hover:bg-gray-50 hover:text-gray-700',
+        ].join(' ')}
+      >
+        Assignee
+        {active && (
+          <span className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-blue-500 text-white text-[9px] font-bold">
+            {selected.length}
+          </span>
+        )}
+        <ChevronDown size={10} className={active ? 'text-blue-500' : 'text-gray-400'} />
+      </button>
+
+      {pos && (
+        <div
+          className="fixed z-50 bg-white border border-gray-200 rounded-xl shadow-lg py-1.5 min-w-[200px] max-h-72 overflow-y-auto"
+          style={{ top: pos.top, left: pos.left }}
+        >
+          {members.map(m => {
+            const on = selected.includes(m.id);
+            return (
+              <button
+                key={m.id}
+                onClick={() => onToggle(m.id)}
+                className="w-full flex items-center gap-2.5 px-3 py-1.5 hover:bg-gray-50 transition-colors"
+              >
+                <div className={[
+                  'w-3.5 h-3.5 rounded border-2 flex items-center justify-center shrink-0 transition-colors',
+                  on ? 'bg-blue-500 border-blue-500' : 'border-gray-300',
+                ].join(' ')}>
+                  {on && <Check size={9} className="text-white" strokeWidth={3} />}
+                </div>
+                <div className="w-5 h-5 rounded-[3px] overflow-hidden shrink-0">
+                  {m.avatar
+                    ? <img src={m.avatar} alt={m.full_name} className="w-full h-full object-cover" />
+                    : <div className={`w-full h-full flex items-center justify-center text-[8px] font-bold text-white ${avatarColor(m.id)}`}>
+                        {initials(m.full_name)}
+                      </div>
+                  }
+                </div>
+                <span className="text-[12.5px] text-gray-700 truncate">{m.full_name}</span>
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function CanvasFilterBar({
   members, labels,
   filterMembers, filterTypes, filterPriorities, filterLabels,
@@ -129,42 +214,13 @@ export function CanvasFilterBar({
 
   return (
     <div className="flex items-center gap-2">
-      {/* Member avatar bubbles — overlapping */}
+      {/* Assignee dropdown */}
       {members.length > 0 && (
-        <div className="flex items-center">
-          {visibleMembers.map((m, i) => {
-            const selected = filterMembers.includes(m.id);
-            return (
-              <button
-                key={m.id}
-                onClick={() => onToggleMember(m.id)}
-                title={m.full_name}
-                style={{ marginLeft: i === 0 ? 0 : -8, zIndex: i }}
-                className={[
-                  'w-6 h-6 rounded-full overflow-hidden shrink-0 transition-all relative',
-                  selected
-                    ? 'ring-2 ring-blue-500 ring-offset-1'
-                    : 'ring-2 ring-white opacity-80 hover:opacity-100 hover:ring-gray-300',
-                ].join(' ')}
-              >
-                {m.avatar
-                  ? <img src={m.avatar} alt={m.full_name} className="w-full h-full object-cover" />
-                  : <div className={`w-full h-full flex items-center justify-center text-[9px] font-bold text-white ${avatarColor(m.id)}`}>
-                      {initials(m.full_name)}
-                    </div>
-                }
-              </button>
-            );
-          })}
-          {overflowCount > 0 && (
-            <div
-              style={{ marginLeft: -8, zIndex: visibleMembers.length }}
-              className="w-6 h-6 rounded-full bg-gray-200 ring-2 ring-white flex items-center justify-center text-[9px] font-semibold text-gray-600 shrink-0 relative"
-            >
-              +{overflowCount}
-            </div>
-          )}
-        </div>
+        <AssigneeDropdown
+          members={members}
+          selected={filterMembers}
+          onToggle={onToggleMember}
+        />
       )}
 
       {/* Divider */}
@@ -205,6 +261,47 @@ export function CanvasFilterBar({
           <X size={11} />
           Clear
         </button>
+      )}
+
+      {/* Member avatar bubbles — overlapping, rightmost */}
+      {members.length > 0 && (
+        <>
+          <div className="w-px h-5 bg-gray-200" />
+          <div className="flex items-center">
+            {visibleMembers.map((m, i) => {
+              const selected = filterMembers.includes(m.id);
+              return (
+                <button
+                  key={m.id}
+                  onClick={() => onToggleMember(m.id)}
+                  title={m.full_name}
+                  style={{ marginLeft: i === 0 ? 0 : -8, zIndex: i }}
+                  className={[
+                    'w-6 h-6 rounded-full overflow-hidden shrink-0 transition-all relative',
+                    selected
+                      ? 'ring-2 ring-blue-500 ring-offset-1'
+                      : 'ring-2 ring-white opacity-80 hover:opacity-100 hover:ring-gray-300',
+                  ].join(' ')}
+                >
+                  {m.avatar
+                    ? <img src={m.avatar} alt={m.full_name} className="w-full h-full object-cover" />
+                    : <div className={`w-full h-full flex items-center justify-center text-[9px] font-bold text-white ${avatarColor(m.id)}`}>
+                        {initials(m.full_name)}
+                      </div>
+                  }
+                </button>
+              );
+            })}
+            {overflowCount > 0 && (
+              <div
+                style={{ marginLeft: -8, zIndex: visibleMembers.length }}
+                className="w-6 h-6 rounded-full bg-gray-200 ring-2 ring-white flex items-center justify-center text-[9px] font-semibold text-gray-600 shrink-0 relative"
+              >
+                +{overflowCount}
+              </div>
+            )}
+          </div>
+        </>
       )}
     </div>
   );

@@ -63,8 +63,11 @@ export function GanttRow({
         <span className={`w-2 h-2 rounded-full shrink-0 ${TYPE_DOT[node.node_type] ?? 'bg-gray-300'}`} />
         <span className="text-[12px] text-gray-700 truncate flex-1 min-w-0">{node.title}</span>
         {node.assignee && (
-          <div className="w-5 h-5 rounded-full bg-primary-100 flex items-center justify-center text-[9px] font-bold text-primary-700 shrink-0">
-            {node.assignee.full_name.charAt(0).toUpperCase()}
+          <div className="w-5 h-5 rounded-[4px] overflow-hidden bg-primary-100 flex items-center justify-center text-[9px] font-bold text-primary-700 shrink-0">
+            {node.assignee.avatar
+              ? <img src={node.assignee.avatar} alt={node.assignee.full_name} className="w-full h-full object-cover" />
+              : node.assignee.full_name.charAt(0).toUpperCase()
+            }
           </div>
         )}
       </div>

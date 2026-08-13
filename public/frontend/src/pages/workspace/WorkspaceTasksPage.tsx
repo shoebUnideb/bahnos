@@ -106,7 +106,7 @@ export default function WorkspaceTasksPage() {
   const clearFilters = () => { setFilter('all'); setTypeFilter('all'); setSearch(''); setPage(1); };
 
   return (
-    <div className="max-w-7xl">
+    <div>
 
       {tasksLoading ? (
         <div className="space-y-4">
@@ -138,9 +138,9 @@ export default function WorkspaceTasksPage() {
       ) : (<>
 
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between mb-4 gap-3">
+      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between mb-5 gap-3">
         <div>
-          <h2 className="text-[17px] font-bold text-gray-900">Tasks</h2>
+          <h1 className="text-[17px] font-bold text-gray-900">Tasks</h1>
           <p className="text-[12px] text-gray-400 mt-0.5">
             {isOwner
               ? 'Create, assign and track all tasks in your workspace.'
@@ -149,16 +149,16 @@ export default function WorkspaceTasksPage() {
               : 'View and complete your assigned tasks.'}
           </p>
         </div>
-        <div className="flex items-center gap-2 flex-wrap">
+        <div className="flex items-center gap-2 shrink-0">
           {(isOwner || isMentor) && (
             <Link to={`/w/${workspace.slug}/gradebook`}
-              className="flex items-center gap-1.5 px-3 py-1.5 text-[12px] font-medium text-gray-600 bg-white border border-gray-200 hover:bg-gray-50 rounded-lg transition-colors shadow-sm">
+              className="flex items-center gap-1.5 px-3.5 py-2 text-[12.5px] font-semibold text-gray-700 bg-white border border-gray-200 hover:bg-gray-50 rounded-lg transition-colors">
               <TableProperties size={13} /> Gradebook
             </Link>
           )}
           {(isOwner || isMentor) && (
             <button onClick={() => setCreateOpen(true)}
-              className="flex items-center gap-1.5 px-3 py-1.5 bg-primary-600 hover:bg-primary-700 text-white text-[12.5px] font-semibold rounded-lg transition-colors shadow-sm">
+              className="flex items-center gap-1.5 px-3.5 py-2 bg-primary-600 hover:bg-primary-700 text-white text-[12.5px] font-semibold rounded-lg transition-colors">
               Create Task
             </button>
           )}
@@ -220,7 +220,7 @@ export default function WorkspaceTasksPage() {
       </div>
 
       {/* Two-column layout */}
-      <div className="flex gap-4 items-start">
+      <div className="flex flex-col lg:flex-row gap-6 items-start">
 
         {/* Main content */}
         <div className="flex-1 min-w-0">
@@ -318,7 +318,7 @@ export default function WorkspaceTasksPage() {
 
         {/* Right sidebar */}
         {view === 'list' && tasks.length > 0 && (
-          <div className="w-72 shrink-0 space-y-3 hidden lg:block">
+          <div className="hidden lg:block w-72 shrink-0 space-y-4">
             <TaskOverviewPanel tasks={tasks} isOwner={isOwner || isMentor} />
             <UpcomingDeadlinesPanel tasks={tasks} slug={workspace.slug} />
             <RecentActivityPanel tasks={tasks} slug={workspace.slug} />

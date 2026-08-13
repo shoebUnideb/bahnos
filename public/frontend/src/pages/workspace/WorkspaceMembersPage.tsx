@@ -729,21 +729,21 @@ export default function WorkspaceMembersPage() {
       )}
       <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between mb-5 gap-3">
         <div>
-          <h1 className="text-[20px] font-bold text-gray-900 mb-1">Members</h1>
-          <p className="text-[12.5px] text-gray-500">
+          <h1 className="text-[17px] font-bold text-gray-900">Members</h1>
+          <p className="text-[12px] text-gray-400 mt-0.5">
             Manage workspace members and their access.
           </p>
         </div>
-        <div className="flex items-center gap-2 flex-shrink-0">
+        <div className="flex items-center gap-2 shrink-0">
           {isOwner && (
             <button onClick={handleExport}
-              className="flex items-center gap-1.5 px-3.5 py-2 text-[12.5px] font-semibold text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors shadow-sm">
+              className="flex items-center gap-1.5 px-3.5 py-2 text-[12.5px] font-semibold text-gray-700 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
               <Download size={13} /> Export
             </button>
           )}
           {isOwner && (
             <button onClick={() => setInviteModalOpen(true)}
-              className="flex items-center gap-1.5 px-3.5 py-2 text-[12.5px] font-semibold text-white bg-primary-600 hover:bg-primary-700 rounded-lg transition-colors shadow-sm">
+              className="flex items-center gap-1.5 px-3.5 py-2 text-[12.5px] font-semibold text-white bg-primary-600 hover:bg-primary-700 rounded-lg transition-colors">
               <UserPlus size={13} /> Invite members
             </button>
           )}
@@ -871,7 +871,7 @@ export default function WorkspaceMembersPage() {
       {/* Stats bar removed */}
 
       {/* Main 2-column layout */}
-      <div className="flex flex-col lg:flex-row gap-5">
+      <div className="flex flex-col lg:flex-row gap-6">
 
         {/* Left: table area */}
         <div className="flex-1 min-w-0">
@@ -1138,7 +1138,7 @@ export default function WorkspaceMembersPage() {
         </div>
 
         {/* Right sidebar */}
-        <div className="hidden lg:block w-64 xl:w-72 shrink-0 space-y-3">
+        <div className="hidden lg:block w-72 shrink-0 space-y-4">
 
           {/* Member activity */}
           <div className="bg-white border border-gray-200 rounded-xl p-3">

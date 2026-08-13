@@ -1,6 +1,6 @@
 import { useState, useCallback, useEffect, useRef, useMemo } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
-import { Plus, GitBranch, LayoutGrid, List, GanttChartSquare, Search, Download, Layers, ChevronDown, FileInput, Lock, Unlock, ArrowLeft } from 'lucide-react';
+import { GitBranch, LayoutGrid, List, GanttChartSquare, Search, Download, Layers, ChevronDown, FileInput, Lock, Unlock, ArrowLeft } from 'lucide-react';
 import { useWorkspace } from '../../context/WorkspaceContext';
 import { useAuth } from '../../context/AuthContext';
 import { nodesApi } from '../../api/nodes';
@@ -50,6 +50,7 @@ export default function WorkspaceCanvasPage() {
   const [createPos,        setCreatePos]        = useState<{ x: number; y: number } | undefined>();
   const [createStatus,     setCreateStatus]     = useState<string | undefined>();
   const [createParentId,   setCreateParentId]   = useState<number | null>(null);
+  const [createNodeType,   setCreateNodeType]   = useState<NodeType | undefined>();
   const [searchOpen,       setSearchOpen]       = useState(false);
   const [templatesOpen,    setTemplatesOpen]    = useState(false);
   const [importOpen,       setImportOpen]       = useState(false);
@@ -228,8 +229,7 @@ export default function WorkspaceCanvasPage() {
     if (!hasFilters) return nodes;
     return nodes.filter(node => {
       if (filterMembers.length > 0) {
-        if ((node.assignee   && filterMembers.includes(node.assignee.id))  ||
-            (node.created_by && filterMembers.includes(node.created_by.id))) return true;
+        if (node.assignee && filterMembers.includes(node.assignee.id)) return true;
       }
       if (filterTypes.length > 0      && filterTypes.includes(node.node_type))                      return true;
       if (filterPriorities.length > 0 && filterPriorities.includes(node.priority))                  return true;
@@ -477,7 +477,7 @@ export default function WorkspaceCanvasPage() {
                     <div className="flex items-center gap-2 mt-3">
                       <button onClick={handleQuickCreate}
                         className="flex items-center gap-1.5 px-3 py-1.5 bg-primary-600 hover:bg-primary-700 text-white text-[12.5px] font-semibold rounded-lg">
-                        <Plus size={13} /> Create first node
+                        Create node
                       </button>
                       <button onClick={() => setTemplatesOpen(true)}
                         className="flex items-center gap-1.5 px-3 py-1.5 border border-gray-200 text-gray-600 hover:bg-gray-50 text-[12.5px] font-medium rounded-lg">
@@ -518,12 +518,18 @@ export default function WorkspaceCanvasPage() {
               ) : (
                 <CanvasView
                   nodes={filteredNodes}
+                  canCreate={isMember}
+                  canManage={isOwner || isMentor}
                   onNodeClick={setSelectedNode}
                   onNodeMoved={handleNodeMoved}
                   onEdgeConnect={isMember ? handleEdgeConnect : undefined}
                   onPaneDoubleClick={(pos) => {
-                    if (isMember) { setCreatePos(pos); setCreateStatus(undefined); setCreateOpen(true); }
+                    if (isMember) { setCreatePos(pos); setCreateStatus(undefined); setCreateNodeType(undefined); setCreateOpen(true); }
                   }}
+                  onCreateAtPos={(pos, type) => {
+                    if (isMember) { setCreatePos(pos); setCreateStatus(undefined); setCreateNodeType(type); setCreateOpen(true); }
+                  }}
+                  onOpenTemplates={() => setTemplatesOpen(true)}
                 />
               )}
 
@@ -578,7 +584,8 @@ export default function WorkspaceCanvasPage() {
           defaultPosition={createPos}
           defaultStatus={createStatus}
           defaultParentId={createParentId}
-          onClose={() => { setCreateOpen(false); setCreatePos(undefined); setCreateStatus(undefined); setCreateParentId(null); }}
+          defaultType={createNodeType}
+          onClose={() => { setCreateOpen(false); setCreatePos(undefined); setCreateStatus(undefined); setCreateParentId(null); setCreateNodeType(undefined); }}
           onSubmit={handleCreateSubmit}
         />
       )}

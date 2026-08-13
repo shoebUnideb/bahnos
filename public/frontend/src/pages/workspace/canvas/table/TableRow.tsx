@@ -84,8 +84,11 @@ export function TableRow({ index, node, allNodes, statuses, selected, onSelect, 
       <td className={`${cell} min-w-[140px]`}>
         {node.assignee ? (
           <div className="flex items-center gap-1.5">
-            <div className="w-5 h-5 rounded-full bg-primary-100 flex items-center justify-center text-[9px] font-bold text-primary-700 shrink-0">
-              {node.assignee.full_name.charAt(0).toUpperCase()}
+            <div className="w-5 h-5 rounded-[4px] overflow-hidden bg-primary-100 flex items-center justify-center text-[9px] font-bold text-primary-700 shrink-0">
+              {node.assignee.avatar
+                ? <img src={node.assignee.avatar} alt={node.assignee.full_name} className="w-full h-full object-cover" />
+                : node.assignee.full_name.charAt(0).toUpperCase()
+              }
             </div>
             <span className="text-[12.5px] text-gray-700 truncate max-w-[110px]">{node.assignee.full_name}</span>
           </div>

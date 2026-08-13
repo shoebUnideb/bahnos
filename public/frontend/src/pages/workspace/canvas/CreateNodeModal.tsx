@@ -11,6 +11,7 @@ interface Props {
   defaultParentId?: number | null;
   defaultPosition?: { x: number; y: number };
   defaultStatus?: string;
+  defaultType?: NodeType;
   onClose: () => void;
   onSubmit: (data: Partial<WorkspaceNode>) => void;
 }
@@ -19,9 +20,9 @@ const inputCls = 'w-full h-9 px-3 text-[12.5px] border border-gray-200 rounded-l
 const selectCls = inputCls;
 const labelCls = 'block text-[11.5px] font-medium text-gray-600 mb-1';
 
-export function CreateNodeModal({ nodes, members, statuses, defaultParentId, defaultPosition, defaultStatus, onClose, onSubmit }: Props) {
+export function CreateNodeModal({ nodes, members, statuses, defaultParentId, defaultPosition, defaultStatus, defaultType, onClose, onSubmit }: Props) {
   const [title,    setTitle]    = useState('');
-  const [type,     setType]     = useState<NodeType>('task');
+  const [type,     setType]     = useState<NodeType>(defaultType ?? 'task');
   const [status,   setStatus]   = useState<string>(defaultStatus ?? 'todo');
   const [priority, setPriority] = useState<NodePriority>('medium');
   const [assignee, setAssignee] = useState('');
