@@ -331,6 +331,9 @@ export interface FeedPost {
   is_pinned: boolean;
   is_hidden: boolean;
   workspace?: number;
+  workspace_id?: number | null;
+  workspace_slug?: string | null;
+  workspace_name?: string | null;
   created_at: string;
   updated_at: string;
   my_reaction: ReactionEmoji | null;

@@ -2991,6 +2991,9 @@ def _serialize_post(post, user):
         'my_reaction':     my_reaction_obj.emoji if my_reaction_obj else None,
         'comment_count':   post.comments.count(),
         'is_bookmarked':   PostBookmark.objects.filter(user=user, post=post).exists(),
+        'workspace_id':    post.workspace_id,
+        'workspace_slug':  post.workspace.slug if post.workspace_id else None,
+        'workspace_name':  post.workspace.name if post.workspace_id else None,
     }
 
 
@@ -3913,7 +3916,7 @@ def workspace_feed_list(request, pk):
         posts = (
             Post.objects.filter(workspace=workspace)
             .prefetch_related('reactions', 'comments')
-            .select_related('author')
+            .select_related('author', 'workspace')
             .order_by('-created_at')
         )
         return Response([_serialize_post(p, request.user) for p in posts])

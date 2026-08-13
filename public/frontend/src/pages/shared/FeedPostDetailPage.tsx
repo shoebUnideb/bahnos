@@ -77,6 +77,12 @@ export default function FeedPostDetailPage() {
 
     feedApi.detail(Number(postId))
       .then(async p => {
+        // Workspace posts belong at /w/:slug/post/:id — redirect there
+        if (p.workspace_slug) {
+          navigate(`/w/${p.workspace_slug}/post/${p.id}`, { replace: true });
+          return;
+        }
+
         setPost(p);
         setCommentCount(p.comment_count);
 
@@ -330,7 +336,7 @@ export default function FeedPostDetailPage() {
 
       {/* Back button — subtle but visible */}
       <button
-        onClick={() => navigate(-1)}
+        onClick={() => navigate('/feed')}
         className="flex items-center gap-1.5 text-[12.5px] text-gray-400 hover:text-gray-700 font-medium mb-5 transition-colors group"
       >
         <ArrowLeft size={13} className="group-hover:-translate-x-0.5 transition-transform" />

@@ -19,7 +19,9 @@ type Recipient =
   | { kind: 'channel';   channelId: number; name: string };
 
 function buildHtml(post: FeedPost, message: string): string {
-  const postUrl = `${window.location.origin}/feed/${post.id}`;
+  const postUrl = post.workspace_slug
+    ? `${window.location.origin}/w/${post.workspace_slug}/post/${post.id}`
+    : `${window.location.origin}/feed/${post.id}`;
   const authorName = (post.author.first_name || post.author.last_name)
     ? `${post.author.first_name ?? ''} ${post.author.last_name ?? ''}`.trim()
     : post.author.username;
@@ -66,7 +68,9 @@ export default function SharePostModal({ post, workspaceId, onClose }: Props) {
   const [sent, setSent]                 = useState(false);
 
   const postTitle = post.title || post.body.replace(/<[^>]*>/g, '').trim().slice(0, 60) || 'Post';
-  const postUrl   = `${window.location.origin}/feed/${post.id}`;
+  const postUrl   = post.workspace_slug
+    ? `${window.location.origin}/w/${post.workspace_slug}/post/${post.id}`
+    : `${window.location.origin}/feed/${post.id}`;
 
   useEffect(() => {
     const fetches: Promise<void>[] = [

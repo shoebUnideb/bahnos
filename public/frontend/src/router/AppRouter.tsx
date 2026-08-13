@@ -50,6 +50,7 @@ import WorkspaceTaskDetailPage  from '../pages/workspace/WorkspaceTaskDetailPage
 import WorkspaceGradebookPage   from '../pages/workspace/WorkspaceGradebookPage';
 import WorkspaceOnboardingPage  from '../pages/workspace/WorkspaceOnboardingPage';
 import WorkspaceCanvasPage      from '../pages/workspace/WorkspaceCanvasPage';
+import WorkspacePostDetailPage  from '../pages/workspace/WorkspacePostDetailPage';
 
 // State / error pages
 import NotFoundPage         from '../pages/errors/NotFoundPage';
@@ -138,6 +139,7 @@ export default function AppRouter() {
                       <Route path="canvas"      element={<WorkspaceCanvasPage />} />
                       <Route path="settings"    element={<WorkspaceSettingsPage />} />
                       <Route path="submissions" element={<WorkspaceOnboardingPage />} />
+                      <Route path="post/:postId" element={<WorkspacePostDetailPage />} />
                     </Route>
                   </Route>
 

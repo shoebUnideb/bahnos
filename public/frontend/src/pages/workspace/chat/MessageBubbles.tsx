@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  Reply, Pin, MoreHorizontal, Star, Trash, Edit2, Forward, Copy, Check,
+  Reply, Pin, MoreHorizontal, Star, Trash, Edit2, Forward, Copy, Check, X,
   CheckSquare, Flag, Calendar, FileText, FlaskConical, Package, ArrowUpRight,
   ClipboardList, FolderOpen, BookOpen, HelpCircle,
 } from 'lucide-react';
@@ -12,6 +12,12 @@ import type { WorkspaceChatMessage, WorkspaceDMMessage } from '../../../types';
 import { FileAttachmentCard, ReactionRow, EmojiPickerPopup } from './ChatPrimitives';
 import { MessageContextMenu, type ContextMenuAction } from './MessageContextMenu';
 import { senderName } from './chatUtils';
+
+function stripHtml(html: string): string {
+  const div = document.createElement('div');
+  div.innerHTML = html;
+  return div.textContent ?? div.innerText ?? html;
+}
 
 // ── Ticket share card ────────────────────────────────────────────────────────
 
@@ -256,7 +262,7 @@ export function MessageBubble({
   const emojiRef = useRef<HTMLButtonElement | null>(null);
   const [ctxMenu, setCtxMenu] = useState<{ x: number; y: number } | null>(null);
   const [editing, setEditing] = useState(false);
-  const [editBody, setEditBody] = useState(msg.body);
+  const [editBody, setEditBody] = useState(() => stripHtml(msg.body));
   const editRef = useRef<HTMLTextAreaElement>(null);
 
   const isMe = msg.sender.id === currentUserId;
@@ -265,7 +271,7 @@ export function MessageBubble({
 
   useEffect(() => {
     if (editing) {
-      setEditBody(msg.body);
+      setEditBody(stripHtml(msg.body));
       setTimeout(() => editRef.current?.focus(), 0);
     }
   }, [editing, msg.body]);
@@ -325,38 +331,11 @@ export function MessageBubble({
           {isStarred && <Star size={10} className="text-yellow-400 fill-yellow-400" />}
           <span className="text-[11px] text-gray-400 ml-auto">{relativeTime(msg.created_at)}</span>
         </div>
-        {editing ? (
-          <div className="mt-1">
-            <textarea
-              ref={editRef}
-              value={editBody}
-              onChange={e => setEditBody(e.target.value)}
-              onKeyDown={e => {
-                if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); commitEdit(); }
-                if (e.key === 'Escape') setEditing(false);
-              }}
-              rows={2}
-              className="w-full px-2 py-1.5 text-[13px] border border-primary-300 rounded-lg resize-none focus:outline-none focus:ring-2 focus:ring-primary-300"
-            />
-            <div className="flex items-center gap-2 mt-1">
-              <button onClick={commitEdit}
-                      className="px-2.5 py-1 text-[11.5px] bg-primary-600 text-white rounded-md hover:bg-primary-700 font-medium">
-                Save
-              </button>
-              <button onClick={() => setEditing(false)}
-                      className="px-2.5 py-1 text-[11.5px] text-gray-500 border border-gray-200 rounded-md hover:bg-gray-50">
-                Cancel
-              </button>
-              <span className="text-[10.5px] text-gray-400 ml-1">Enter to save · Esc to cancel</span>
-            </div>
-          </div>
-        ) : (
-          msg.body && (
-            <MessageBody
-              body={msg.body}
-              className="text-[13.5px] text-gray-700 leading-relaxed break-words rich-body"
-            />
-          )
+        {msg.body && (
+          <MessageBody
+            body={msg.body}
+            className="text-[13.5px] text-gray-700 leading-relaxed break-words rich-body"
+          />
         )}
         {msg.attachment_url && (
           <FileAttachmentCard url={msg.attachment_url} name={msg.attachment_name} />
@@ -398,6 +377,38 @@ export function MessageBubble({
       {ctxMenu && (
         <MessageContextMenu x={ctxMenu.x} y={ctxMenu.y} actions={contextActions} onClose={() => setCtxMenu(null)} />
       )}
+
+      {editing && (
+        <div className="fixed inset-0 z-[9999] bg-black/40 flex items-center justify-center p-4" onMouseDown={() => setEditing(false)}>
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden" onMouseDown={e => e.stopPropagation()}>
+            <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100">
+              <span className="text-[14px] font-semibold text-gray-800">Edit message</span>
+              <button onClick={() => setEditing(false)} className="text-gray-400 hover:text-gray-600 transition-colors"><X size={18} /></button>
+            </div>
+            <div className="px-6 py-5 bg-gray-50/60">
+              <div className="flex justify-start">
+                <div className="max-w-[80%] px-3 py-2 rounded-2xl rounded-bl-sm bg-white border border-gray-200 shadow-sm text-gray-800">
+                  <p className="text-[14px] leading-snug whitespace-pre-wrap break-words">{editBody}</p>
+                </div>
+              </div>
+            </div>
+            <div className="px-4 py-3 flex items-center gap-3 border-t border-gray-100">
+              <textarea
+                ref={editRef}
+                value={editBody}
+                onChange={e => setEditBody(e.target.value)}
+                onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); commitEdit(); } if (e.key === 'Escape') setEditing(false); }}
+                rows={1}
+                className="flex-1 px-0 py-1 text-[14px] text-gray-800 border-0 border-b-2 border-green-500 focus:outline-none resize-none bg-transparent"
+              />
+              <button onClick={commitEdit}
+                className="w-9 h-9 bg-green-500 hover:bg-green-600 text-white rounded-full flex items-center justify-center shrink-0 transition-colors shadow-sm">
+                <Check size={16} />
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -415,7 +426,7 @@ export function DMMessageBubble({
 }) {
   const [ctxMenu, setCtxMenu] = useState<{ x: number; y: number } | null>(null);
   const [editing, setEditing] = useState(false);
-  const [editBody, setEditBody] = useState(dm.body);
+  const [editBody, setEditBody] = useState(() => stripHtml(dm.body));
   const editRef = useRef<HTMLTextAreaElement>(null);
 
   const isMe = dm.sender.id === currentUserId;
@@ -423,7 +434,7 @@ export function DMMessageBubble({
 
   useEffect(() => {
     if (editing) {
-      setEditBody(dm.body);
+      setEditBody(stripHtml(dm.body));
       setTimeout(() => editRef.current?.focus(), 0);
     }
   }, [editing, dm.body]);
@@ -459,31 +470,6 @@ export function DMMessageBubble({
       )}
 
       <div className={`flex flex-col max-w-[42%] ${isMe ? 'items-end' : 'items-start'}`}>
-        {editing ? (
-          <div className="w-full">
-            <textarea
-              ref={editRef}
-              value={editBody}
-              onChange={e => setEditBody(e.target.value)}
-              onKeyDown={e => {
-                if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); commitEdit(); }
-                if (e.key === 'Escape') setEditing(false);
-              }}
-              rows={2}
-              className="w-full px-2 py-1.5 text-[13px] border border-primary-300 rounded-xl resize-none focus:outline-none focus:ring-2 focus:ring-primary-300"
-            />
-            <div className="flex items-center gap-2 mt-1">
-              <button onClick={commitEdit}
-                      className="px-2.5 py-1 text-[11.5px] bg-primary-600 text-white rounded-md hover:bg-primary-700 font-medium">
-                Save
-              </button>
-              <button onClick={() => setEditing(false)}
-                      className="px-2.5 py-1 text-[11.5px] text-gray-500 border border-gray-200 rounded-md hover:bg-gray-50">
-                Cancel
-              </button>
-            </div>
-          </div>
-        ) : (
           <div className={`px-2 py-1 rounded-xl ${isMe ? 'bg-[#d4f5d4] text-gray-800 rounded-br-sm' : 'bg-white text-gray-800 rounded-bl-sm shadow-sm border border-gray-100'}`}>
             {dm.body && (
               <MessageBody
@@ -499,7 +485,6 @@ export function DMMessageBubble({
               {isStarred && <Star size={9} className="text-yellow-400 fill-yellow-400 ml-0.5" />}
             </div>
           </div>
-        )}
       </div>
 
       <div className={`hidden group-hover:flex items-center gap-0.5 bg-white border border-gray-200 rounded-lg shadow-sm px-1 py-0.5 shrink-0 mb-1 ${isMe ? 'order-first' : 'order-last'}`}>
@@ -519,6 +504,38 @@ export function DMMessageBubble({
 
       {ctxMenu && (
         <MessageContextMenu x={ctxMenu.x} y={ctxMenu.y} actions={contextActions} onClose={() => setCtxMenu(null)} />
+      )}
+
+      {editing && (
+        <div className="fixed inset-0 z-[9999] bg-black/40 flex items-center justify-center p-4" onMouseDown={() => setEditing(false)}>
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden" onMouseDown={e => e.stopPropagation()}>
+            <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100">
+              <span className="text-[14px] font-semibold text-gray-800">Edit message</span>
+              <button onClick={() => setEditing(false)} className="text-gray-400 hover:text-gray-600 transition-colors"><X size={18} /></button>
+            </div>
+            <div className="px-6 py-5 bg-gray-50/60">
+              <div className={`flex ${isMe ? 'justify-end' : 'justify-start'}`}>
+                <div className={`max-w-[80%] px-3 py-2 rounded-2xl text-gray-800 ${isMe ? 'bg-[#d4f5d4] rounded-br-sm' : 'bg-white border border-gray-200 shadow-sm rounded-bl-sm'}`}>
+                  <p className="text-[14px] leading-snug whitespace-pre-wrap break-words">{editBody}</p>
+                </div>
+              </div>
+            </div>
+            <div className="px-4 py-3 flex items-center gap-3 border-t border-gray-100">
+              <textarea
+                ref={editRef}
+                value={editBody}
+                onChange={e => setEditBody(e.target.value)}
+                onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); commitEdit(); } if (e.key === 'Escape') setEditing(false); }}
+                rows={1}
+                className="flex-1 px-0 py-1 text-[14px] text-gray-800 border-0 border-b-2 border-green-500 focus:outline-none resize-none bg-transparent"
+              />
+              <button onClick={commitEdit}
+                className="w-9 h-9 bg-green-500 hover:bg-green-600 text-white rounded-full flex items-center justify-center shrink-0 transition-colors shadow-sm">
+                <Check size={16} />
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );

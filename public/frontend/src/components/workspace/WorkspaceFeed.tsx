@@ -106,7 +106,10 @@ function PostCard({ post, canEdit, canPin, onDelete, onUpdate, onPin, workspaceI
           <UserAvatar src={post.author.profile_picture} name={displayName} />
           <div>
             <p className="text-[13px] font-semibold text-gray-900 leading-none">{displayName}</p>
-            <Link to={`/feed/${post.id}`} className="text-[11px] text-gray-400 mt-0.5 hover:underline">{timeAgo(post.created_at)}</Link>
+            <Link
+              to={post.workspace_slug ? `/w/${post.workspace_slug}/post/${post.id}` : `/feed/${post.id}`}
+              className="text-[11px] text-gray-400 mt-0.5 hover:underline"
+            >{timeAgo(post.created_at)}</Link>
           </div>
         </div>
         {(canPin || canEdit) && !editing && (

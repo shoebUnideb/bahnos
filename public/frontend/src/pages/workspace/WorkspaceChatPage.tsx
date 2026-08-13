@@ -725,7 +725,14 @@ export default function WorkspaceChatPage() {
                   <div className="flex-1 min-w-0 text-left">
                     <p className={`text-[13px] truncate ${activeDMUserId === conv.user.id ? 'text-primary-700 font-semibold' : 'text-gray-700 font-medium'}`}>{name}</p>
                     <p className="text-[12px] text-gray-400 truncate">
-                      {conv.last_message?.startsWith('__node_share__:') ? '🎫 Shared a ticket' : conv.last_message?.startsWith('__task_share__:') ? '📋 Shared a task' : conv.last_message}
+                      {(() => {
+                        const m = conv.last_message;
+                        if (!m) return null;
+                        if (m.startsWith('__node_share__:')) return '🎫 Shared a ticket';
+                        if (m.startsWith('__task_share__:')) return '📋 Shared a task';
+                        if (m.startsWith('<')) return m.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim() || '📎 Shared content';
+                        return m;
+                      })()}
                     </p>
                   </div>
                 </button>
