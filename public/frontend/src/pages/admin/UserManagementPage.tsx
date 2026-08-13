@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
+import { AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import {
   UserPlus, MoreHorizontal, ShieldCheck, ShieldOff,
@@ -403,24 +404,28 @@ export default function UserManagementPage() {
       </Card>
 
       {/* Modals */}
-      {showModal && (
-        <CreateMentorModal
-          onClose={() => setShowModal(false)}
-          onCreated={() => { setShowModal(false); refetch(); }}
-        />
-      )}
+      <AnimatePresence>
+        {showModal && (
+          <CreateMentorModal
+            key="create-mentor"
+            onClose={() => setShowModal(false)}
+            onCreated={() => { setShowModal(false); refetch(); }}
+          />
+        )}
 
-      {pending && (
-        <ConfirmDialog
-          title={pending.title}
-          description={pending.description}
-          confirmLabel={pending.confirmLabel}
-          variant={pending.variant}
-          busy={busy}
-          onConfirm={executeAction}
-          onCancel={() => !busy && setPending(null)}
-        />
-      )}
+        {pending && (
+          <ConfirmDialog
+            key="confirm-action"
+            title={pending.title}
+            description={pending.description}
+            confirmLabel={pending.confirmLabel}
+            variant={pending.variant}
+            busy={busy}
+            onConfirm={executeAction}
+            onCancel={() => !busy && setPending(null)}
+          />
+        )}
+      </AnimatePresence>
 
       {/* Toast */}
       {toast && (

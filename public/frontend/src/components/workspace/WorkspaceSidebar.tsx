@@ -9,12 +9,13 @@ import type { WorkspaceResource, Workspace } from '../../types';
 import Avatar from '../ui/Avatar';
 
 const NAV = [
-  { label: 'Home',      path: '',          icon: <Home size={15} />          },
-  { label: 'Resources', path: '/resources', icon: <BookOpen size={15} />     },
-  { label: 'Members',   path: '/members',   icon: <Users size={15} />        },
-  { label: 'Tasks',     path: '/tasks',     icon: <CheckSquare size={15} />  },
-  { label: 'Projects',    path: '/canvas',    icon: <GitBranch size={15} />    },
-  { label: 'Chat',      path: '/chat',      icon: <MessageSquare size={15} /> },
+  { label: 'Home',        path: '',             icon: <Home size={17} />,          ownerOnly: false, anim: 'nav-icon-bounce' },
+  { label: 'Projects',    path: '/canvas',       icon: <GitBranch size={17} />,     ownerOnly: false, anim: 'nav-icon-wiggle' },
+  { label: 'Tasks',       path: '/tasks',        icon: <CheckSquare size={17} />,   ownerOnly: false, anim: 'nav-icon-pop'    },
+  { label: 'Resources',   path: '/resources',    icon: <BookOpen size={17} />,      ownerOnly: false, anim: 'nav-icon-flip'   },
+  { label: 'Chat',        path: '/chat',         icon: <MessageSquare size={17} />, ownerOnly: false, anim: 'nav-icon-shake'  },
+  { label: 'Submissions', path: '/submissions',  icon: <ClipboardList size={17} />, ownerOnly: true,  anim: 'nav-icon-bounce' },
+  { label: 'Members',     path: '/members',      icon: <Users size={17} />,         ownerOnly: false, anim: 'nav-icon-pulse'  },
 ];
 
 function PrivacyIcon({ privacy }: { privacy: string }) {
@@ -201,7 +202,7 @@ export default function WorkspaceSidebar({ width, collapsed = false, onToggle }:
           </Link>
         )}
 
-        {NAV.map(item => {
+        {NAV.filter(item => !item.ownerOnly || isOwner).map(item => {
           const to = item.path ? `${base}${item.path}` : base;
           return collapsed ? (
             <NavLink
@@ -211,11 +212,11 @@ export default function WorkspaceSidebar({ width, collapsed = false, onToggle }:
               className={({ isActive }) =>
                 [
                   'flex items-center justify-center w-9 h-9 rounded-lg transition-colors relative group/tip',
-          isActive ? 'bg-gray-200 text-gray-900' : 'text-gray-600 hover:bg-gray-200 hover:text-gray-900',
+          isActive ? 'bg-primary-100 text-primary-700' : 'text-gray-500 hover:bg-gray-200 hover:text-gray-900',
                 ].join(' ')
               }
             >
-              <span className="shrink-0">{item.icon}</span>
+              <span className={`shrink-0 ${item.anim}`}>{item.icon}</span>
               <Tooltip label={item.label} />
             </NavLink>
           ) : (
@@ -226,45 +227,16 @@ export default function WorkspaceSidebar({ width, collapsed = false, onToggle }:
               className={({ isActive }) =>
                 ['flex items-center gap-2.5 px-2.5 py-1 rounded-md text-[12.5px] font-medium transition-colors',
                   isActive
-                    ? 'bg-gray-100 text-gray-900'
+                    ? 'bg-primary-50 text-primary-700'
                     : 'text-gray-600 hover:bg-gray-200 hover:text-gray-900',
                 ].join(' ')
               }
             >
-              <span className="shrink-0">{item.icon}</span>
+              <span className={`shrink-0 ${item.anim}`}>{item.icon}</span>
               {item.label}
             </NavLink>
           );
         })}
-
-        {isOwner && (
-          collapsed ? (
-            <NavLink
-              to={`${base}/submissions`}
-              className={({ isActive }) =>
-                [
-                  'flex items-center justify-center w-9 h-9 rounded-lg transition-colors relative group/tip',
-          isActive ? 'bg-gray-200 text-gray-900' : 'text-gray-600 hover:bg-gray-200 hover:text-gray-900',
-                ].join(' ')
-              }
-            >
-              <span className="shrink-0"><ClipboardList size={15} /></span>
-              <Tooltip label="Submissions" />
-            </NavLink>
-          ) : (
-            <NavLink
-              to={`${base}/submissions`}
-              className={({ isActive }) =>
-                ['flex items-center gap-2.5 px-2.5 py-1 rounded-md text-[12.5px] font-medium transition-colors',
-          isActive ? 'bg-gray-200 text-gray-900' : 'text-gray-600 hover:bg-gray-200 hover:text-gray-900',
-                ].join(' ')
-              }
-            >
-              <span className="shrink-0"><ClipboardList size={15} /></span>
-              Submissions
-            </NavLink>
-          )
-        )}
       </nav>
 
       {/* Quick Access — hidden when collapsed */}

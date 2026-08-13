@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import { AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, Search, Bell, Menu, User, LogOut } from 'lucide-react';
 import { useNavHistory } from '../../context/NavHistoryContext';
@@ -62,7 +63,7 @@ export default function MobileBottomBar() {
     <>
       {/* Bottom bar */}
       <div
-        className="fixed bottom-0 left-0 right-0 z-50 flex md:hidden items-center gap-1 px-2 h-14 bg-gray-100 border-t border-gray-200"
+        className="fixed bottom-0 left-0 right-0 z-50 flex lg:hidden items-center gap-1 px-2 h-14 bg-gray-100 border-t border-gray-200"
         style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
       >
         {/* Back */}
@@ -151,7 +152,9 @@ export default function MobileBottomBar() {
       <MobileNavDrawer open={drawerOpen} onClose={() => setDrawerOpen(false)} />
 
       {/* Search modal */}
-      {searchOpen && <GlobalSearchModal onClose={() => setSearchOpen(false)} />}
+      <AnimatePresence>
+        {searchOpen && <GlobalSearchModal key="search" onClose={() => setSearchOpen(false)} />}
+      </AnimatePresence>
     </>
   );
 }

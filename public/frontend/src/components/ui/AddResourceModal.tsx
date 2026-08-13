@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { X, Upload, Link, FileText, Layers } from 'lucide-react';
 import { workspacesApi } from '../../api/workspaces';
+import { AnimatedBackdrop, AnimatedDialog } from './AnimatedModal';
 import { ApiError } from '../../api/apiClient';
 import apiClient from '../../api/apiClient';
 import type { WorkspaceResource } from '../../types';
@@ -90,9 +91,9 @@ export default function AddResourceModal({ workspaceId, onClose, onAdded }: Prop
   const inputCls = 'w-full px-3.5 py-2.5 text-[13.5px] border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent placeholder-gray-300 transition bg-white';
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center px-4">
-      <div className="absolute inset-0 bg-black/40" onClick={onClose} />
-      <div className="relative bg-white rounded-xl shadow-xl w-full max-w-md p-6">
+    <>
+      <AnimatedBackdrop onClick={onClose} />
+      <AnimatedDialog className="bg-white rounded-xl shadow-xl w-full max-w-md p-6">
         <div className="flex items-center justify-between mb-5">
           <div>
             <h2 className="text-[16px] font-bold text-gray-900">Add Resource</h2>
@@ -213,7 +214,7 @@ export default function AddResourceModal({ workspaceId, onClose, onAdded }: Prop
             </button>
           </div>
         </form>
-      </div>
-    </div>
+      </AnimatedDialog>
+    </>
   );
 }

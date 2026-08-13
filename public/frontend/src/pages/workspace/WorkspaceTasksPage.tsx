@@ -1,4 +1,6 @@
 import { useState, useMemo } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { listContainerVariants, listItemVariants, tableRowVariants } from '../../lib/motionVariants';
 import { Link } from 'react-router-dom';
 import {
   Plus,
@@ -12,12 +14,13 @@ import { useApiList } from '../../hooks/useApi';
 import { workspacesApi } from '../../api/workspaces';
 import type { WorkspaceTask, WorkspaceTaskType, WorkspaceTaskSection } from '../../types';
 import CreateTaskModal from '../../components/ui/CreateTaskModal';
+import { ShareTaskModal } from './tasks/ShareTaskModal';
 
 import { ConfirmDialog }        from './tasks/ConfirmDialog';
 import { BoardCard }            from './tasks/BoardCard';
 import { MentorStatsStrip, StudentStatsStrip } from './tasks/TaskStatsStrip';
 import { TableHeader, MentorTableRow, StudentTableRow, SectionGroup } from './tasks/TaskRows';
-import { TaskOverviewPanel, UpcomingDeadlinesPanel, RecentActivityPanel, QuickActionsPanel } from './tasks/TaskSidebarPanels';
+import { TaskOverviewPanel, UpcomingDeadlinesPanel } from './tasks/TaskSidebarPanels';
 
 const PAGE_SIZE = 10;
 
@@ -36,6 +39,7 @@ export default function WorkspaceTasksPage() {
   const [collapsedSections, setCollapsedSections] = useState<Set<number>>(new Set());
 
   const [editTask,       setEditTask]       = useState<WorkspaceTask | null>(null);
+  const [shareTask,      setShareTask]      = useState<WorkspaceTask | null>(null);
   const [confirmAction,  setConfirmAction]  = useState<{
     type: 'archive' | 'unarchive' | 'publish' | 'delete';
     task: WorkspaceTask;
@@ -238,9 +242,18 @@ export default function WorkspaceTasksPage() {
           )}
 
           {view === 'board' && filtered.length > 0 && (
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-              {paginated.map(task => <BoardCard key={task.id} task={task} slug={workspace.slug} isOwner={isOwner || isMentor} />)}
-            </div>
+            <motion.div
+              className="grid grid-cols-2 sm:grid-cols-3 gap-3"
+              variants={listContainerVariants}
+              initial="initial"
+              animate="animate"
+            >
+              {paginated.map(task => (
+                <motion.div key={task.id} variants={listItemVariants}>
+                  <BoardCard task={task} slug={workspace.slug} isOwner={isOwner || isMentor} />
+                </motion.div>
+              ))}
+            </motion.div>
           )}
 
           {view === 'list' && filtered.length > 0 && (
@@ -262,21 +275,31 @@ export default function WorkspaceTasksPage() {
                     onTaskPublish={t => setConfirmAction({ type: 'publish', task: t })}
                     onTaskArchive={t => setConfirmAction({ type: t.status === 'archived' ? 'unarchive' : 'archive', task: t })}
                     onTaskDelete={t => setConfirmAction({ type: 'delete', task: t })}
+                    onTaskShare={setShareTask}
                     canEditTask={t => isOwner || t.created_by?.id === user?.id}
                   />
                 ))
               ) : (
-                paginated.map((task, i) =>
-                  (isOwner || isMentor)
-                    ? <MentorTableRow key={task.id} task={task} slug={workspace.slug} index={i + 1}
-                        onEdit={() => setEditTask(task)}
-                        onPublish={() => setConfirmAction({ type: 'publish', task })}
-                        onArchive={() => setConfirmAction({ type: task.status === 'archived' ? 'unarchive' : 'archive', task })}
-                        onDelete={() => setConfirmAction({ type: 'delete', task })}
-                        canEdit={isOwner || task.created_by?.id === user?.id}
-                      />
-                    : <StudentTableRow key={task.id} task={task} slug={workspace.slug} index={i + 1} />
-                )
+                <motion.div
+                  variants={listContainerVariants}
+                  initial="initial"
+                  animate="animate"
+                >
+                  {paginated.map((task, i) => (
+                    <motion.div key={task.id} variants={tableRowVariants}>
+                      {(isOwner || isMentor)
+                        ? <MentorTableRow task={task} slug={workspace.slug} index={i + 1}
+                            onEdit={() => setEditTask(task)}
+                            onPublish={() => setConfirmAction({ type: 'publish', task })}
+                            onArchive={() => setConfirmAction({ type: task.status === 'archived' ? 'unarchive' : 'archive', task })}
+                            onDelete={() => setConfirmAction({ type: 'delete', task })}
+                            onShare={() => setShareTask(task)}
+                            canEdit={isOwner || task.created_by?.id === user?.id}
+                          />
+                        : <StudentTableRow task={task} slug={workspace.slug} index={i + 1} />}
+                    </motion.div>
+                  ))}
+                </motion.div>
               )}
             </div>
             </div>
@@ -321,8 +344,6 @@ export default function WorkspaceTasksPage() {
           <div className="hidden lg:block w-72 shrink-0 space-y-4">
             <TaskOverviewPanel tasks={tasks} isOwner={isOwner || isMentor} />
             <UpcomingDeadlinesPanel tasks={tasks} slug={workspace.slug} />
-            <RecentActivityPanel tasks={tasks} slug={workspace.slug} />
-            {isOwner && <QuickActionsPanel tasks={tasks} onCreateTask={() => setCreateOpen(true)} />}
           </div>
         )}
       </div>
@@ -348,35 +369,38 @@ export default function WorkspaceTasksPage() {
         />
       )}
 
-      {confirmAction && (
-        <ConfirmDialog
-          title={
-            confirmAction.type === 'delete'    ? 'Delete task?' :
-            confirmAction.type === 'archive'   ? 'Archive task?' :
-            confirmAction.type === 'unarchive' ? 'Unarchive task?' :
-            'Publish task?'
-          }
-          message={
-            confirmAction.type === 'delete'
-              ? `"${confirmAction.task.title}" and all its submissions will be permanently deleted. This cannot be undone.`
-              : confirmAction.type === 'archive'
-              ? `"${confirmAction.task.title}" will be archived and hidden from students.`
-              : confirmAction.type === 'unarchive'
-              ? `"${confirmAction.task.title}" will be moved back to draft.`
-              : `"${confirmAction.task.title}" will be published and assigned to all workspace members.`
-          }
-          confirmLabel={
-            confirmAction.type === 'delete'    ? 'Delete' :
-            confirmAction.type === 'archive'   ? 'Archive' :
-            confirmAction.type === 'unarchive' ? 'Unarchive' :
-            'Publish'
-          }
-          variant={confirmAction.type === 'delete' ? 'danger' : 'warning'}
-          loading={actionLoading}
-          onConfirm={handleConfirm}
-          onCancel={() => { setConfirmAction(null); setActionError(''); }}
-        />
-      )}
+      <AnimatePresence>
+        {confirmAction && (
+          <ConfirmDialog
+            key="confirm-action"
+            title={
+              confirmAction.type === 'delete'    ? 'Delete task?' :
+              confirmAction.type === 'archive'   ? 'Archive task?' :
+              confirmAction.type === 'unarchive' ? 'Unarchive task?' :
+              'Publish task?'
+            }
+            message={
+              confirmAction.type === 'delete'
+                ? `"${confirmAction.task.title}" and all its submissions will be permanently deleted. This cannot be undone.`
+                : confirmAction.type === 'archive'
+                ? `"${confirmAction.task.title}" will be archived and hidden from students.`
+                : confirmAction.type === 'unarchive'
+                ? `"${confirmAction.task.title}" will be moved back to draft.`
+                : `"${confirmAction.task.title}" will be published and assigned to all workspace members.`
+            }
+            confirmLabel={
+              confirmAction.type === 'delete'    ? 'Delete' :
+              confirmAction.type === 'archive'   ? 'Archive' :
+              confirmAction.type === 'unarchive' ? 'Unarchive' :
+              'Publish'
+            }
+            variant={confirmAction.type === 'delete' ? 'danger' : 'warning'}
+            loading={actionLoading}
+            onConfirm={handleConfirm}
+            onCancel={() => { setConfirmAction(null); setActionError(''); }}
+          />
+        )}
+      </AnimatePresence>
 
       {actionError && (
         <div className="fixed bottom-4 right-4 z-[80] bg-red-50 border border-red-200 text-red-700 text-[12.5px] font-medium px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2">
@@ -384,6 +408,16 @@ export default function WorkspaceTasksPage() {
           {actionError}
           <button onClick={() => setActionError('')} className="ml-1 text-red-400 hover:text-red-600"><X size={12} /></button>
         </div>
+      )}
+
+      {shareTask && workspace && (
+        <ShareTaskModal
+          task={shareTask}
+          workspaceId={workspace.id}
+          workspaceSlug={workspace.slug}
+          workspaceName={workspace.name}
+          onClose={() => setShareTask(null)}
+        />
       )}
       </>)}
     </div>

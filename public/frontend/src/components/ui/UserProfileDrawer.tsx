@@ -2,6 +2,7 @@ import { X, Linkedin, GraduationCap, MessageSquare, UserX, UserMinus, ShieldOff,
 import { useNavigate } from 'react-router-dom';
 import type { MarketplaceUser } from '../../types';
 import Avatar from './Avatar';
+import { AnimatedBackdrop, AnimatedDialog } from './AnimatedModal';
 
 interface Props {
   user: MarketplaceUser;
@@ -57,13 +58,10 @@ export default function UserProfileDrawer({
 
   return (
     <>
-      {/* Backdrop */}
-      <div className="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm" onClick={onClose} />
-
-      {/* Dialog */}
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-6 pointer-events-none">
+      <AnimatedBackdrop onClick={onClose} />
+      <AnimatedDialog className="w-[80vw] max-w-[860px] bg-white rounded-2xl shadow-2xl border border-[#e0e0e0] flex flex-col overflow-hidden" style={{ maxHeight: '80vh' }}>
         <div
-          className="pointer-events-auto w-[80vw] max-w-[860px] bg-white rounded-2xl shadow-2xl border border-[#e0e0e0] flex flex-col overflow-hidden"
+          className="flex flex-col overflow-hidden"
           style={{ maxHeight: '80vh' }}
           onClick={e => e.stopPropagation()}
         >
@@ -209,7 +207,7 @@ export default function UserProfileDrawer({
             </div>
           </div>
         </div>
-      </div>
+      </AnimatedDialog>
     </>
   );
 }

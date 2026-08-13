@@ -1,11 +1,14 @@
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { composerExpandTransition } from '../../lib/motionVariants';
 import { Link } from 'react-router-dom';
-import { Pencil, Trash2, Send, ImagePlus, X, ArrowUpDown, Pin, ChevronDown, ChevronUp, Share2, Check } from 'lucide-react';
+import { Pencil, Trash2, Send, ImagePlus, X, ArrowUpDown, Pin, ChevronDown, ChevronUp, Share2 } from 'lucide-react';
 import { workspacesApi } from '../../api/workspaces';
 import RichTextEditor from '../ui/RichTextEditor';
 import { useWorkspace } from '../../context/WorkspaceContext';
 import { useAuth } from '../../context/AuthContext';
 import { ConfirmDialog } from '../../pages/workspace/tasks/ConfirmDialog';
+import SharePostModal from '../feed/SharePostModal';
 import type { FeedPost } from '../../types';
 
 function timeAgo(iso: string): string {
@@ -58,7 +61,7 @@ function PostCard({ post, canEdit, canPin, onDelete, onUpdate, onPin, workspaceI
   const [removeImage, setRemoveImage] = useState(false);
   const [saving, setSaving] = useState(false);
   const [expanded, setExpanded] = useState(false);
-  const [copied, setCopied] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
   const editImgRef = useRef<HTMLInputElement>(null);
 
   const plainText = post.body.replace(/<[^>]*>/g, '').trim();
@@ -222,12 +225,15 @@ function PostCard({ post, canEdit, canPin, onDelete, onUpdate, onPin, workspaceI
 
           <div className="flex justify-end mt-2">
             <button
-              onClick={() => { navigator.clipboard.writeText(`${window.location.origin}/feed/${post.id}`); setCopied(true); setTimeout(() => setCopied(false), 2000); }}
+              onClick={() => setShareOpen(true)}
               className="flex items-center gap-1 px-2 py-1 rounded-lg text-[11.5px] text-gray-400 hover:bg-gray-100 transition-colors"
             >
-              {copied ? <><Check size={11} className="text-green-500" /> Copied!</> : <><Share2 size={11} /> Share</>}
+              <Share2 size={11} /> Share
             </button>
           </div>
+          {shareOpen && (
+            <SharePostModal post={post} workspaceId={workspaceId} onClose={() => setShareOpen(false)} />
+          )}
         </div>
       )}
     </div>
@@ -321,19 +327,37 @@ export default function WorkspaceFeed({ workspaceId, children, onPostsChange }: 
     <div className="space-y-4">
       {/* Compose box — coordinator and mentors */}
       {canWrite && (
-        <div className="bg-white rounded-xl border border-[#e0e0e0]">
+        <div className="bg-white rounded-xl border border-[#e0e0e0] overflow-hidden">
           {/* Collapsed trigger */}
-          {!composerOpen ? (
-            <button
-              onClick={() => setComposerOpen(true)}
-              className="w-full flex items-center gap-3 px-4 py-3 hover:bg-gray-50 transition-colors rounded-xl text-left group"
-            >
-              <UserAvatar src={user?.profile_picture} name={user ? `${user.first_name ?? ''} ${user.last_name ?? ''}`.trim() || user.username : ''} />
-              <span className="flex-1 text-[13px] font-semibold text-gray-500 group-hover:text-gray-700 transition-colors">Share an update with your workspace…</span>
-              <ChevronDown size={15} className="shrink-0 text-gray-400 group-hover:text-gray-600 transition-colors" />
-            </button>
-          ) : (
-            <div className="p-4">
+          <AnimatePresence mode="wait" initial={false}>
+            {!composerOpen ? (
+              <motion.div
+                key="collapsed"
+                initial={{ height: 0, opacity: 0 }}
+                animate={{ height: 'auto', opacity: 1 }}
+                exit={{ height: 0, opacity: 0 }}
+                transition={composerExpandTransition}
+                style={{ overflow: 'hidden' }}
+              >
+                <button
+                  onClick={() => setComposerOpen(true)}
+                  className="w-full flex items-center gap-3 px-4 py-3 hover:bg-gray-50 transition-colors rounded-xl text-left group"
+                >
+                  <UserAvatar src={user?.profile_picture} name={user ? `${user.first_name ?? ''} ${user.last_name ?? ''}`.trim() || user.username : ''} />
+                  <span className="flex-1 text-[13px] font-semibold text-gray-500 group-hover:text-gray-700 transition-colors">Share an update with your workspace…</span>
+                  <ChevronDown size={15} className="shrink-0 text-gray-400 group-hover:text-gray-600 transition-colors" />
+                </button>
+              </motion.div>
+            ) : (
+              <motion.div
+                key="expanded"
+                initial={{ height: 0, opacity: 0 }}
+                animate={{ height: 'auto', opacity: 1 }}
+                exit={{ height: 0, opacity: 0 }}
+                transition={composerExpandTransition}
+                style={{ overflow: 'hidden' }}
+              >
+                <div className="p-4">
               <div className="flex items-center justify-between gap-3 mb-3">
                 <div className="flex items-center gap-3">
                   <UserAvatar src={user?.profile_picture} name={user ? `${user.first_name ?? ''} ${user.last_name ?? ''}`.trim() || user.username : ''} />
@@ -389,7 +413,9 @@ export default function WorkspaceFeed({ workspaceId, children, onPostsChange }: 
                 </button>
               </div>
             </div>
-          )}
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
       )}
 
@@ -446,17 +472,20 @@ export default function WorkspaceFeed({ workspaceId, children, onPostsChange }: 
         ))
       )}
 
-      {confirmDeletePostId !== null && (
-        <ConfirmDialog
-          title="Delete post?"
-          message="This post will be permanently deleted and cannot be recovered."
-          confirmLabel="Delete"
-          variant="danger"
-          loading={deletingPost}
-          onConfirm={() => handleDelete(confirmDeletePostId)}
-          onCancel={() => setConfirmDeletePostId(null)}
-        />
-      )}
+      <AnimatePresence>
+        {confirmDeletePostId !== null && (
+          <ConfirmDialog
+            key="confirm-delete"
+            title="Delete post?"
+            message="This post will be permanently deleted and cannot be recovered."
+            confirmLabel="Delete"
+            variant="danger"
+            loading={deletingPost}
+            onConfirm={() => handleDelete(confirmDeletePostId)}
+            onCancel={() => setConfirmDeletePostId(null)}
+          />
+        )}
+      </AnimatePresence>
     </div>
   );
 }

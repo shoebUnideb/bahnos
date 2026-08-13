@@ -144,7 +144,7 @@ function OverviewSection({
   return (
     <div className="space-y-5">
       {/* KPI row */}
-      <div className="grid grid-cols-2 xl:grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3">
         <KpiCard label="Students" value={summary.total_students} icon={<Users size={16} />} />
         <KpiCard label="Published tasks" value={summary.total_tasks} icon={<BarChart2 size={16} />} />
         <KpiCard label="Completion rate" value={`${summary.overall_completion_pct}%`} icon={<CheckCircle size={16} />} />

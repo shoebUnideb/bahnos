@@ -20,11 +20,11 @@ const MAIN_NAV: Record<Role, { label: string; to: string; icon: React.ReactNode 
     { label: 'Workspaces', to: '/workspaces',        icon: <LayoutGrid size={16} /> },
   ],
   mentor: [
-    { label: 'Dashboard',  to: '/mentor/dashboard', icon: <LayoutDashboard size={16} /> },
     { label: 'Feed',       to: '/feed',             icon: <Newspaper size={16} /> },
-    { label: 'Workspaces', to: '/workspaces',       icon: <LayoutGrid size={16} /> },
+    { label: 'Dashboard',  to: '/mentor/dashboard', icon: <LayoutDashboard size={16} /> },
     { label: 'Messages',   to: '/mentor/messages',  icon: <MessageSquare size={16} /> },
     { label: 'Directory',  to: '/marketplace',      icon: <Store size={16} /> },
+    { label: 'Workspaces', to: '/workspaces',       icon: <LayoutGrid size={16} /> },
   ],
   superadmin: [
     { label: 'Dashboard',  to: '/admin/dashboard', icon: <LayoutDashboard size={16} /> },
@@ -86,7 +86,7 @@ export default function MobileNavDrawer({ open, onClose }: { open: boolean; onCl
   };
 
   return (
-    <div className={['fixed inset-0 z-[60] md:hidden', open ? 'pointer-events-auto' : 'pointer-events-none'].join(' ')}>
+    <div className={['fixed inset-0 z-[60] lg:hidden', open ? 'pointer-events-auto' : 'pointer-events-none'].join(' ')}>
       {/* Backdrop */}
       <div
         className={['absolute inset-0 bg-black/50 transition-opacity duration-200', open ? 'opacity-100' : 'opacity-0'].join(' ')}

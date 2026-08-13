@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { X, Send } from 'lucide-react';
 import { messagesApi } from '../../api/messages';
+import { AnimatedBackdrop, AnimatedDialog } from './AnimatedModal';
 import { ApiError } from '../../api/apiClient';
 import apiClient from '../../api/apiClient';
 import type { MarketplaceUser } from '../../types';
@@ -45,9 +46,9 @@ export default function IntroMessageModal({ user, onClose, onSent }: Props) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center px-4">
-      <div className="absolute inset-0 bg-black/40" onClick={onClose} />
-      <div className="relative bg-white rounded-xl shadow-xl w-full max-w-md p-6">
+    <>
+      <AnimatedBackdrop onClick={onClose} />
+      <AnimatedDialog className="bg-white rounded-xl shadow-xl w-full max-w-md p-6">
         {/* Header */}
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-3">
@@ -94,7 +95,7 @@ export default function IntroMessageModal({ user, onClose, onSent }: Props) {
             </button>
           </div>
         </form>
-      </div>
-    </div>
+      </AnimatedDialog>
+    </>
   );
 }

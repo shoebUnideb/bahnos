@@ -506,12 +506,14 @@ export function CanvasFileBrowser({ workspaceId, onSelectCanvas, canEdit, canDel
         </span>
         <span className="text-[10.5px] text-gray-400 mt-0.5">{item.subtitle}</span>
         {canEdit && (
-          <button
+          <div
+            role="button"
+            tabIndex={-1}
             onClick={e => { e.stopPropagation(); openMenu(e, item.menuTarget); }}
             className="absolute top-1 right-1 opacity-0 group-hover:opacity-100 p-1 rounded-lg hover:bg-gray-200 text-gray-400 transition-opacity"
           >
             <MoreHorizontal size={12} />
-          </button>
+          </div>
         )}
         {item.isRestricted && (
           <div className="absolute top-1 left-1">
@@ -542,12 +544,14 @@ export function CanvasFileBrowser({ workspaceId, onSelectCanvas, canEdit, canDel
         <span className="flex-1 text-[13px] font-medium text-gray-800 truncate">{item.name}</span>
         <span className="text-[11.5px] text-gray-400 mr-2 opacity-0 group-hover:opacity-100 transition-opacity">{item.subtitle}</span>
         {canEdit && (
-          <button
+          <div
+            role="button"
+            tabIndex={-1}
             onClick={e => { e.stopPropagation(); openMenu(e, item.menuTarget); }}
             className="opacity-0 group-hover:opacity-100 p-1.5 rounded-lg hover:bg-gray-200 text-gray-400 transition-opacity shrink-0"
           >
             <MoreHorizontal size={13} />
-          </button>
+          </div>
         )}
       </button>
     );

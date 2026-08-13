@@ -1031,7 +1031,7 @@ def workspace_resource_delete(request, pk, rid):
 
 from .models import (
     WorkspaceTask, WorkspaceTaskDeliverable, WorkspaceTaskSubmission,
-    WorkspaceTaskDeliverableCheck, WorkspaceTaskComment, WorkspaceTaskDocument,
+    WorkspaceTaskDeliverableCheck, WorkspaceTaskComment, WorkspaceTaskCommentReaction, WorkspaceTaskDocument,
     WorkspaceTaskPrerequisite, WorkspaceTaskMentorNote, WorkspaceTaskStatusEvent,
     WorkspaceTaskSection, WorkspaceTaskRubricCriteria, WorkspaceTaskRubricScore,
     WorkspaceTaskPeerReview, WorkspaceTaskPeerReviewScore,
@@ -1889,12 +1889,92 @@ def ws_task_submission_comments(request, pk, tid, sid):
     if not text:
         return Response({'detail': 'text is required.'}, status=status.HTTP_400_BAD_REQUEST)
 
-    comment = WorkspaceTaskComment.objects.create(submission=submission, author=request.user, text=text)
+    parent_id = request.data.get('parent_id')
+    parent = None
+    if parent_id:
+        parent = get_object_or_404(WorkspaceTaskComment, pk=parent_id, submission=submission)
+
+    comment = WorkspaceTaskComment.objects.create(
+        submission=submission, author=request.user, text=text, parent=parent
+    )
 
     # Feature 19: fire @mention notifications
     _process_task_mentions(text, request.user, workspace, f'/w/{workspace.slug}/tasks/{task.id}')
 
     return Response(WorkspaceTaskCommentSerializer(comment, context={'request': request}).data, status=status.HTTP_201_CREATED)
+
+
+@api_view(['PATCH', 'DELETE'])
+@permission_classes([IsAuthenticated])
+def ws_task_submission_comment_detail(request, pk, tid, sid, cid):
+    workspace  = get_object_or_404(Workspace, pk=pk, is_active=True)
+    is_mentor, sp = _ws_task_guard(workspace, request.user)
+    if is_mentor is None:
+        return Response({'detail': 'Access denied.'}, status=status.HTTP_403_FORBIDDEN)
+
+    task       = get_object_or_404(WorkspaceTask, pk=tid, workspace=workspace)
+    submission = get_object_or_404(WorkspaceTaskSubmission, pk=sid, task=task)
+    comment    = get_object_or_404(WorkspaceTaskComment, pk=cid, submission=submission)
+
+    is_author  = comment.author == request.user
+
+    if request.method == 'PATCH':
+        if 'text' in request.data:
+            if not is_author:
+                return Response({'detail': 'Only the author can edit text.'}, status=status.HTTP_403_FORBIDDEN)
+            text = request.data['text'].strip()
+            if not text:
+                return Response({'detail': 'text cannot be empty.'}, status=status.HTTP_400_BAD_REQUEST)
+            comment.text = text
+            comment.is_edited = True
+            comment.save(update_fields=['text', 'is_edited', 'updated_at'])
+
+        if 'is_pinned' in request.data or 'is_resolved' in request.data:
+            if not is_mentor:
+                return Response({'detail': 'Only mentors can pin or resolve.'}, status=status.HTTP_403_FORBIDDEN)
+            if 'is_pinned' in request.data:
+                comment.is_pinned = bool(request.data['is_pinned'])
+            if 'is_resolved' in request.data:
+                comment.is_resolved = bool(request.data['is_resolved'])
+            comment.save(update_fields=['is_pinned', 'is_resolved'])
+
+        return Response(WorkspaceTaskCommentSerializer(comment, context={'request': request}).data)
+
+    if request.method == 'DELETE':
+        from django.utils import timezone
+        age = (timezone.now() - comment.created_at).total_seconds()
+        if is_author and age <= 300:
+            comment.delete()
+            return Response(status=status.HTTP_204_NO_CONTENT)
+        if is_mentor or is_author:
+            comment.delete()
+            return Response(status=status.HTTP_204_NO_CONTENT)
+        return Response({'detail': 'Cannot delete this comment.'}, status=status.HTTP_403_FORBIDDEN)
+
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def ws_task_submission_comment_reactions(request, pk, tid, sid, cid):
+    workspace  = get_object_or_404(Workspace, pk=pk, is_active=True)
+    is_mentor, sp = _ws_task_guard(workspace, request.user)
+    if is_mentor is None:
+        return Response({'detail': 'Access denied.'}, status=status.HTTP_403_FORBIDDEN)
+
+    task       = get_object_or_404(WorkspaceTask, pk=tid, workspace=workspace)
+    submission = get_object_or_404(WorkspaceTaskSubmission, pk=sid, task=task)
+    comment    = get_object_or_404(WorkspaceTaskComment, pk=cid, submission=submission)
+
+    emoji = request.data.get('emoji', '').strip()
+    if not emoji:
+        return Response({'detail': 'emoji is required.'}, status=status.HTTP_400_BAD_REQUEST)
+
+    reaction, created = WorkspaceTaskCommentReaction.objects.get_or_create(
+        comment=comment, user=request.user, emoji=emoji
+    )
+    if not created:
+        reaction.delete()
+
+    return Response(WorkspaceTaskCommentSerializer(comment, context={'request': request}).data)
 
 
 @api_view(['POST'])
@@ -2981,7 +3061,22 @@ def feed_list(request):
 @parser_classes([MultiPartParser, FormParser, JSONParser])
 def feed_detail(request, pk):
     user = request.user
-    post = get_object_or_404(Post, pk=pk)
+    post = get_object_or_404(
+        Post.objects.select_related('workspace'),
+        pk=pk,
+    )
+
+    if post.workspace_id is not None and user.role != 'superadmin':
+        if not _is_workspace_member(post.workspace, user):
+            ws = post.workspace
+            return Response({
+                'detail': 'workspace_access_required',
+                'workspace_id': ws.id,
+                'workspace_name': ws.name,
+                'workspace_privacy': ws.privacy,
+                'workspace_slug': ws.slug,
+                'workspace_auto_accept': ws.auto_accept,
+            }, status=status.HTTP_403_FORBIDDEN)
 
     if request.method == 'GET':
         data = _serialize_post(post, user)
@@ -3016,6 +3111,8 @@ def feed_detail(request, pk):
 @permission_classes([IsAuthenticated])
 def post_react(request, pk):
     post = get_object_or_404(Post, pk=pk)
+    if post.workspace and not _is_workspace_member(post.workspace, request.user):
+        return Response({'detail': 'Not found.'}, status=status.HTTP_404_NOT_FOUND)
     if not post.allow_reactions:
         return Response({'detail': 'Reactions are disabled for this post.'}, status=status.HTTP_403_FORBIDDEN)
     user = request.user
@@ -3039,6 +3136,9 @@ def post_comments_list(request, pk):
     post = get_object_or_404(Post, pk=pk)
     user = request.user
 
+    if post.workspace and not _is_workspace_member(post.workspace, user):
+        return Response({'detail': 'Not found.'}, status=status.HTTP_404_NOT_FOUND)
+
     if request.method == 'GET':
         comments = post.comments.select_related('author')
         return Response([_serialize_comment(c) for c in comments])
@@ -3058,6 +3158,8 @@ def post_comments_list(request, pk):
 @permission_classes([IsAuthenticated])
 def post_comment_detail(request, pk, cid):
     comment = get_object_or_404(PostComment, pk=cid, post_id=pk)
+    if comment.post.workspace and not _is_workspace_member(comment.post.workspace, request.user):
+        return Response({'detail': 'Not found.'}, status=status.HTTP_404_NOT_FOUND)
     if request.user != comment.author and request.user.role != 'superadmin':
         return Response({'detail': 'Forbidden.'}, status=status.HTTP_403_FORBIDDEN)
     comment.delete()

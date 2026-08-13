@@ -62,7 +62,7 @@ interface Props {
   nodes: WorkspaceNode[];
   canCreate: boolean;
   canManage: boolean;
-  onNodeClick: (node: WorkspaceNode) => void;
+  onNodeClick: (node: WorkspaceNode, originRect?: DOMRect | null) => void;
   onNodeMoved: (nodeId: number, x: number, y: number) => void;
   onPaneDoubleClick: (position: { x: number; y: number }) => void;
   onCreateAtPos: (position: { x: number; y: number }, type: NodeType) => void;
@@ -205,9 +205,12 @@ function CanvasInner({ nodes, canCreate, canManage, onNodeClick, onNodeMoved, on
     onNodeMoved(Number(rfNode.id), rfNode.position.x, rfNode.position.y);
   }, [onNodeMoved]);
 
-  const handleNodeClick = useCallback((_: React.MouseEvent, rfNode: Node) => {
+  const handleNodeClick = useCallback((e: React.MouseEvent, rfNode: Node) => {
+    let el = e.target as HTMLElement | null;
+    while (el && !el.classList.contains('react-flow__node')) el = el.parentElement;
+    const rect = el ? el.getBoundingClientRect() : null;
     const node = nodes.find(n => String(n.id) === rfNode.id);
-    if (node) onNodeClick(node);
+    if (node) onNodeClick(node, rect);
   }, [nodes, onNodeClick]);
 
   const handlePaneDblClick = useCallback((e: React.MouseEvent) => {

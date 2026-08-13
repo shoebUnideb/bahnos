@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import { AnimatePresence } from 'framer-motion';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import {
   Bell, ChevronDown, ChevronLeft, ChevronRight, LogOut, User, Search,
@@ -176,19 +177,19 @@ export default function Topbar() {
 
   return (
     <>
-      <header className="fixed top-0 left-0 right-0 z-30 h-10 bg-gray-100 border-b border-gray-200 hidden md:flex items-center px-2 md:px-4">
+      <header className="fixed top-0 left-0 right-0 z-30 h-10 bg-gray-100 border-b border-gray-200 hidden lg:flex items-center px-2 lg:px-4">
 
         {/* ── MOBILE: Hamburger ─────────────────────────── */}
         <button
           onClick={() => setDrawerOpen(true)}
-          className="md:hidden p-1.5 rounded-md text-gray-600 hover:bg-gray-200 hover:text-gray-900 transition-colors shrink-0 mr-0.5"
+          className="lg:hidden p-1.5 rounded-md text-gray-600 hover:bg-gray-200 hover:text-gray-900 transition-colors shrink-0 mr-0.5"
           aria-label="Open navigation"
         >
           <Menu size={17} />
         </button>
 
         {/* ── DESKTOP: Brand ────────────────────────────── */}
-        <div className="hidden md:flex items-center shrink-0 self-stretch py-1">
+        <div className="hidden lg:flex items-center shrink-0 self-stretch py-1">
           <Link to={homeRoute} className="flex items-center gap-2 self-stretch">
             <div className="h-full flex items-center px-1">
               <img src="/gile.png" alt="GILE Foundation" className="h-full w-auto" />
@@ -199,7 +200,7 @@ export default function Topbar() {
 
         {/* ── CENTER: Nav arrows + Search ───────────────── */}
         {/* Mobile: flex-1 in flow | Desktop: absolute center */}
-        <div className="flex-1 md:flex-none md:absolute md:left-1/2 md:-translate-x-1/2 pointer-events-none flex items-center gap-1 mx-1 md:mx-0">
+        <div className="flex-1 lg:flex-none lg:absolute lg:left-1/2 lg:-translate-x-1/2 pointer-events-none flex items-center gap-1 mx-1 lg:mx-0">
           <button
             onClick={goBack}
             disabled={!canGoBack}
@@ -235,10 +236,10 @@ export default function Topbar() {
         </div>
 
         {/* ── RIGHT: Controls ───────────────────────────── */}
-        <div className="flex items-center gap-0.5 shrink-0 md:ml-auto">
+        <div className="flex items-center gap-0.5 shrink-0 lg:ml-auto">
 
           {/* AppSwitcher — desktop only */}
-          <div className="hidden md:block">
+          <div className="hidden lg:block">
             <AppSwitcher variant="light" />
           </div>
 
@@ -355,7 +356,7 @@ export default function Topbar() {
                   {initials}
                 </div>
               )}
-              <ChevronDown size={11} className="hidden md:block text-gray-400" />
+              <ChevronDown size={11} className="hidden lg:block text-gray-400" />
             </button>
 
             {dropdownOpen && (
@@ -395,7 +396,9 @@ export default function Topbar() {
 
       {drawerOpen && <MobileNavDrawer onClose={() => setDrawerOpen(false)} />}
 
-      {searchOpen && <GlobalSearchModal onClose={() => setSearchOpen(false)} />}
+      <AnimatePresence>
+        {searchOpen && <GlobalSearchModal key="search" onClose={() => setSearchOpen(false)} />}
+      </AnimatePresence>
 
       {logoutConfirm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">

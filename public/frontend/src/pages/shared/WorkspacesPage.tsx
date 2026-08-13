@@ -1,4 +1,6 @@
 import { useState, useMemo, useRef, useEffect } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { listContainerVariants, listItemVariants } from '../../lib/motionVariants';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -727,17 +729,16 @@ export default function WorkspacesPage() {
     <div className="space-y-5">
 
       {/* ── Header ──────────────────────────────────────────────────────── */}
-      <div className="flex items-start justify-between">
-        <div />
-        {user?.role === 'mentor' && (
+      {user?.role === 'mentor' && (
+        <div className="flex items-start">
           <button
             onClick={() => setShowCreate(true)}
             className="px-4 py-2.5 bg-primary-600 hover:bg-primary-700 text-white text-[13px] font-semibold rounded-lg shadow-sm transition-colors"
           >
             Create workspace
           </button>
-        )}
-      </div>
+        </div>
+      )}
 
       {/* ── Main 2-col layout ───────────────────────────────────────────── */}
       <div className="flex gap-5 items-start">
@@ -834,9 +835,15 @@ export default function WorkspacesPage() {
             )}
 
             {viewMode === 'grid' ? (
-              <div className="flex gap-3 overflow-x-auto pb-2" style={{ scrollbarWidth: 'none' }}>
+              <motion.div
+                className="flex gap-3 overflow-x-auto pb-2"
+                style={{ scrollbarWidth: 'none' }}
+                variants={listContainerVariants}
+                initial="initial"
+                animate="animate"
+              >
                 {tabWs.map(ws => (
-                  <div key={ws.id} className="relative flex-shrink-0">
+                  <motion.div key={ws.id} className="relative flex-shrink-0" variants={listItemVariants}>
                     <RowCard
                       ws={ws}
                       onOpen={() => navigate(workspacePath(ws))}
@@ -849,7 +856,7 @@ export default function WorkspacesPage() {
                         Mentor
                       </div>
                     )}
-                  </div>
+                  </motion.div>
                 ))}
                 {user?.role === 'mentor' && tab === 'discover' && (
                   <button
@@ -872,17 +879,24 @@ export default function WorkspacesPage() {
                      'No workspaces to discover right now.'}
                   </p>
                 )}
-              </div>
+              </motion.div>
             ) : (
-              <div className="space-y-2">
+              <motion.div
+                className="space-y-2"
+                variants={listContainerVariants}
+                initial="initial"
+                animate="animate"
+              >
                 {tabWs.map(ws => (
-                  <ListRow
-                    key={ws.id} ws={ws}
-                    onOpen={() => navigate(workspacePath(ws))}
-                    onJoin={handleJoin} onDelete={handleDelete} onLeave={handleLeave}
+                  <motion.div key={ws.id} variants={listItemVariants}>
+                    <ListRow
+                      ws={ws}
+                      onOpen={() => navigate(workspacePath(ws))}
+                      onJoin={handleJoin} onDelete={handleDelete} onLeave={handleLeave}
                     onAcceptInvite={handleAcceptInvite} onDeclineInvite={handleDeclineInvite}
                     joiningId={joiningId} acceptingId={acceptingId} decliningId={decliningId}
                   />
+                  </motion.div>
                 ))}
                 {user?.role === 'mentor' && tab === 'discover' && (
                   <button
@@ -899,7 +913,7 @@ export default function WorkspacesPage() {
                      'No workspaces to discover right now.'}
                   </p>
                 )}
-              </div>
+              </motion.div>
             )}
           </div>
 
@@ -922,12 +936,15 @@ export default function WorkspacesPage() {
 
       </div>
 
-      {showCreate && (
-        <CreateWorkspaceModal
-          onClose={() => setShowCreate(false)}
-          onCreated={w => { setShowCreate(false); navigate(w.slug ? `/w/${w.slug}` : `/workspaces/${w.id}`); }}
-        />
-      )}
+      <AnimatePresence>
+        {showCreate && (
+          <CreateWorkspaceModal
+            key="create-workspace"
+            onClose={() => setShowCreate(false)}
+            onCreated={w => { setShowCreate(false); navigate(w.slug ? `/w/${w.slug}` : `/workspaces/${w.id}`); }}
+          />
+        )}
+      </AnimatePresence>
     </div>
   );
 }

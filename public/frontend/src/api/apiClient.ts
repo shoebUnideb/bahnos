@@ -1,3 +1,12 @@
+// ── Global error handler (set by AppErrorContext) ────────────────────
+
+type GlobalErrorFn = (status: number, data: unknown, retryAfter?: number) => void;
+let _globalErrorFn: GlobalErrorFn | null = null;
+
+export function setGlobalErrorHandler(fn: GlobalErrorFn) {
+  _globalErrorFn = fn;
+}
+
 export class ApiError extends Error {
   readonly status: number;
   readonly data: unknown;
@@ -64,7 +73,7 @@ async function _doRefresh(): Promise<string> {
   });
   if (!res.ok) {
     tokens.clear();
-    window.location.href = '/login';
+    window.location.href = '/session-expired';
     throw new Error('Session expired');
   }
   const data = await res.json();
@@ -120,7 +129,14 @@ async function request<T>(method: HttpMethod, path: string, body?: unknown): Pro
 
   if (res.status === 204) return undefined as unknown as T;
   const data = await res.json().catch(() => null);
-  if (!res.ok) throw new ApiError(res.status, data);
+  if (!res.ok) {
+    if (res.status === 503 || res.status === 429 || res.status === 500 || res.status === 403) {
+      const retryAfterHeader = res.headers.get('Retry-After');
+      const retryAfter = retryAfterHeader ? parseInt(retryAfterHeader, 10) : undefined;
+      _globalErrorFn?.(res.status, data, retryAfter);
+    }
+    throw new ApiError(res.status, data);
+  }
   return data as T;
 }
 

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { AnimatePresence } from 'framer-motion';
 import { ChevronLeft, ChevronRight, CalendarDays, Plus, Pencil, Trash2, Check } from 'lucide-react';
 import { useApiList } from '../../hooks/useApi';
 import { sessionsApi } from '../../api/sessions';
@@ -273,14 +274,17 @@ export default function CalendarCard() {
         )}
       </div>
 
-      {showForm && (
-        <TaskFormModal
-          initialDate={selectedKey ?? undefined}
-          task={editTask}
-          onSaved={refetchTasks}
-          onClose={() => { setShowForm(false); setEditTask(undefined); }}
-        />
-      )}
+      <AnimatePresence>
+        {showForm && (
+          <TaskFormModal
+            key="task-form"
+            initialDate={selectedKey ?? undefined}
+            task={editTask}
+            onSaved={refetchTasks}
+            onClose={() => { setShowForm(false); setEditTask(undefined); }}
+          />
+        )}
+      </AnimatePresence>
     </>
   );
 }

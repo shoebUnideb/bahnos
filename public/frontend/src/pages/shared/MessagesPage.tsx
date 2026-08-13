@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
+import { AnimatePresence } from 'framer-motion';
 import { useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import {
   Search, FilePen, SlidersHorizontal, Phone, Video, Info, MoreHorizontal,
@@ -603,16 +604,19 @@ export default function MessagesPage() {
         />
       )}
 
-      {pendingUnsendId !== null && (
-        <ConfirmDialog
-          title="Unsend message?"
-          description="This message will be permanently removed for everyone."
-          confirmLabel="Unsend"
-          variant="danger"
-          onConfirm={() => { handleUnsendMessage(pendingUnsendId!); setPendingUnsendId(null); }}
-          onCancel={() => setPendingUnsendId(null)}
-        />
-      )}
+      <AnimatePresence>
+        {pendingUnsendId !== null && (
+          <ConfirmDialog
+            key="confirm-unsend"
+            title="Unsend message?"
+            description="This message will be permanently removed for everyone."
+            confirmLabel="Unsend"
+            variant="danger"
+            onConfirm={() => { handleUnsendMessage(pendingUnsendId!); setPendingUnsendId(null); }}
+            onCancel={() => setPendingUnsendId(null)}
+          />
+        )}
+      </AnimatePresence>
 
       {/* ── Left sidebar ───────────────────────────────────────────── */}
       <div

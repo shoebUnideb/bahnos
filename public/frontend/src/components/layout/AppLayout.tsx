@@ -1,5 +1,7 @@
 import { useRef, useState, useCallback } from 'react';
-import { Outlet } from 'react-router-dom';
+import { Outlet, useLocation } from 'react-router-dom';
+import { AnimatePresence, motion } from 'framer-motion';
+import { pageVariants, pageTransition } from '../../lib/motionVariants';
 import Sidebar from './Sidebar';
 import Topbar from './Topbar';
 import Footer from './Footer';
@@ -17,6 +19,7 @@ const COLLAPSED_WIDTH = 56;
 export default function AppLayout() {
   const { user, refreshUser } = useAuth();
   const isMobile = useMobile();
+  const location = useLocation();
   const [sidebarWidth, setSidebarWidth] = useState(DEFAULT_WIDTH);
   const [collapsed, setCollapsed] = useState(() => localStorage.getItem('sidebar_collapsed') === 'true');
   const [showOnboarding, setShowOnboarding] = useState(false);
@@ -77,7 +80,7 @@ export default function AppLayout() {
       )}
 
       <div
-        className="md:mt-10 flex flex-col min-h-[var(--shell-h)] pb-14 md:pb-0 transition-all duration-200"
+        className="lg:mt-10 flex flex-col min-h-[var(--shell-h)] pb-14 lg:pb-0 transition-all duration-200"
         style={{ marginLeft: isMobile ? 0 : effectiveWidth }}
       >
         {showGlobalBanner && (
@@ -87,8 +90,19 @@ export default function AppLayout() {
             onCta={() => setShowOnboarding(true)}
           />
         )}
-        <main className="flex-1 p-5">
-          <Outlet />
+        <main className="flex-1 p-3 sm:p-4 lg:p-5">
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={location.pathname}
+              variants={pageVariants}
+              initial="initial"
+              animate="animate"
+              exit="exit"
+              transition={pageTransition}
+            >
+              <Outlet />
+            </motion.div>
+          </AnimatePresence>
         </main>
         <Footer />
       </div>

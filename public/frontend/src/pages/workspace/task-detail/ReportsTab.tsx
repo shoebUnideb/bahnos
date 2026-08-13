@@ -17,20 +17,6 @@ export function ReportsTab({ workspaceId, taskId }: { workspaceId: number; taskI
 
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        {[
-          { label: 'Total',           val: counts.total,     color: 'bg-gray-50 text-gray-700' },
-          { label: 'Completed',       val: counts.completed, color: 'bg-green-50 text-green-700' },
-          { label: 'Awaiting Review', val: counts.submitted, color: 'bg-indigo-50 text-indigo-700' },
-          { label: 'Overdue',         val: counts.overdue,   color: 'bg-red-50 text-red-700' },
-        ].map(c => (
-          <div key={c.label} className={`rounded-xl p-4 ${c.color}`}>
-            <p className="text-[22px] font-bold">{c.val}</p>
-            <p className="text-[11px] font-medium mt-0.5">{c.label}</p>
-          </div>
-        ))}
-      </div>
-
       <div>
         <div className="flex justify-between text-[12px] text-gray-500 mb-1.5">
           <span>Completion</span>

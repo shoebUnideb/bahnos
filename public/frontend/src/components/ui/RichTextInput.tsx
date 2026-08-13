@@ -55,7 +55,7 @@ export default forwardRef<RichTextInputHandle, Props>(({
 }, ref) => {
   const editor = useEditor({
     extensions: [
-      StarterKit,
+      StarterKit.configure({ link: false, underline: false }),
       Underline,
       Link.configure({ openOnClick: false }),
       Placeholder.configure({ placeholder: placeholder ?? 'Type a message...' }),

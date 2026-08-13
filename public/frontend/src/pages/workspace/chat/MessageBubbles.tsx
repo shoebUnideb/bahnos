@@ -1,6 +1,9 @@
 import { useState, useEffect, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   Reply, Pin, MoreHorizontal, Star, Trash, Edit2, Forward, Copy, Check,
+  CheckSquare, Flag, Calendar, FileText, FlaskConical, Package, ArrowUpRight,
+  ClipboardList, FolderOpen, BookOpen, HelpCircle,
 } from 'lucide-react';
 import Avatar from '../../../components/ui/Avatar';
 import { relativeTime } from '../../../utils/time';
@@ -9,6 +12,230 @@ import type { WorkspaceChatMessage, WorkspaceDMMessage } from '../../../types';
 import { FileAttachmentCard, ReactionRow, EmojiPickerPopup } from './ChatPrimitives';
 import { MessageContextMenu, type ContextMenuAction } from './MessageContextMenu';
 import { senderName } from './chatUtils';
+
+// ── Ticket share card ────────────────────────────────────────────────────────
+
+interface NodeShareData {
+  id: number; title: string; node_type: string; priority: string;
+  status: string; due_date: string | null; canvas: number;
+  slug: string; workspace_name: string; message?: string;
+}
+
+const NODE_TYPE_ICON: Record<string, React.ReactNode> = {
+  task:        <CheckSquare size={14} className="text-gray-500" />,
+  milestone:   <Flag        size={14} className="text-gray-500" />,
+  meeting:     <Calendar    size={14} className="text-gray-500" />,
+  note:        <FileText    size={14} className="text-gray-500" />,
+  experiment:  <FlaskConical size={14} className="text-gray-500" />,
+  deliverable: <Package     size={14} className="text-gray-500" />,
+};
+
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+function NodeShareCard({ data }: { data: NodeShareData }) {
+  const navigate = useNavigate();
+  const due = data.due_date
+    ? new Date(data.due_date).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
+    : null;
+
+  return (
+    <div className="mt-1 max-w-[320px]">
+      {data.message && (
+        <p className="text-[13px] text-gray-700 mb-2">{data.message}</p>
+      )}
+      <div className="border border-gray-200 rounded-xl bg-white shadow-sm overflow-hidden">
+        {/* Top accent bar */}
+        <div className="h-0.5 bg-gray-200" />
+        <div className="px-3.5 py-3">
+          {/* URL link */}
+          <a
+            href={`/w/${data.slug}/canvas?canvas=${data.canvas}&node=${data.id}`}
+            className="text-[11px] text-primary-500 hover:underline break-all block mb-2.5"
+          >
+            {window.location.origin}/w/{data.slug}/canvas?canvas={data.canvas}&node={data.id}
+          </a>
+          {/* Icon + title */}
+          <div className="flex items-start gap-2 mb-2.5">
+            <span className="mt-0.5 shrink-0 w-6 h-6 rounded-md bg-gray-100 flex items-center justify-center">
+              {NODE_TYPE_ICON[data.node_type] ?? <CheckSquare size={14} className="text-gray-500" />}
+            </span>
+            <div className="min-w-0">
+              <p className="text-[13.5px] font-semibold text-gray-900 leading-snug">{data.title}</p>
+              <p className="text-[11px] text-gray-400 mt-0.5">
+                {cap(data.node_type)} #{data.id} · {data.workspace_name}
+              </p>
+            </div>
+          </div>
+
+          {/* Metadata grid */}
+          <div className="grid grid-cols-3 gap-y-2 gap-x-3 text-[11px] mb-3">
+            <div>
+              <p className="text-gray-400 font-medium mb-0.5">Status</p>
+              <span className="inline-block border border-gray-200 rounded px-1.5 py-0.5 text-gray-600 bg-gray-50">{data.status}</span>
+            </div>
+            <div>
+              <p className="text-gray-400 font-medium mb-0.5">Priority</p>
+              <span className="inline-block border border-gray-200 rounded px-1.5 py-0.5 text-gray-600 bg-gray-50">{cap(data.priority)}</span>
+            </div>
+            {due && (
+              <div>
+                <p className="text-gray-400 font-medium mb-0.5">Due</p>
+                <span className="inline-block border border-gray-200 rounded px-1.5 py-0.5 text-gray-600 bg-gray-50">{due}</span>
+              </div>
+            )}
+          </div>
+
+          {/* Footer */}
+          <div className="flex items-center justify-between pt-2.5 border-t border-gray-100">
+            <span className="text-[10.5px] text-gray-400">{data.workspace_name} workspace</span>
+            <button
+              onClick={() => navigate(`/w/${data.slug}/canvas?canvas=${data.canvas}&node=${data.id}`)}
+              className="flex items-center gap-1 px-2.5 py-1 bg-gray-800 hover:bg-gray-900 text-white text-[11px] font-semibold rounded-lg transition-colors"
+            >
+              Open ticket <ArrowUpRight size={11} />
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function parseNodeShare(body: string): NodeShareData | null {
+  if (!body.startsWith('__node_share__:')) return null;
+  try { return JSON.parse(body.slice('__node_share__:'.length)); } catch { return null; }
+}
+
+// ── Task share card ──────────────────────────────────────────────────────────
+
+interface TaskShareData {
+  id: number; title: string; task_type: string; status: string;
+  due_date: string | null; submission_count: number; completed_count: number;
+  slug: string; workspace_name: string; message?: string;
+}
+
+const TASK_TYPE_ICON: Record<string, React.ReactNode> = {
+  assignment: <ClipboardList size={14} className="text-primary-500" />,
+  project:    <FolderOpen    size={14} className="text-violet-500" />,
+  resource:   <BookOpen      size={14} className="text-emerald-500" />,
+  quiz:       <HelpCircle    size={14} className="text-amber-500" />,
+};
+
+const TASK_TYPE_BAR: Record<string, string> = {
+  assignment: 'bg-primary-400',
+  project:    'bg-violet-400',
+  resource:   'bg-emerald-400',
+  quiz:       'bg-amber-400',
+};
+
+const TASK_TYPE_LABEL: Record<string, string> = {
+  assignment: 'Assignment',
+  project:    'Project',
+  resource:   'Resource',
+  quiz:       'Quiz',
+};
+
+function TaskShareCard({ data }: { data: TaskShareData }) {
+  const navigate = useNavigate();
+  const total = data.submission_count;
+  const done  = data.completed_count;
+  const pct   = total > 0 ? Math.round((done / total) * 100) : null;
+  const due = data.due_date
+    ? new Date(data.due_date).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
+    : null;
+  const barColor = TASK_TYPE_BAR[data.task_type] ?? 'bg-gray-300';
+  const typeLabel = TASK_TYPE_LABEL[data.task_type] ?? cap(data.task_type);
+
+  return (
+    <div className="mt-1 max-w-[320px]">
+      {data.message && (
+        <p className="text-[13px] text-gray-700 mb-2">{data.message}</p>
+      )}
+      <div className="border border-gray-200 rounded-xl bg-white shadow-sm overflow-hidden">
+        <div className={`h-1 ${barColor}`} />
+        <div className="px-3.5 py-3">
+          {/* URL */}
+          <a
+            href={`/w/${data.slug}/tasks/${data.id}`}
+            className="text-[11px] text-primary-500 hover:underline break-all block mb-2.5"
+          >
+            {window.location.origin}/w/{data.slug}/tasks/{data.id}
+          </a>
+
+          {/* Icon + title */}
+          <div className="flex items-start gap-2 mb-2.5">
+            <span className="mt-0.5 shrink-0 w-6 h-6 rounded-md bg-gray-100 flex items-center justify-center">
+              {TASK_TYPE_ICON[data.task_type] ?? <ClipboardList size={14} className="text-gray-500" />}
+            </span>
+            <div className="min-w-0">
+              <p className="text-[13.5px] font-semibold text-gray-900 leading-snug">{data.title}</p>
+              <p className="text-[11px] text-gray-400 mt-0.5">
+                {typeLabel} #{data.id} · {data.workspace_name}
+              </p>
+            </div>
+          </div>
+
+          {/* Metadata chips */}
+          <div className="flex flex-wrap gap-1.5 mb-3">
+            {[
+              cap(data.status),
+              typeLabel,
+              ...(due ? [`Due ${due}`] : []),
+              ...(pct !== null ? [`${done}/${total} · ${pct}%`] : []),
+            ].map(t => (
+              <span key={t} className="text-[10px] border border-gray-200 rounded px-1.5 py-0.5 text-gray-500 bg-gray-50">
+                {t}
+              </span>
+            ))}
+          </div>
+
+          {/* Progress bar */}
+          {total > 0 && (
+            <div className="mb-3">
+              <div className="h-1.5 bg-gray-100 rounded-full overflow-hidden">
+                <div
+                  className={`h-full rounded-full ${barColor} transition-all`}
+                  style={{ width: `${pct ?? 0}%` }}
+                />
+              </div>
+            </div>
+          )}
+
+          {/* Footer */}
+          <div className="flex items-center justify-between pt-2.5 border-t border-gray-100">
+            <span className="text-[10.5px] text-gray-400">{data.workspace_name} workspace</span>
+            <button
+              onClick={() => navigate(`/w/${data.slug}/tasks/${data.id}`)}
+              className="flex items-center gap-1 px-2.5 py-1 bg-gray-800 hover:bg-gray-900 text-white text-[11px] font-semibold rounded-lg transition-colors"
+            >
+              Open task <ArrowUpRight size={11} />
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function parseTaskShare(body: string): TaskShareData | null {
+  if (!body.startsWith('__task_share__:')) return null;
+  try { return JSON.parse(body.slice('__task_share__:'.length)); } catch { return null; }
+}
+
+// ── Message body renderer ────────────────────────────────────────────────────
+
+function MessageBody({ body, className }: { body: string; className?: string }) {
+  const nodeShare = parseNodeShare(body);
+  if (nodeShare) return <NodeShareCard data={nodeShare} />;
+  const taskShare = parseTaskShare(body);
+  if (taskShare) return <TaskShareCard data={taskShare} />;
+  return (
+    <div
+      className={className}
+      dangerouslySetInnerHTML={{ __html: sanitizeHtml(body) }}
+    />
+  );
+}
 
 export function MessageBubble({
   msg, currentUserId, isOwner, isStarred, onReact, onPin, onDelete, onReply, onEdit, onForward, onStar,
@@ -125,9 +352,9 @@ export function MessageBubble({
           </div>
         ) : (
           msg.body && (
-            <div
+            <MessageBody
+              body={msg.body}
               className="text-[13.5px] text-gray-700 leading-relaxed break-words rich-body"
-              dangerouslySetInnerHTML={{ __html: sanitizeHtml(msg.body) }}
             />
           )
         )}
@@ -259,9 +486,9 @@ export function DMMessageBubble({
         ) : (
           <div className={`px-2 py-1 rounded-xl ${isMe ? 'bg-[#d4f5d4] text-gray-800 rounded-br-sm' : 'bg-white text-gray-800 rounded-bl-sm shadow-sm border border-gray-100'}`}>
             {dm.body && (
-              <div
+              <MessageBody
+                body={dm.body}
                 className="text-[13px] leading-snug break-words rich-body"
-                dangerouslySetInnerHTML={{ __html: sanitizeHtml(dm.body) }}
               />
             )}
             {dm.attachment_url && <FileAttachmentCard url={dm.attachment_url} />}

@@ -334,6 +334,7 @@ export interface FeedPost {
   created_at: string;
   updated_at: string;
   my_reaction: ReactionEmoji | null;
+  reaction_counts: Record<ReactionEmoji, number>;
   comment_count: number;
   is_bookmarked: boolean;
   comments?: FeedComment[];
@@ -599,11 +600,24 @@ export interface WorkspaceTaskDeliverableCheck {
   done_at: string | null;
 }
 
+export interface WorkspaceTaskCommentReaction {
+  emoji: string;
+  count: number;
+  reacted: boolean;
+}
+
 export interface WorkspaceTaskComment {
   id: number;
   author: User;
   text: string;
   created_at: string;
+  updated_at: string;
+  is_edited: boolean;
+  parent_id: number | null;
+  replies: WorkspaceTaskComment[];
+  is_pinned: boolean;
+  is_resolved: boolean;
+  reactions: WorkspaceTaskCommentReaction[];
 }
 
 export interface WorkspaceTaskDocument {

@@ -5,7 +5,7 @@ from .models import (
     Message, Workspace, WorkspaceMembership, WorkspaceResource,
     PersonalTask, WorkspaceEvent,
     WorkspaceTask, WorkspaceTaskDeliverable, WorkspaceTaskSubmission,
-    WorkspaceTaskDeliverableCheck, WorkspaceTaskComment, WorkspaceTaskDocument,
+    WorkspaceTaskDeliverableCheck, WorkspaceTaskComment, WorkspaceTaskCommentReaction, WorkspaceTaskDocument,
     WorkspaceTaskPrerequisite, WorkspaceTaskMentorNote, WorkspaceTaskStatusEvent,
     WorkspaceTaskSection, WorkspaceTaskRubricCriteria, WorkspaceTaskRubricScore,
     WorkspaceTaskPeerReview, WorkspaceTaskPeerReviewScore,
@@ -307,12 +307,35 @@ class WorkspaceTaskDeliverableCheckSerializer(serializers.ModelSerializer):
 
 
 class WorkspaceTaskCommentSerializer(serializers.ModelSerializer):
-    author = UserSerializer(read_only=True)
+    author    = UserSerializer(read_only=True)
+    parent_id = serializers.IntegerField(source='parent.id', read_only=True, default=None)
+    replies   = serializers.SerializerMethodField()
+    reactions = serializers.SerializerMethodField()
+
+    def get_replies(self, obj):
+        return WorkspaceTaskCommentSerializer(
+            obj.replies.all().order_by('created_at'),
+            many=True,
+            context=self.context,
+        ).data
+
+    def get_reactions(self, obj):
+        request = self.context.get('request')
+        user_id = request.user.id if request else None
+        from collections import defaultdict
+        grouped = defaultdict(list)
+        for r in obj.reactions.all():
+            grouped[r.emoji].append(r.user_id)
+        return [
+            {'emoji': emoji, 'count': len(uids), 'reacted': user_id in uids}
+            for emoji, uids in grouped.items()
+        ]
 
     class Meta:
         model  = WorkspaceTaskComment
-        fields = ['id', 'author', 'text', 'created_at']
-        read_only_fields = ['id', 'author', 'created_at']
+        fields = ['id', 'author', 'parent_id', 'text', 'created_at', 'updated_at',
+                  'is_edited', 'is_pinned', 'is_resolved', 'replies', 'reactions']
+        read_only_fields = ['id', 'author', 'created_at', 'updated_at']
 
 
 class WorkspaceTaskDocumentSerializer(serializers.ModelSerializer):
@@ -456,12 +479,16 @@ class WorkspaceTaskSelfAssessResponseSerializer(serializers.ModelSerializer):
 class WorkspaceTaskSubmissionSerializer(serializers.ModelSerializer):
     student        = StudentProfileSerializer(read_only=True)
     checks         = WorkspaceTaskDeliverableCheckSerializer(many=True, read_only=True)
-    comments       = WorkspaceTaskCommentSerializer(many=True, read_only=True)
+    comments       = serializers.SerializerMethodField()
     documents      = WorkspaceTaskDocumentSerializer(many=True, read_only=True)
     mentor_notes   = serializers.SerializerMethodField()
     effective_due_date = serializers.SerializerMethodField()
     status_events  = WorkspaceTaskStatusEventSerializer(many=True, read_only=True)
     rubric_scores  = WorkspaceTaskRubricScoreSerializer(many=True, read_only=True)
+
+    def get_comments(self, obj):
+        root_qs = obj.comments.filter(parent__isnull=True).order_by('created_at')
+        return WorkspaceTaskCommentSerializer(root_qs, many=True, context=self.context).data
     total_score    = serializers.SerializerMethodField()
     max_score      = serializers.SerializerMethodField()
     effective_late = serializers.SerializerMethodField()

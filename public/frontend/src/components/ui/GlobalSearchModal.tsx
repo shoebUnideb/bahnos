@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Search, Users, Layers, Newspaper, X } from 'lucide-react';
 import { searchApi, type SearchResults } from '../../api/search';
+import { AnimatedSearchModal } from './AnimatedModal';
 
 interface Props {
   onClose: () => void;
@@ -38,9 +39,8 @@ export default function GlobalSearchModal({ onClose }: Props) {
   const hasResults = (results.users.length + results.workspaces.length + results.posts.length) > 0;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center pt-[12vh] px-4" onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }}>
-      <div className="absolute inset-0 bg-black/50" onClick={onClose} />
-      <div className="relative w-full max-w-lg bg-white rounded-2xl shadow-2xl overflow-hidden">
+    <AnimatedSearchModal onBackdropClick={onClose}>
+      <div className="bg-white rounded-2xl shadow-2xl overflow-hidden">
         {/* Input bar */}
         <div className="flex items-center gap-3 px-4 py-3.5 border-b border-gray-100">
           <Search size={16} className="text-gray-400 shrink-0" />
@@ -132,6 +132,6 @@ export default function GlobalSearchModal({ onClose }: Props) {
           )}
         </div>
       </div>
-    </div>
+    </AnimatedSearchModal>
   );
 }

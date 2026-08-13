@@ -1,9 +1,9 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef, useCallback, useLayoutEffect } from 'react';
 import {
   X, Trash2, Link, Unlink, Bold, Italic, Heading2, List, Code,
   Clock, Plus, ChevronRight, ChevronDown, Lock, Unlock, PlusSquare, Check,
   Paperclip, Copy, CornerDownRight, AtSign, Pencil, MoreHorizontal, Smile,
-  FileText, Link2, StickyNote, ExternalLink,
+  FileText, Link2, StickyNote, ExternalLink, Share2,
 } from 'lucide-react';
 import { useEditor, EditorContent } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
@@ -15,6 +15,7 @@ import { workspacesApi } from '../../../api/workspaces';
 import apiClient from '../../../api/apiClient';
 import { useAuth } from '../../../context/AuthContext';
 import { useWorkspace } from '../../../context/WorkspaceContext';
+import { ShareNodeModal } from './ShareNodeModal';
 
 function statusFor(val: string, statuses: NodeStatusDef[]): NodeStatusDef {
   return statuses.find(s => s.slug === val) ?? { id: 0, slug: val, name: val, color: '#6B7280', category: 'todo', order: 0, is_default: false, canvas: null };
@@ -100,6 +101,7 @@ interface Props {
   onCreateLabel: (name: string, color: string) => void;
   onSelectNode: (node: WorkspaceNode) => void;
   onCreateChild: (parentId: number) => void;
+  originRect?: DOMRect | null;
 }
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
@@ -383,7 +385,7 @@ export function NodeDetailPanel({
   canSetNodePermission, canvasPermissionMode,
   onClose, onUpdate, onDelete, onLinkTask, onUnlinkTask,
   onAddLabel, onRemoveLabel, onCreateLabel,
-  onSelectNode, onCreateChild,
+  onSelectNode, onCreateChild, originRect,
 }: Props) {
   const { user } = useAuth();
   const { isOwner, isMentor, workspace } = useWorkspace();
@@ -472,6 +474,7 @@ export function NodeDetailPanel({
 
   // Copy-link state
   const [copiedLink, setCopiedLink] = useState(false);
+  const [showShareModal, setShowShareModal] = useState(false);
 
   const titleInputRef   = useRef<HTMLInputElement>(null);
   const statusMenuRef   = useRef<HTMLDivElement>(null);
@@ -686,6 +689,44 @@ export function NodeDetailPanel({
     setShowDiscardConfirm(false);
     onClose();
   };
+
+  // ── Card-expand animation ────────────────────────────────────────────────────
+
+  const modalRef = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    const el = modalRef.current;
+    if (!el) return;
+    if (originRect) {
+      const mr = el.getBoundingClientRect();
+      const cx = originRect.left + originRect.width / 2;
+      const cy = originRect.top + originRect.height / 2;
+      const mx = mr.left + mr.width / 2;
+      const my = mr.top + mr.height / 2;
+      const tx = cx - mx;
+      const ty = cy - my;
+      const sx = Math.max(0.04, originRect.width / mr.width);
+      const sy = Math.max(0.04, originRect.height / mr.height);
+      el.style.transition = 'none';
+      el.style.transform = `translate(${tx}px,${ty}px) scale(${sx},${sy})`;
+      el.style.opacity = '0';
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        el.style.transition = 'transform 380ms cubic-bezier(0.22,1,0.36,1), opacity 220ms ease';
+        el.style.transform = 'translate(0,0) scale(1,1)';
+        el.style.opacity = '1';
+      }));
+    } else {
+      el.style.transition = 'none';
+      el.style.transform = 'scale(0.96)';
+      el.style.opacity = '0';
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        el.style.transition = 'transform 220ms cubic-bezier(0.22,1,0.36,1), opacity 180ms ease';
+        el.style.transform = 'scale(1)';
+        el.style.opacity = '1';
+      }));
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // ── Other handlers ───────────────────────────────────────────────────────────
 
@@ -908,13 +949,15 @@ export function NodeDetailPanel({
     <>
     {/* Backdrop */}
     <div
-      className="fixed inset-0 z-50 bg-black/40 flex items-start justify-center px-2 py-[4vh] sm:px-4 sm:py-[8vh] overflow-y-auto"
+      className="animate-fade-in fixed inset-0 z-50 bg-black/40 flex items-center justify-center py-[5vh]"
+      style={{ paddingLeft: 'calc(var(--ws-sidebar-w, 204px) + 3vw)', paddingRight: '3vw' }}
       onClick={handleClose}
     >
       {/* Modal */}
       <div
-        className="bg-white rounded-lg shadow-2xl w-full max-w-[1240px] flex flex-col"
-        style={{ maxHeight: '92vh' }}
+        ref={modalRef}
+        className="bg-white rounded-xl shadow-2xl w-full max-w-[1325px] flex flex-col"
+        style={{ height: 'calc(100dvh - 10vh)', maxHeight: '920px', minHeight: '500px' }}
         onClick={e => e.stopPropagation()}
       >
         {/* ── Header ── */}
@@ -946,6 +989,13 @@ export function NodeDetailPanel({
           </div>
           <div className="flex items-center gap-0.5 shrink-0">
             <button
+              onClick={() => setShowShareModal(true)}
+              className="p-1.5 text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
+              title="Share ticket to chat"
+            >
+              <Share2 size={14} />
+            </button>
+            <button
               onClick={handleCopyLink}
               className="p-1.5 text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
               title="Copy link to node"
@@ -970,7 +1020,7 @@ export function NodeDetailPanel({
         <div className="flex flex-col md:flex-row flex-1 min-h-0 overflow-hidden">
 
           {/* ── LEFT COLUMN ── */}
-          <div className="flex-[4] overflow-y-auto px-4 py-5 sm:px-8 sm:py-6 min-w-0">
+          <div className="flex-[4] overflow-y-auto scrollbar-none px-4 py-5 sm:px-8 sm:py-6 min-w-0">
 
             {/* Title — click to edit, explicit save/cancel */}
             <div className="mb-5">
@@ -1758,7 +1808,7 @@ export function NodeDetailPanel({
           </div>
 
           {/* ── RIGHT COLUMN ── */}
-          <div className="flex-[2] min-w-0 border-t md:border-t-0 md:border-l border-gray-100 bg-white overflow-y-auto px-4 py-4 sm:px-5 sm:py-5 flex flex-col">
+          <div className="flex-[2] min-w-0 border-t md:border-t-0 md:border-l border-gray-100 bg-white overflow-y-auto scrollbar-none px-4 py-4 sm:px-5 sm:py-5 flex flex-col">
 
             {/* Status picker */}
             <div className="relative" ref={statusMenuRef}>
@@ -2003,9 +2053,9 @@ export function NodeDetailPanel({
                   {!showLogForm && (
                     <button
                       onClick={() => setShowLogForm(true)}
-                      className="text-[11px] text-primary-600 hover:text-primary-800 flex items-center gap-0.5"
+                      className="px-2.5 py-1 text-[11px] font-semibold bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-md transition-colors"
                     >
-                      <Plus size={9} /> Log work
+                      Log work
                     </button>
                   )}
                 </div>
@@ -2528,6 +2578,16 @@ export function NodeDetailPanel({
           </div>
         </div>
       </div>
+    )}
+
+    {showShareModal && workspace && (
+      <ShareNodeModal
+        node={node}
+        workspaceId={workspaceId}
+        workspaceSlug={workspace.slug}
+        workspaceName={workspace.name}
+        onClose={() => setShowShareModal(false)}
+      />
     )}
     </>
   );

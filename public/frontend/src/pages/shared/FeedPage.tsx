@@ -1,4 +1,6 @@
 import { useState, useMemo } from 'react';
+import { motion } from 'framer-motion';
+import { listContainerVariants, listItemVariants } from '../../lib/motionVariants';
 import {
   Newspaper, Bookmark, Calendar, Activity,
   TrendingUp, Award, ChevronDown,
@@ -119,7 +121,7 @@ export default function FeedPage() {
   const switchTab = (key: FeedTab) => { setTab(key); setVisibleCount(PAGE_SIZE); };
 
   return (
-    <div className="flex gap-6 items-start">
+    <div className="flex flex-col lg:flex-row gap-6 items-start">
 
       {/* ── Main feed column ─────────────────────────────────── */}
       <div className="flex-1 min-w-0">
@@ -250,17 +252,23 @@ export default function FeedPage() {
             )}
           </div>
         ) : (
-          <div className="space-y-4">
+          <motion.div
+            className="space-y-4"
+            variants={listContainerVariants}
+            initial="initial"
+            animate="animate"
+          >
             {visiblePosts.map(post => (
-              <PostCard
-                key={post.id}
-                post={post}
-                onUpdate={handleUpdate}
-                onDelete={handleDelete}
-                onEdit={p => setModalState(p)}
-              />
+              <motion.div key={post.id} variants={listItemVariants}>
+                <PostCard
+                  post={post}
+                  onUpdate={handleUpdate}
+                  onDelete={handleDelete}
+                  onEdit={p => setModalState(p)}
+                />
+              </motion.div>
             ))}
-          </div>
+          </motion.div>
         )}
 
         {/* Load more */}
@@ -277,7 +285,7 @@ export default function FeedPage() {
       </div>
 
       {/* ── Right sidebar ─────────────────────────────────────── */}
-      <div className="hidden md:block w-72 shrink-0 sticky top-6 space-y-4">
+      <div className="hidden lg:block w-72 shrink-0 sticky top-6 space-y-4">
 
         {/* Upcoming events */}
         <div className="bg-white border border-[#e0e0e0] rounded-xl overflow-hidden">

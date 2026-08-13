@@ -1097,16 +1097,30 @@ class WorkspaceTaskDeliverableCheck(models.Model):
 
 
 class WorkspaceTaskComment(models.Model):
-    submission = models.ForeignKey(WorkspaceTaskSubmission, on_delete=models.CASCADE, related_name='comments')
-    author     = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='task_comments')
-    text       = models.TextField()
-    created_at = models.DateTimeField(auto_now_add=True)
+    submission  = models.ForeignKey(WorkspaceTaskSubmission, on_delete=models.CASCADE, related_name='comments')
+    author      = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='task_comments')
+    parent      = models.ForeignKey('self', null=True, blank=True, on_delete=models.CASCADE, related_name='replies')
+    text        = models.TextField()
+    created_at  = models.DateTimeField(auto_now_add=True)
+    updated_at  = models.DateTimeField(auto_now=True)
+    is_edited   = models.BooleanField(default=False)
+    is_pinned   = models.BooleanField(default=False)
+    is_resolved = models.BooleanField(default=False)
 
     class Meta:
         ordering = ['created_at']
 
     def __str__(self):
         return f"{self.author.username} on {self.submission}"
+
+
+class WorkspaceTaskCommentReaction(models.Model):
+    comment = models.ForeignKey(WorkspaceTaskComment, on_delete=models.CASCADE, related_name='reactions')
+    user    = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='task_comment_reactions')
+    emoji   = models.CharField(max_length=10)
+
+    class Meta:
+        unique_together = [('comment', 'user', 'emoji')]
 
 
 class WorkspaceTaskDocument(models.Model):

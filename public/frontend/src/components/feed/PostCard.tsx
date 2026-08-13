@@ -3,11 +3,12 @@ import { Link } from 'react-router-dom';
 import {
   Pin, MoreHorizontal, EyeOff, Eye, Pencil, Trash2,
   MessageCircle, Calendar, MapPin, ExternalLink, Send,
-  Bookmark, Share2, ChevronDown, ChevronUp, Check,
+  Bookmark, Share2, ChevronDown, ChevronUp,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { feedApi } from '../../api/feed';
 import apiClient from '../../api/apiClient';
+import SharePostModal from './SharePostModal';
 import { relativeTime } from '../../utils/time';
 import Avatar from '../ui/Avatar';
 import type { FeedPost, FeedComment, ReactionEmoji } from '../../types';
@@ -37,7 +38,7 @@ export default function PostCard({ post, onUpdate, onDelete, onEdit }: Props) {
   const [commentsLoaded,    setCommentsLoaded]    = useState(!!post.comments);
   const [newComment,        setNewComment]        = useState('');
   const [submittingComment, setSubmittingComment] = useState(false);
-  const [copied,            setCopied]            = useState(false);
+  const [shareOpen,         setShareOpen]         = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
   const isAuthor  = user?.id === post.author.id;
@@ -130,12 +131,6 @@ export default function PostCard({ post, onUpdate, onDelete, onEdit }: Props) {
       await feedApi.bookmark(post.id);
       onUpdate({ ...post, is_bookmarked: true });
     }
-  };
-
-  const handleShare = () => {
-    navigator.clipboard.writeText(`${window.location.origin}/feed/${post.id}`);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
   };
 
   const authorName = `${post.author.first_name ?? ''} ${post.author.last_name ?? ''}`.trim() || post.author.username;
@@ -341,10 +336,11 @@ export default function PostCard({ post, onUpdate, onDelete, onEdit }: Props) {
           )}
 
           <button className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[12px] text-gray-500 hover:bg-gray-100 transition-colors ml-auto"
-            onClick={handleShare}
+            onClick={() => setShareOpen(true)}
           >
-            {copied ? <><Check size={13} className="text-green-500" /> Copied!</> : <><Share2 size={13} /> Share</>}
+            <Share2 size={13} /> Share
           </button>
+          {shareOpen && <SharePostModal post={post} onClose={() => setShareOpen(false)} />}
         </div>
       )}
 

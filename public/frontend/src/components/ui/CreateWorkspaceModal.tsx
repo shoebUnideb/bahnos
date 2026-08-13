@@ -1,6 +1,7 @@
 import { useState, useRef, type FormEvent } from 'react';
 import { X, ImagePlus, ChevronLeft, ChevronRight } from 'lucide-react';
 import { workspacesApi } from '../../api/workspaces';
+import { AnimatedBackdrop, AnimatedDialog } from './AnimatedModal';
 import apiClient from '../../api/apiClient';
 import type { Workspace, WorkspaceCategory, WorkspaceLevel, WorkspacePrivacy, WorkspaceStatus } from '../../types';
 import { WORKSPACE_COLORS } from '../../utils/workspaceColors';
@@ -145,9 +146,9 @@ export default function CreateWorkspaceModal({ onClose, onCreated, mode = 'creat
   const canNext = step === 0 ? name.trim().length > 0 : true;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center px-4">
-      <div className="absolute inset-0 bg-black/40" onClick={onClose} />
-      <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-lg flex flex-col max-h-[92vh]">
+    <>
+      <AnimatedBackdrop onClick={onClose} />
+      <AnimatedDialog className="bg-white rounded-2xl shadow-2xl w-full max-w-lg flex flex-col max-h-[92vh]">
 
         {/* Cover strip */}
         <div
@@ -450,7 +451,7 @@ export default function CreateWorkspaceModal({ onClose, onCreated, mode = 'creat
             </button>
           )}
         </div>
-      </div>
-    </div>
+      </AnimatedDialog>
+    </>
   );
 }

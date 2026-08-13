@@ -24,11 +24,11 @@ const NAV_ITEMS: Record<Role, NavItem[]> = {
     { label: 'Workspaces',  to: '/workspaces',        icon: <LayoutGrid size={16} /> },
   ],
   mentor: [
-    { label: 'Dashboard',   to: '/mentor/dashboard', icon: <LayoutDashboard size={16} /> },
     { label: 'Feed',        to: '/feed',             icon: <Newspaper size={16} /> },
-    { label: 'Workspaces',  to: '/workspaces',       icon: <LayoutGrid size={16} /> },
+    { label: 'Dashboard',   to: '/mentor/dashboard', icon: <LayoutDashboard size={16} /> },
     { label: 'Messages',    to: '/mentor/messages',  icon: <MessageSquare size={16} /> },
     { label: 'Directory',   to: '/marketplace',      icon: <Store size={16} /> },
+    { label: 'Workspaces',  to: '/workspaces',       icon: <LayoutGrid size={16} /> },
   ],
   superadmin: [
     { label: 'Dashboard',    to: '/admin/dashboard',    icon: <LayoutDashboard size={16} /> },
@@ -182,7 +182,7 @@ export default function Sidebar({ width, collapsed = false, onToggle }: SidebarP
 
   return (
     <aside
-      className="fixed top-10 bottom-0 left-0 z-20 hidden md:flex flex-col bg-gray-100 border-r border-gray-200 overflow-hidden transition-all duration-200"
+      className="fixed top-10 bottom-0 left-0 z-20 hidden lg:flex flex-col bg-gray-100 border-r border-gray-200 overflow-hidden transition-all duration-200"
       style={{ width: width ?? 204 }}
     >
       {/* Role label */}

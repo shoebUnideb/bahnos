@@ -32,7 +32,8 @@ function QuestionFormModal({ initial, onSave, onCancel }: QuestionFormProps) {
   const [options,  setOptions]  = useState<string[]>(initial?.options?.length ? initial.options : ['', '']);
   const [required, setRequired] = useState(initial?.required ?? false);
   const [typeOpen, setTypeOpen] = useState(false);
-  const dropRef = useRef<HTMLDivElement>(null);
+  const dropRef  = useRef<HTMLDivElement>(null);
+  const textaRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
     const handler = (e: MouseEvent) => {
@@ -41,6 +42,13 @@ function QuestionFormModal({ initial, onSave, onCancel }: QuestionFormProps) {
     document.addEventListener('mousedown', handler);
     return () => document.removeEventListener('mousedown', handler);
   }, []);
+
+  useEffect(() => {
+    const el = textaRef.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = `${el.scrollHeight}px`;
+  }, [text]);
 
   const needsOptions = type === 'multiple_choice' || type === 'checkbox';
 
@@ -68,12 +76,14 @@ function QuestionFormModal({ initial, onSave, onCancel }: QuestionFormProps) {
           </button>
         </div>
 
-        <input
+        <textarea
+          ref={textaRef}
           autoFocus
+          rows={1}
           value={text}
           onChange={e => setText(e.target.value)}
           placeholder="Question text"
-          className="w-full px-3 py-2 text-[13px] border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-400"
+          className="w-full px-3 py-2 text-[13px] border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-400 resize-none overflow-hidden"
         />
 
         <div className="flex items-center gap-4 flex-wrap">
@@ -237,30 +247,15 @@ export default function WorkspaceOnboardingPage() {
   };
 
   return (
-    <div className="h-full flex flex-col">
+    <div>
 
-      {/* ── Page header ── */}
-      <div className="flex items-center justify-between gap-4 mb-5 flex-wrap">
-        <div className="flex items-center gap-4 border-b border-gray-200 pb-0">
-          <button
-            onClick={() => setTab('form')}
-            className={`pb-3 text-[13.5px] font-medium border-b-2 transition-colors -mb-px ${
-              tab === 'form' ? 'border-gray-900 text-gray-900' : 'border-transparent text-gray-400 hover:text-gray-600'
-            }`}
-          >
-            Form {questions.length > 0 && `(${questions.length})`}
-          </button>
-          <button
-            onClick={() => setTab('responses')}
-            className={`pb-3 text-[13.5px] font-medium border-b-2 transition-colors -mb-px ${
-              tab === 'responses' ? 'border-gray-900 text-gray-900' : 'border-transparent text-gray-400 hover:text-gray-600'
-            }`}
-          >
-            Responses {submissions.length > 0 && `(${submittedCount}/${submissions.length})`}
-          </button>
+      {/* Page header */}
+      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between mb-5 gap-3">
+        <div>
+          <h1 className="text-[17px] font-bold text-gray-900">Submissions</h1>
+          <p className="text-[12px] text-gray-400 mt-0.5">Build an intake form and review member responses.</p>
         </div>
-
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 shrink-0">
           {tab === 'responses' && (
             <div className="relative">
               <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
@@ -268,19 +263,39 @@ export default function WorkspaceOnboardingPage() {
                 value={search}
                 onChange={e => setSearch(e.target.value)}
                 placeholder="Search members…"
-                className="pl-8 pr-3 py-1.5 text-[12.5px] border border-gray-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-primary-400 w-52"
+                className="pl-8 pr-3 py-2 text-[12.5px] border border-gray-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-primary-400 w-52"
               />
             </div>
           )}
           {tab === 'form' && (
             <button
               onClick={() => { setModalOpen(true); setEditingQ(null); }}
-              className="flex items-center gap-1.5 px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white text-[13px] font-semibold rounded-lg transition-colors"
+              className="flex items-center gap-1.5 px-3.5 py-2 bg-primary-600 hover:bg-primary-700 text-white text-[12.5px] font-semibold rounded-lg transition-colors"
             >
-              <Plus size={14} /> Add question
+              Add question
             </button>
           )}
         </div>
+      </div>
+
+      {/* ── Form / Responses tabs ── */}
+      <div className="flex items-center gap-4 border-b border-gray-200 mb-5">
+        <button
+          onClick={() => setTab('form')}
+          className={`pb-3 text-[13px] font-medium border-b-2 transition-colors -mb-px ${
+            tab === 'form' ? 'border-gray-900 text-gray-900' : 'border-transparent text-gray-400 hover:text-gray-600'
+          }`}
+        >
+          Form {questions.length > 0 && `(${questions.length})`}
+        </button>
+        <button
+          onClick={() => setTab('responses')}
+          className={`pb-3 text-[13px] font-medium border-b-2 transition-colors -mb-px ${
+            tab === 'responses' ? 'border-gray-900 text-gray-900' : 'border-transparent text-gray-400 hover:text-gray-600'
+          }`}
+        >
+          Responses {submissions.length > 0 && `(${submittedCount}/${submissions.length})`}
+        </button>
       </div>
 
       {/* ── Form tab: questions table ── */}

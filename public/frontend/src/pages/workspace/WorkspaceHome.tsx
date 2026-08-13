@@ -1,4 +1,5 @@
 import { useState, useMemo, useCallback } from 'react';
+import { AnimatePresence } from 'framer-motion';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   Users, BookOpen, Clock3, FileText, Link as LinkIcon,
@@ -293,17 +294,20 @@ export default function WorkspaceHome() {
   return (
     <div className="flex flex-col lg:flex-row gap-6 items-start">
 
-      {confirmDeleteEventId !== null && (
-        <ConfirmDialog
-          title="Delete event?"
-          message="This event will be permanently removed from the workspace."
-          confirmLabel="Delete"
-          variant="danger"
-          loading={deletingEvent}
-          onConfirm={() => deleteEvent(confirmDeleteEventId)}
-          onCancel={() => setConfirmDeleteEventId(null)}
-        />
-      )}
+      <AnimatePresence>
+        {confirmDeleteEventId !== null && (
+          <ConfirmDialog
+            key="confirm-delete-event"
+            title="Delete event?"
+            message="This event will be permanently removed from the workspace."
+            confirmLabel="Delete"
+            variant="danger"
+            loading={deletingEvent}
+            onConfirm={() => deleteEvent(confirmDeleteEventId)}
+            onCancel={() => setConfirmDeleteEventId(null)}
+          />
+        )}
+      </AnimatePresence>
 
       {/* ── LEFT COLUMN ─────────────────────────────────────────────────── */}
       <div className="flex-1 min-w-0 space-y-5">
@@ -834,20 +838,19 @@ export default function WorkspaceHome() {
         {isOwner && (
         <div className="bg-white rounded-xl border border-[#e0e0e0] px-4 py-3">
           <p className="text-[12px] font-semibold text-gray-500 uppercase tracking-wide mb-2.5">Quick actions</p>
-          <div className="grid grid-cols-2 gap-1.5">
+          <div className="flex flex-col gap-1.5">
             {([
-              { label: 'Add member',      to: `${base}/members`,   icon: <UserPlus size={14} />      },
-              { label: 'Upload resource', to: `${base}/resources`, icon: <Upload size={14} />         },
-              { label: 'Create task',     to: `${base}/tasks`,     icon: <CheckSquare size={14} />    },
-              { label: 'Start chat',      to: `${base}/chat`,      icon: <MessageSquare size={14} />  },
+              { label: 'Add member',      to: `${base}/members`   },
+              { label: 'Upload resource', to: `${base}/resources` },
+              { label: 'Create task',     to: `${base}/tasks`     },
+              { label: 'Start chat',      to: `${base}/chat`      },
             ] as const).map((a, i) => (
               <Link
                 key={i}
                 to={a.to}
-                className="flex items-center gap-2 px-3 py-2 rounded-lg bg-gray-50 hover:bg-gray-100 border border-gray-200 transition-colors group"
+                className="w-full px-3 py-2 text-[12px] font-semibold text-white rounded-lg transition-colors bg-primary-600 hover:bg-primary-700 text-center"
               >
-                <span className="shrink-0 text-gray-500 group-hover:text-gray-700 transition-colors">{a.icon}</span>
-                <span className="text-[12px] font-medium text-gray-700 group-hover:text-gray-900 transition-colors leading-tight">{a.label}</span>
+                {a.label}
               </Link>
             ))}
           </div>

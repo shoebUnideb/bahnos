@@ -180,8 +180,16 @@ export const workspacesApi = {
     apiClient.patch(`/api/workspaces/${workspaceId}/tasks/${taskId}/my-submission/checks/${checkId}/`, {}),
 
   // Comments
-  addComment: (workspaceId: number, taskId: number, submissionId: number, text: string) =>
-    apiClient.post<WorkspaceTaskComment>(`/api/workspaces/${workspaceId}/tasks/${taskId}/submissions/${submissionId}/comments/`, { text }),
+  addComment: (workspaceId: number, taskId: number, submissionId: number, text: string, parentId?: number) =>
+    apiClient.post<WorkspaceTaskComment>(`/api/workspaces/${workspaceId}/tasks/${taskId}/submissions/${submissionId}/comments/`, { text, ...(parentId ? { parent_id: parentId } : {}) }),
+  editComment: (workspaceId: number, taskId: number, submissionId: number, commentId: number, text: string) =>
+    apiClient.patch<WorkspaceTaskComment>(`/api/workspaces/${workspaceId}/tasks/${taskId}/submissions/${submissionId}/comments/${commentId}/`, { text }),
+  deleteComment: (workspaceId: number, taskId: number, submissionId: number, commentId: number) =>
+    apiClient.delete(`/api/workspaces/${workspaceId}/tasks/${taskId}/submissions/${submissionId}/comments/${commentId}/`),
+  patchComment: (workspaceId: number, taskId: number, submissionId: number, commentId: number, data: { is_pinned?: boolean; is_resolved?: boolean }) =>
+    apiClient.patch<WorkspaceTaskComment>(`/api/workspaces/${workspaceId}/tasks/${taskId}/submissions/${submissionId}/comments/${commentId}/`, data),
+  reactToComment: (workspaceId: number, taskId: number, submissionId: number, commentId: number, emoji: string) =>
+    apiClient.post<WorkspaceTaskComment>(`/api/workspaces/${workspaceId}/tasks/${taskId}/submissions/${submissionId}/comments/${commentId}/reactions/`, { emoji }),
 
   // Documents
   uploadDocument: (workspaceId: number, taskId: number, submissionId: number, file: File, title: string) => {

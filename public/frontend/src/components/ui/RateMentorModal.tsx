@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { X, Star } from 'lucide-react';
 import { ratingsApi } from '../../api/ratings';
+import { AnimatedBackdrop, AnimatedDialog } from './AnimatedModal';
 
 interface Props {
   mentorId: number;
@@ -36,9 +37,9 @@ export default function RateMentorModal({ mentorId, mentorName, existingRating, 
   const active = hover || rating;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center px-4">
-      <div className="absolute inset-0 bg-black/40" onClick={onClose} />
-      <div className="relative bg-white rounded-xl shadow-xl w-full max-w-sm p-6">
+    <>
+      <AnimatedBackdrop onClick={onClose} />
+      <AnimatedDialog className="bg-white rounded-xl shadow-xl w-full max-w-sm p-6">
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-[15px] font-bold text-gray-900">Rate your mentor</h2>
           <button onClick={onClose} className="text-gray-400 hover:text-gray-600"><X size={18} /></button>
@@ -90,7 +91,7 @@ export default function RateMentorModal({ mentorId, mentorName, existingRating, 
             {loading ? 'Submitting…' : existingRating ? 'Update rating' : 'Submit rating'}
           </button>
         </div>
-      </div>
-    </div>
+      </AnimatedDialog>
+    </>
   );
 }

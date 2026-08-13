@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
-import { ChevronRight, ChevronDown, ChevronUp, Layers, MoreHorizontal, Pencil, Archive, Trash2, SendHorizontal } from 'lucide-react';
+import { ChevronRight, ChevronDown, ChevronUp, Layers, MoreHorizontal, Pencil, Archive, Trash2, SendHorizontal, Share2 } from 'lucide-react';
 import { SECTION_COLORS, TYPE_META, STATUS_META } from './taskConstants';
 import { dueDateInfo } from './taskUtils';
 import type { WorkspaceTask, WorkspaceTaskSection } from '../../../types';
@@ -37,26 +38,46 @@ export function TableHeader({ isOwner }: { isOwner: boolean }) {
 }
 
 export function TaskActionMenu({
-  task, onEdit, onPublish, onArchive, onDelete, canEdit = true,
+  task, onEdit, onPublish, onArchive, onDelete, onShare, canEdit = true,
 }: {
   task: WorkspaceTask;
   onEdit: () => void;
   onPublish: () => void;
   onArchive: () => void;
   onDelete: () => void;
+  onShare?: () => void;
   canEdit?: boolean;
 }) {
   const [open, setOpen] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
+  const [pos, setPos] = useState({ top: 0, right: 0 });
+  const btnRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!open) return;
-    const handler = (e: MouseEvent) => {
-      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+    const close = (e: MouseEvent) => {
+      if (
+        menuRef.current && !menuRef.current.contains(e.target as Node) &&
+        btnRef.current && !btnRef.current.contains(e.target as Node)
+      ) setOpen(false);
     };
-    document.addEventListener('mousedown', handler);
-    return () => document.removeEventListener('mousedown', handler);
+    const closeOnScroll = () => setOpen(false);
+    document.addEventListener('mousedown', close);
+    window.addEventListener('scroll', closeOnScroll, true);
+    return () => {
+      document.removeEventListener('mousedown', close);
+      window.removeEventListener('scroll', closeOnScroll, true);
+    };
   }, [open]);
+
+  const handleOpen = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!btnRef.current) return;
+    const r = btnRef.current.getBoundingClientRect();
+    setPos({ top: r.bottom + 4, right: window.innerWidth - r.right });
+    setOpen(v => !v);
+  };
 
   const item = (label: string, icon: React.ReactNode, action: () => void, cls = '') => (
     <button
@@ -68,31 +89,39 @@ export function TaskActionMenu({
   );
 
   return (
-    <div ref={ref} className="relative shrink-0 flex justify-center" onClick={e => e.preventDefault()}>
+    <div className="shrink-0 flex justify-center" onClick={e => e.preventDefault()}>
       <button
-        onMouseDown={e => { e.preventDefault(); e.stopPropagation(); setOpen(v => !v); }}
+        ref={btnRef}
+        onMouseDown={handleOpen}
         className={`p-1.5 rounded-lg transition-colors ${open ? 'bg-gray-100 text-gray-700' : 'text-gray-300 hover:text-gray-600 hover:bg-gray-100'}`}
       >
         <MoreHorizontal size={15} />
       </button>
-      {open && (
-        <div className="absolute right-0 top-full mt-1 z-50 bg-white border border-gray-200 rounded-xl shadow-xl py-1.5 px-1.5 w-44 space-y-0.5">
+      {open && createPortal(
+        <div
+          ref={menuRef}
+          style={{ position: 'fixed', top: pos.top, right: pos.right, zIndex: 9999 }}
+          className="bg-white border border-gray-200 rounded-xl shadow-xl py-1.5 px-1.5 w-44 space-y-0.5"
+        >
           {canEdit && item('Edit', <Pencil size={13} className="text-gray-400" />, onEdit)}
           {task.status === 'draft' && item('Publish', <SendHorizontal size={13} className="text-emerald-500" />, onPublish, 'text-emerald-700')}
           {task.status === 'archived'
             ? item('Unarchive', <Archive size={13} className="text-amber-500" />, onArchive, 'text-amber-700')
             : item('Archive',   <Archive size={13} className="text-amber-400" />, onArchive, 'text-amber-600')}
+          {onShare && item('Share to chat', <Share2 size={13} className="text-primary-500" />, onShare, 'text-primary-700')}
           {canEdit && <div className="border-t border-gray-100 my-1" />}
           {canEdit && item('Delete', <Trash2 size={13} className="text-red-400" />, onDelete, 'text-red-600')}
-        </div>
+        </div>,
+        document.body,
       )}
     </div>
   );
 }
 
-export function MentorTableRow({ task, slug, index, onEdit, onPublish, onArchive, onDelete, canEdit = true }: {
+export function MentorTableRow({ task, slug, index, onEdit, onPublish, onArchive, onDelete, onShare, canEdit = true }: {
   task: WorkspaceTask; slug: string; index: number;
   onEdit: () => void; onPublish: () => void; onArchive: () => void; onDelete: () => void;
+  onShare?: () => void;
   canEdit?: boolean;
 }) {
   const total = task.submission_count;
@@ -142,7 +171,7 @@ export function MentorTableRow({ task, slug, index, onEdit, onPublish, onArchive
 
         <span className={`text-[12.5px] font-medium ${statusCls}`}>{statusLabel}</span>
 
-        <TaskActionMenu task={task} onEdit={onEdit} onPublish={onPublish} onArchive={onArchive} onDelete={onDelete} canEdit={canEdit} />
+        <TaskActionMenu task={task} onEdit={onEdit} onPublish={onPublish} onArchive={onArchive} onDelete={onDelete} onShare={onShare} canEdit={canEdit} />
       </div>
     </Link>
   );
@@ -209,7 +238,7 @@ export function StudentTableRow({ task, slug, index }: { task: WorkspaceTask; sl
 
 export function SectionGroup({
   section, tasks, slug, isOwner, collapsed, onToggle, showHeader,
-  onTaskEdit, onTaskPublish, onTaskArchive, onTaskDelete, canEditTask,
+  onTaskEdit, onTaskPublish, onTaskArchive, onTaskDelete, onTaskShare, canEditTask,
 }: {
   section: WorkspaceTaskSection | null;
   tasks: WorkspaceTask[];
@@ -222,6 +251,7 @@ export function SectionGroup({
   onTaskPublish: (t: WorkspaceTask) => void;
   onTaskArchive: (t: WorkspaceTask) => void;
   onTaskDelete: (t: WorkspaceTask) => void;
+  onTaskShare?: (t: WorkspaceTask) => void;
   canEditTask?: (t: WorkspaceTask) => boolean;
 }) {
   const colorKey = section?.color ?? 'gray';
@@ -248,6 +278,7 @@ export function SectionGroup({
               onPublish={() => onTaskPublish(task)}
               onArchive={() => onTaskArchive(task)}
               onDelete={() => onTaskDelete(task)}
+              onShare={onTaskShare ? () => onTaskShare(task) : undefined}
               canEdit={canEditTask ? canEditTask(task) : true}
             />
           : <StudentTableRow key={task.id} task={task} slug={slug} index={i + 1} />

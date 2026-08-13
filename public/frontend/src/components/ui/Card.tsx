@@ -1,3 +1,4 @@
+import { motion } from 'framer-motion';
 import type { ReactNode, CSSProperties } from 'react';
 
 interface Props {
@@ -19,17 +20,31 @@ export default function Card({
   hoverable = false,
   style,
 }: Props) {
+  const cls = [
+    'bg-white rounded-lg border border-[#e0e0e0]',
+    PAD[padding],
+    hoverable ? 'cursor-pointer transition-colors hover:border-gray-300' : '',
+    className,
+  ].join(' ');
+
+  if (hoverable) {
+    return (
+      <motion.div
+        onClick={onClick}
+        style={style}
+        className={cls}
+        initial={{ boxShadow: '0 0 0px rgba(0,0,0,0)' }}
+        whileHover={{ y: -2, boxShadow: '0 4px 20px rgba(0,0,0,0.09)' }}
+        whileTap={{ scale: 0.98 }}
+        transition={{ type: 'spring', stiffness: 400, damping: 25 }}
+      >
+        {children}
+      </motion.div>
+    );
+  }
+
   return (
-    <div
-      onClick={onClick}
-      style={style}
-      className={[
-        'bg-white rounded-lg border border-[#e0e0e0]',
-        PAD[padding],
-        hoverable ? 'cursor-pointer transition-colors hover:border-gray-300' : '',
-        className,
-      ].join(' ')}
-    >
+    <div onClick={onClick} style={style} className={cls}>
       {children}
     </div>
   );

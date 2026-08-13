@@ -72,6 +72,10 @@ export default function WorkspaceChatPage() {
   const [forwardPayload, setForwardPayload] = useState<{ body: string } | null>(null);
   const [editingChannel, setEditingChannel] = useState<WorkspaceChatChannel | null>(null);
   const [confirmDeleteChannel, setConfirmDeleteChannel] = useState<WorkspaceChatChannel | null>(null);
+  const [confirmDeleteMsg,     setConfirmDeleteMsg]     = useState<WorkspaceChatMessage | null>(null);
+  const [confirmUnsendDM,      setConfirmUnsendDM]      = useState<WorkspaceDMMessage | null>(null);
+  const [confirmDeletePoll,    setConfirmDeletePoll]    = useState<number | null>(null);
+  const [confirmArchiveChannel, setConfirmArchiveChannel] = useState(false);
 
   // Starred messages (localStorage) — loaded from correct key by workspace.id effect below
   const [starredIds, setStarredIds] = useState<Set<string>>(() => new Set());
@@ -149,7 +153,7 @@ export default function WorkspaceChatPage() {
               const sName = [msg.sender?.first_name, msg.sender?.last_name].filter(Boolean).join(' ') || msg.sender?.username || 'Someone';
               if ('Notification' in window && Notification.permission === 'granted') {
                 const n = new Notification(`#${channels.find(c => c.id === channelId)?.name ?? 'channel'} – ${workspace.name}`, {
-                  body: msg.body?.replace(/<[^>]+>/g, '') || '(attachment)',
+                  body: msg.body?.startsWith('__node_share__:') ? '🎫 Shared a ticket' : msg.body?.startsWith('__task_share__:') ? '📋 Shared a task' : msg.body?.replace(/<[^>]+>/g, '') || '(attachment)',
                   icon: '/favicon.ico',
                   tag: `ch-${workspace.id}-${channelId}`,
                 });
@@ -418,14 +422,19 @@ export default function WorkspaceChatPage() {
   };
 
   // ── delete / unsend channel message ──────────────────────
-  const handleDeleteMessage = async (msg: WorkspaceChatMessage) => {
-    if (!activeChannelId || !confirm('Delete this message?')) return;
+  const handleDeleteMessage = (msg: WorkspaceChatMessage) => {
+    if (!activeChannelId) return;
+    setConfirmDeleteMsg(msg);
+  };
+
+  const executeDeleteMessage = async () => {
+    if (!confirmDeleteMsg || !activeChannelId) return;
     try {
       await apiClient.initCsrf();
-      await workspacesApi.deleteChannelMessage(workspace.id, activeChannelId, msg.id);
-      messageIds.current.delete(msg.id);
-      setMessages(prev => prev.filter(m => m.id !== msg.id));
-    } catch { /* ignore */ }
+      await workspacesApi.deleteChannelMessage(workspace.id, activeChannelId, confirmDeleteMsg.id);
+      messageIds.current.delete(confirmDeleteMsg.id);
+      setMessages(prev => prev.filter(m => m.id !== confirmDeleteMsg.id));
+    } catch { /* ignore */ } finally { setConfirmDeleteMsg(null); }
   };
 
   // ── edit channel message ──────────────────────────────────
@@ -449,13 +458,18 @@ export default function WorkspaceChatPage() {
   };
 
   // ── unsend DM message ─────────────────────────────────────
-  const handleUnsendDMMessage = async (dm: WorkspaceDMMessage) => {
-    if (!activeDMUserId || !confirm('Unsend this message?')) return;
+  const handleUnsendDMMessage = (dm: WorkspaceDMMessage) => {
+    if (!activeDMUserId) return;
+    setConfirmUnsendDM(dm);
+  };
+
+  const executeUnsendDM = async () => {
+    if (!confirmUnsendDM || !activeDMUserId) return;
     try {
       await apiClient.initCsrf();
-      await workspacesApi.deleteDMMessage(workspace.id, activeDMUserId, dm.id);
-      setDmMessages(prev => prev.filter(m => m.id !== dm.id));
-    } catch { /* ignore */ }
+      await workspacesApi.deleteDMMessage(workspace.id, activeDMUserId, confirmUnsendDM.id);
+      setDmMessages(prev => prev.filter(m => m.id !== confirmUnsendDM.id));
+    } catch { /* ignore */ } finally { setConfirmUnsendDM(null); }
   };
 
   // ── forward ───────────────────────────────────────────────
@@ -491,13 +505,17 @@ export default function WorkspaceChatPage() {
     } catch { /* ignore */ }
   };
 
-  const handleDeletePoll = async (pollId: number) => {
-    if (!confirm('Delete this poll?')) return;
+  const handleDeletePoll = (pollId: number) => {
+    setConfirmDeletePoll(pollId);
+  };
+
+  const executeDeletePoll = async () => {
+    if (confirmDeletePoll === null) return;
     try {
       await apiClient.initCsrf();
-      await workspacesApi.deletePoll(workspace.id, pollId);
-      setPolls(prev => prev.filter(p => p.id !== pollId));
-    } catch { /* ignore */ }
+      await workspacesApi.deletePoll(workspace.id, confirmDeletePoll);
+      setPolls(prev => prev.filter(p => p.id !== confirmDeletePoll));
+    } catch { /* ignore */ } finally { setConfirmDeletePoll(null); }
   };
 
   // ── channel settings ──────────────────────────────────────
@@ -554,17 +572,21 @@ export default function WorkspaceChatPage() {
     setShowMoreMenu(false);
   };
 
-  const archiveChannel = async () => {
+  const archiveChannel = () => {
     if (!activeChannelId || !isOwner) return;
-    if (!confirm(`Archive #${activeChannel?.name}? Members won't be able to post new messages.`)) return;
+    setShowMoreMenu(false);
+    setConfirmArchiveChannel(true);
+  };
+
+  const executeArchiveChannel = async () => {
+    if (!activeChannelId) return;
     try {
       await apiClient.initCsrf();
       await workspacesApi.updateChannel(workspace.id, activeChannelId, { is_archived: true });
       setChannels(prev => prev.filter(c => c.id !== activeChannelId));
       const remaining = channels.filter(c => c.id !== activeChannelId && !c.is_archived);
       setActiveChannelId(remaining[0]?.id ?? null);
-    } catch { /* ignore */ }
-    setShowMoreMenu(false);
+    } catch { /* ignore */ } finally { setConfirmArchiveChannel(false); }
   };
 
   // ── message grouping with date separators ─────────────────
@@ -604,34 +626,34 @@ export default function WorkspaceChatPage() {
       <div className={`border-r border-gray-100 flex-col bg-gray-50/60 ${
         isMobile
           ? mobileChatView === 'messages' ? 'hidden' : 'flex w-full'
-          : 'w-56 shrink-0 flex'
+          : 'w-[300px] shrink-0 flex'
       }`}>
-        <div className="flex items-center justify-between px-4 md:px-3 h-14 md:h-[48px] border-b border-gray-100">
-          <h2 className="text-[18px] md:text-[13px] font-bold text-gray-900 md:text-gray-700">Chat</h2>
+        <div className="flex items-center justify-between px-4 h-14 border-b border-gray-100">
+          <h2 className="text-[18px] font-bold text-gray-900">Chat</h2>
           <button onClick={() => setShowNewDM(true)}
-                  className="w-8 h-8 md:w-7 md:h-7 flex items-center justify-center rounded-lg hover:bg-gray-100 text-gray-500 transition-colors"
+                  className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-gray-100 text-gray-500 transition-colors"
                   title="New direct message">
             <PenSquare size={14} />
           </button>
         </div>
 
-        <div className="px-4 md:px-2.5 py-3 md:py-2 border-b border-gray-100">
-          <div className="flex items-center gap-2 bg-white rounded-xl md:rounded-lg px-3 md:px-2.5 py-2 md:py-1.5 border border-gray-200 md:border-gray-100">
+        <div className="px-4 py-3 border-b border-gray-100">
+          <div className="flex items-center gap-2 bg-white rounded-xl px-3 py-2 border border-gray-200">
             <Search size={13} className="text-gray-400 shrink-0" />
             <input value={sidebarSearch} onChange={e => setSidebarSearch(e.target.value)}
                    placeholder="Search in chats…"
-                   className="flex-1 bg-transparent text-[14px] md:text-[12.5px] focus:outline-none text-gray-700 placeholder-gray-400" />
+                   className="flex-1 bg-transparent text-[13px] focus:outline-none text-gray-700 placeholder-gray-400" />
           </div>
         </div>
 
         <div className="flex-1 overflow-y-auto">
           {/* Channels */}
-          <div className="px-3 md:px-1.5 pt-4 md:pt-2.5 pb-1">
-            <div className="flex items-center justify-between px-1 md:px-1.5 mb-2 md:mb-1">
-              <span className="text-[11px] md:text-[10px] font-bold text-gray-400 uppercase tracking-wider">Channels</span>
+          <div className="px-3 pt-4 pb-1">
+            <div className="flex items-center justify-between px-1 mb-2">
+              <span className="text-[11px] font-bold text-gray-400 uppercase tracking-wider">Channels</span>
               {isOwner && (
                 <button onClick={() => setShowCreateChannel(true)}
-                        className="w-6 h-6 md:w-5 md:h-5 flex items-center justify-center rounded hover:bg-gray-100 text-gray-400">
+                        className="w-6 h-6 flex items-center justify-center rounded hover:bg-gray-100 text-gray-400">
                   <Plus size={13} />
                 </button>
               )}
@@ -639,7 +661,7 @@ export default function WorkspaceChatPage() {
             {channelsLoading ? (
               <div className="space-y-1 px-1.5">
                 {[1,2,3,4].map(i => (
-                  <div key={i} className="flex items-center gap-2 px-2 py-2 md:py-1">
+                  <div key={i} className="flex items-center gap-2 px-2 py-2">
                     <div className="skeleton-shimmer w-4 h-4 rounded shrink-0" />
                     <div className="skeleton-shimmer h-3.5 rounded flex-1" />
                   </div>
@@ -649,13 +671,13 @@ export default function WorkspaceChatPage() {
               <div key={ch.id} className="group relative mb-0.5">
                 <button
                   onClick={() => { setActiveChannelId(ch.id); if (isMobile) setMobileChatView('messages'); }}
-                  className={`w-full flex items-center gap-2.5 md:gap-2 px-3 md:px-2 py-2.5 md:py-1 rounded-xl md:rounded-lg text-[14px] md:text-[12.5px] transition-colors ${
+                  className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13px] transition-colors ${
                     activeChannelId === ch.id
                       ? 'bg-primary-50 text-primary-700 font-semibold'
-                      : 'text-gray-600 md:text-gray-500 hover:bg-white hover:text-gray-700'
+                      : 'text-gray-600 hover:bg-white hover:text-gray-700'
                   }`}
                 >
-                  <span className="shrink-0 opacity-70">{channelIcon(ch.channel_type, isMobile ? 16 : 13)}</span>
+                  <span className="shrink-0 opacity-70">{channelIcon(ch.channel_type, 15)}</span>
                   <span className="truncate flex-1 text-left">{ch.name}</span>
                 </button>
                 {isOwner && (
@@ -677,11 +699,11 @@ export default function WorkspaceChatPage() {
           </div>
 
           {/* DMs */}
-          <div className="px-3 md:px-1.5 pt-4 md:pt-2.5 pb-2">
-            <div className="flex items-center justify-between px-1 md:px-1.5 mb-2 md:mb-1">
-              <span className="text-[11px] md:text-[10px] font-bold text-gray-400 uppercase tracking-wider">Direct Messages</span>
+          <div className="px-3 pt-4 pb-2">
+            <div className="flex items-center justify-between px-1 mb-2">
+              <span className="text-[11px] font-bold text-gray-400 uppercase tracking-wider">Direct Messages</span>
               <button onClick={() => setShowNewDM(true)}
-                      className="w-6 h-6 md:w-5 md:h-5 flex items-center justify-center rounded hover:bg-gray-100 text-gray-400">
+                      className="w-6 h-6 flex items-center justify-center rounded hover:bg-gray-100 text-gray-400">
                 <Plus size={13} />
               </button>
             </div>
@@ -689,26 +711,28 @@ export default function WorkspaceChatPage() {
               const name = senderName(conv.user);
               return (
                 <button key={conv.user.id} onClick={() => selectDM(conv.user)}
-                        className={`w-full flex items-center gap-3 md:gap-2 px-2 py-2.5 md:px-1.5 md:py-1 rounded-xl md:rounded-lg transition-colors mb-0.5 ${
+                        className={`w-full flex items-center gap-3 px-2 py-2.5 rounded-xl transition-colors mb-0.5 ${
                           activeDMUserId === conv.user.id ? 'bg-primary-50' : 'hover:bg-white'
                         }`}>
                   <div className="relative shrink-0">
-                    <Avatar src={conv.user.profile_picture ?? undefined} name={name} size={isMobile ? 'md' : 'sm'} />
+                    <Avatar src={conv.user.profile_picture ?? undefined} name={name} size="md" />
                     {conv.unread > 0 && (
-                      <span className="absolute -top-0.5 -right-0.5 w-4 h-4 md:w-3.5 md:h-3.5 bg-primary-600 rounded-full flex items-center justify-center text-[9px] text-white font-bold">
+                      <span className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-primary-600 rounded-full flex items-center justify-center text-[9px] text-white font-bold">
                         {conv.unread > 9 ? '9+' : conv.unread}
                       </span>
                     )}
                   </div>
                   <div className="flex-1 min-w-0 text-left">
-                    <p className={`text-[14px] md:text-[12.5px] truncate ${activeDMUserId === conv.user.id ? 'text-primary-700 font-semibold' : 'text-gray-700 font-medium'}`}>{name}</p>
-                    <p className="text-[12px] md:text-[11px] text-gray-400 truncate">{conv.last_message}</p>
+                    <p className={`text-[13px] truncate ${activeDMUserId === conv.user.id ? 'text-primary-700 font-semibold' : 'text-gray-700 font-medium'}`}>{name}</p>
+                    <p className="text-[12px] text-gray-400 truncate">
+                      {conv.last_message?.startsWith('__node_share__:') ? '🎫 Shared a ticket' : conv.last_message?.startsWith('__task_share__:') ? '📋 Shared a task' : conv.last_message}
+                    </p>
                   </div>
                 </button>
               );
             })}
             {filteredDMs.length === 0 && (
-              <p className="text-[13px] md:text-[12px] text-gray-400 px-2 py-3 md:py-2">No direct messages yet</p>
+              <p className="text-[13px] text-gray-400 px-2 py-3">No direct messages yet</p>
             )}
           </div>
         </div>
@@ -1073,15 +1097,7 @@ export default function WorkspaceChatPage() {
                       <p className="text-[11px] font-bold text-gray-400 uppercase tracking-wider">Danger zone</p>
                       {activeChannel.channel_type === 'custom' && (
                         <button
-                          onClick={async () => {
-                            if (!confirm('Delete this channel and all its messages?')) return;
-                            try {
-                              await apiClient.initCsrf();
-                              await workspacesApi.deleteChannel(workspace.id, activeChannelId!);
-                              setChannels(prev => prev.filter(c => c.id !== activeChannelId));
-                              setActiveChannelId(channels.filter(c => c.id !== activeChannelId)[0]?.id ?? null);
-                            } catch { /* ignore */ }
-                          }}
+                          onClick={() => setConfirmDeleteChannel(activeChannel)}
                           className="w-full py-1.5 border border-red-200 text-red-600 text-[12.5px] font-semibold rounded-lg hover:bg-red-50 transition-colors"
                         >
                           Delete channel
@@ -1124,6 +1140,34 @@ export default function WorkspaceChatPage() {
           confirmLabel="Delete" danger
           onConfirm={() => handleDeleteChannel(confirmDeleteChannel)}
           onCancel={() => setConfirmDeleteChannel(null)} />
+      )}
+      {confirmDeleteMsg && (
+        <ConfirmDialog title="Delete message"
+          message="This message will be permanently deleted. This cannot be undone."
+          confirmLabel="Delete" danger
+          onConfirm={executeDeleteMessage}
+          onCancel={() => setConfirmDeleteMsg(null)} />
+      )}
+      {confirmUnsendDM && (
+        <ConfirmDialog title="Unsend message"
+          message="This message will be removed from the conversation for everyone."
+          confirmLabel="Unsend" danger
+          onConfirm={executeUnsendDM}
+          onCancel={() => setConfirmUnsendDM(null)} />
+      )}
+      {confirmDeletePoll !== null && (
+        <ConfirmDialog title="Delete poll"
+          message="This poll and all its votes will be permanently deleted."
+          confirmLabel="Delete" danger
+          onConfirm={executeDeletePoll}
+          onCancel={() => setConfirmDeletePoll(null)} />
+      )}
+      {confirmArchiveChannel && (
+        <ConfirmDialog title={`Archive #${activeChannel?.name}?`}
+          message="Members won't be able to post new messages in this channel."
+          confirmLabel="Archive" danger={false}
+          onConfirm={executeArchiveChannel}
+          onCancel={() => setConfirmArchiveChannel(false)} />
       )}
       {searchOpen && (
         <SearchMessagesModal messages={messages} dmMessages={dmMessages} isDM={!!activeDMUserId}

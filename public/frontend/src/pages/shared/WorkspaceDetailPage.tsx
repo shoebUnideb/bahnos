@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { AnimatePresence } from 'framer-motion';
 import { Link, useParams, useNavigate, Navigate } from 'react-router-dom';
 import {
   ArrowLeft, Plus, Trash2, ExternalLink, FileText,
@@ -841,21 +842,25 @@ export default function WorkspaceDetailPage() {
         </>
       )}
 
-      {showAddResource && (
-        <AddResourceModal
-          workspaceId={workspaceId}
-          onClose={() => setShow(false)}
-          onAdded={() => { setShow(false); refetchResources(); }}
-        />
-      )}
-      {showEdit && workspace && (
-        <CreateWorkspaceModal
-          mode="edit"
-          initial={workspace}
-          onClose={() => setShowEdit(false)}
-          onCreated={() => { setShowEdit(false); refetchWorkspace(); }}
-        />
-      )}
+      <AnimatePresence>
+        {showAddResource && (
+          <AddResourceModal
+            key="add-resource"
+            workspaceId={workspaceId}
+            onClose={() => setShow(false)}
+            onAdded={() => { setShow(false); refetchResources(); }}
+          />
+        )}
+        {showEdit && workspace && (
+          <CreateWorkspaceModal
+            key="edit-workspace"
+            mode="edit"
+            initial={workspace}
+            onClose={() => setShowEdit(false)}
+            onCreated={() => { setShowEdit(false); refetchWorkspace(); }}
+          />
+        )}
+      </AnimatePresence>
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { X, Eye, EyeOff } from 'lucide-react';
 import { usersApi, type CreateMentorPayload } from '../../api/users';
+import { AnimatedBackdrop, AnimatedDialog } from './AnimatedModal';
 import { ApiError } from '../../api/apiClient';
 import apiClient from '../../api/apiClient';
 
@@ -57,12 +58,9 @@ export default function CreateMentorModal({ onClose, onCreated }: Props) {
     }`;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center px-4">
-      {/* Backdrop */}
-      <div className="absolute inset-0 bg-black/40" onClick={onClose} />
-
-      {/* Modal */}
-      <div className="relative bg-white rounded-xl shadow-xl w-full max-w-md p-6">
+    <>
+      <AnimatedBackdrop onClick={onClose} />
+      <AnimatedDialog className="bg-white rounded-xl shadow-xl w-full max-w-md p-6">
         {/* Header */}
         <div className="flex items-center justify-between mb-5">
           <div>
@@ -146,7 +144,7 @@ export default function CreateMentorModal({ onClose, onCreated }: Props) {
             </button>
           </div>
         </form>
-      </div>
-    </div>
+      </AnimatedDialog>
+    </>
   );
 }

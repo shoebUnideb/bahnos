@@ -2,10 +2,12 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from '../context/AuthContext';
 import { ThemeProvider } from '../context/ThemeContext';
 import { NavHistoryProvider } from '../context/NavHistoryContext';
+import { AppErrorProvider } from '../context/AppErrorContext';
 import ProtectedRoute from './ProtectedRoute';
 import AppLayout from '../components/layout/AppLayout';
 import ScrollToTop from '../components/ScrollToTop';
 import WorkspaceShell from '../components/layout/WorkspaceShell';
+import { ErrorBoundary } from '../components/ErrorBoundary';
 
 // Public pages
 import LoginPage          from '../pages/auth/LoginPage';
@@ -49,85 +51,104 @@ import WorkspaceGradebookPage   from '../pages/workspace/WorkspaceGradebookPage'
 import WorkspaceOnboardingPage  from '../pages/workspace/WorkspaceOnboardingPage';
 import WorkspaceCanvasPage      from '../pages/workspace/WorkspaceCanvasPage';
 
+// State / error pages
+import NotFoundPage         from '../pages/errors/NotFoundPage';
+import ForbiddenPage        from '../pages/errors/ForbiddenPage';
+import UnauthorizedPage     from '../pages/errors/UnauthorizedPage';
+import SessionExpiredPage   from '../pages/errors/SessionExpiredPage';
+import InvitationExpiredPage from '../pages/errors/InvitationExpiredPage';
+import ComingSoonPage       from '../pages/errors/ComingSoonPage';
+
 export default function AppRouter() {
   return (
-    <BrowserRouter>
-      <AuthProvider>
-        <ThemeProvider>
-          <NavHistoryProvider>
-          <ScrollToTop />
-          <Routes>
-          {/* Public */}
-          <Route path="/login"         element={<LoginPage />} />
-          <Route path="/signup"        element={<SignupPage />} />
-          <Route path="/about"         element={<AboutPage />} />
-          <Route path="/auth/callback" element={<AuthCallbackPage />} />
-          <Route path="/"              element={<Navigate to="/login" replace />} />
+    <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+      <ErrorBoundary>
+        <AuthProvider>
+          <ThemeProvider>
+            <NavHistoryProvider>
+              <AppErrorProvider>
+                <ScrollToTop />
+                <Routes>
+                  {/* Public */}
+                  <Route path="/login"              element={<LoginPage />} />
+                  <Route path="/signup"             element={<SignupPage />} />
+                  <Route path="/about"              element={<AboutPage />} />
+                  <Route path="/auth/callback"      element={<AuthCallbackPage />} />
+                  <Route path="/"                   element={<Navigate to="/login" replace />} />
 
-          {/* ── Student routes ─────────────────────── */}
-          <Route element={<ProtectedRoute allowedRoles={['student']} />}>
-            <Route element={<AppLayout />}>
-              <Route path="/student/dashboard"        element={<StudentDashboard />} />
-              <Route path="/student/profile"          element={<StudentProfilePage />} />
-            </Route>
-          </Route>
+                  {/* Standalone state pages (no auth required) */}
+                  <Route path="/session-expired"    element={<SessionExpiredPage />} />
+                  <Route path="/unauthorized"       element={<UnauthorizedPage />} />
+                  <Route path="/forbidden"          element={<ForbiddenPage />} />
+                  <Route path="/invitation-expired" element={<InvitationExpiredPage />} />
+                  <Route path="/coming-soon"        element={<ComingSoonPage />} />
 
-          {/* ── Mentor routes ──────────────────────── */}
-          <Route element={<ProtectedRoute allowedRoles={['mentor']} />}>
-            <Route element={<AppLayout />}>
-              <Route path="/mentor/dashboard"              element={<MentorDashboard />} />
-              <Route path="/mentor/profile"                element={<MentorProfilePage />} />
-              <Route path="/mentor/messages"               element={<MessagesPage />} />
-            </Route>
-          </Route>
+                  {/* ── Student routes ─────────────────────── */}
+                  <Route element={<ProtectedRoute allowedRoles={['student']} />}>
+                    <Route element={<AppLayout />}>
+                      <Route path="/student/dashboard"        element={<StudentDashboard />} />
+                      <Route path="/student/profile"          element={<StudentProfilePage />} />
+                    </Route>
+                  </Route>
 
-          {/* ── Admin routes ───────────────────────── */}
-          <Route element={<ProtectedRoute allowedRoles={['superadmin']} />}>
-            <Route element={<AppLayout />}>
-              <Route path="/admin/dashboard"   element={<AdminDashboard />} />
-              <Route path="/admin/users"       element={<UserManagementPage />} />
-              <Route path="/admin/messages"    element={<MessagesPage />} />
-              <Route path="/admin/settings"    element={<AdminSettingsPage />} />
-            </Route>
-          </Route>
+                  {/* ── Mentor routes ──────────────────────── */}
+                  <Route element={<ProtectedRoute allowedRoles={['mentor']} />}>
+                    <Route element={<AppLayout />}>
+                      <Route path="/mentor/dashboard"              element={<MentorDashboard />} />
+                      <Route path="/mentor/profile"                element={<MentorProfilePage />} />
+                      <Route path="/mentor/messages"               element={<MessagesPage />} />
+                    </Route>
+                  </Route>
 
-          {/* ── Shared routes (all authenticated) ─── */}
-          <Route element={<ProtectedRoute />}>
-            <Route element={<AppLayout />}>
-              <Route path="/marketplace"          element={<MarketplacePage />} />
-              <Route path="/messages"             element={<MessagesPage />} />
-              <Route path="/messages/:userId"     element={<ConversationPage />} />
-              <Route path="/workspaces"           element={<WorkspacesPage />} />
-              <Route path="/workspaces/:id"       element={<WorkspaceDetailPage />} />
-              <Route path="/feed"                 element={<FeedPage />} />
-              <Route path="/feed/:postId"         element={<FeedPostDetailPage />} />
-              <Route path="/notifications"        element={<NotificationsPage />} />
-              <Route path="/profiles/:userId"    element={<PublicProfilePage />} />
-            </Route>
-          </Route>
+                  {/* ── Admin routes ───────────────────────── */}
+                  <Route element={<ProtectedRoute allowedRoles={['superadmin']} />}>
+                    <Route element={<AppLayout />}>
+                      <Route path="/admin/dashboard"   element={<AdminDashboard />} />
+                      <Route path="/admin/users"       element={<UserManagementPage />} />
+                      <Route path="/admin/messages"    element={<MessagesPage />} />
+                      <Route path="/admin/settings"    element={<AdminSettingsPage />} />
+                    </Route>
+                  </Route>
 
-          {/* ── Workspace mini-platform (isolated shell, no AppLayout) ── */}
-          <Route element={<ProtectedRoute />}>
-            <Route path="/w/:slug" element={<WorkspaceShell />}>
-              <Route index element={<WorkspaceHome />} />
-              <Route path="resources" element={<WorkspaceResourcesPage />} />
-              <Route path="members"   element={<WorkspaceMembersPage />} />
-              <Route path="tasks"     element={<WorkspaceTasksPage />} />
-              <Route path="tasks/:taskId" element={<WorkspaceTaskDetailPage />} />
-              <Route path="gradebook" element={<WorkspaceGradebookPage />} />
-              <Route path="chat"        element={<WorkspaceChatPage />} />
-              <Route path="canvas"      element={<WorkspaceCanvasPage />} />
-              <Route path="settings"    element={<WorkspaceSettingsPage />} />
-              <Route path="submissions" element={<WorkspaceOnboardingPage />} />
-            </Route>
-          </Route>
+                  {/* ── Shared routes (all authenticated) ─── */}
+                  <Route element={<ProtectedRoute />}>
+                    <Route element={<AppLayout />}>
+                      <Route path="/marketplace"          element={<MarketplacePage />} />
+                      <Route path="/messages"             element={<MessagesPage />} />
+                      <Route path="/messages/:userId"     element={<ConversationPage />} />
+                      <Route path="/workspaces"           element={<WorkspacesPage />} />
+                      <Route path="/workspaces/:id"       element={<WorkspaceDetailPage />} />
+                      <Route path="/feed"                 element={<FeedPage />} />
+                      <Route path="/feed/:postId"         element={<FeedPostDetailPage />} />
+                      <Route path="/notifications"        element={<NotificationsPage />} />
+                      <Route path="/profiles/:userId"    element={<PublicProfilePage />} />
+                    </Route>
+                  </Route>
 
-          {/* Catch-all */}
-          <Route path="*" element={<Navigate to="/login" replace />} />
-          </Routes>
-          </NavHistoryProvider>
-        </ThemeProvider>
-      </AuthProvider>
+                  {/* ── Workspace mini-platform (isolated shell, no AppLayout) ── */}
+                  <Route element={<ProtectedRoute />}>
+                    <Route path="/w/:slug" element={<WorkspaceShell />}>
+                      <Route index element={<WorkspaceHome />} />
+                      <Route path="resources" element={<WorkspaceResourcesPage />} />
+                      <Route path="members"   element={<WorkspaceMembersPage />} />
+                      <Route path="tasks"     element={<WorkspaceTasksPage />} />
+                      <Route path="tasks/:taskId" element={<WorkspaceTaskDetailPage />} />
+                      <Route path="gradebook" element={<WorkspaceGradebookPage />} />
+                      <Route path="chat"        element={<WorkspaceChatPage />} />
+                      <Route path="canvas"      element={<WorkspaceCanvasPage />} />
+                      <Route path="settings"    element={<WorkspaceSettingsPage />} />
+                      <Route path="submissions" element={<WorkspaceOnboardingPage />} />
+                    </Route>
+                  </Route>
+
+                  {/* Catch-all → 404 */}
+                  <Route path="*" element={<NotFoundPage />} />
+                </Routes>
+              </AppErrorProvider>
+            </NavHistoryProvider>
+          </ThemeProvider>
+        </AuthProvider>
+      </ErrorBoundary>
     </BrowserRouter>
   );
 }

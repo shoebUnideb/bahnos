@@ -1,4 +1,5 @@
 import { useState, useMemo, useRef, useEffect } from 'react';
+import { AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import {
   Search, MessageSquare, Users2, ChevronRight,
@@ -260,7 +261,7 @@ function InfoModal({ type, onClose }: { type: InfoModal; onClose: () => void }) 
   const isHowItWorks = type === 'howItWorks';
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 backdrop-blur-sm" onClick={onClose}>
-      <div className="w-[520px] bg-white rounded-2xl border border-gray-200 overflow-hidden" onClick={e => e.stopPropagation()}>
+      <div className="w-full max-w-[520px] mx-4 sm:mx-auto bg-white rounded-2xl border border-gray-200 overflow-hidden" onClick={e => e.stopPropagation()}>
         <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
           <div className="flex items-center gap-2.5">
             {isHowItWorks ? <Info size={16} className="text-primary-500" /> : <Shield size={16} className="text-pink-500" />}
@@ -752,23 +753,28 @@ export default function MarketplacePage() {
         </div>
 
       {/* ── Profile Drawer ───────────────────────────────────────────────── */}
-      {drawerUser && (
-        <UserProfileDrawer
-          user={drawerUser}
-          hasConversation={convMap.has(drawerUser.id)}
-          onClose={() => setDrawerUser(null)}
-          onMessage={() => { setDrawerUser(null); handleMessage(drawerUser); }}
-          onBlock={() => { setDrawerUser(null); handleBlock(drawerUser); }}
-          onUnblock={() => { setDrawerUser(null); handleUnblock(drawerUser); }}
-          onUnfriend={() => { setDrawerUser(null); handleUnfriend(drawerUser); }}
-          acceptedCrId={acceptedCrMap.get(drawerUser.id)}
-        />
-      )}
+      <AnimatePresence>
+        {drawerUser && (
+          <UserProfileDrawer
+            key="profile-drawer"
+            user={drawerUser}
+            hasConversation={convMap.has(drawerUser.id)}
+            onClose={() => setDrawerUser(null)}
+            onMessage={() => { setDrawerUser(null); handleMessage(drawerUser); }}
+            onBlock={() => { setDrawerUser(null); handleBlock(drawerUser); }}
+            onUnblock={() => { setDrawerUser(null); handleUnblock(drawerUser); }}
+            onUnfriend={() => { setDrawerUser(null); handleUnfriend(drawerUser); }}
+            acceptedCrId={acceptedCrMap.get(drawerUser.id)}
+          />
+        )}
+      </AnimatePresence>
 
       {/* ── Intro Modal ──────────────────────────────────────────────────── */}
-      {introTarget && (
-        <IntroMessageModal user={introTarget} onClose={() => setIntroTarget(null)} onSent={handleIntroSent} />
-      )}
+      <AnimatePresence>
+        {introTarget && (
+          <IntroMessageModal key="intro-modal" user={introTarget} onClose={() => setIntroTarget(null)} onSent={handleIntroSent} />
+        )}
+      </AnimatePresence>
     </div>
   );
 }

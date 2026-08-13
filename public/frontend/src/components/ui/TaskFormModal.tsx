@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { X, Calendar, Clock, FileText, Bell } from 'lucide-react';
 import { personalTasksApi } from '../../api/personalTasks';
+import { AnimatedBackdrop, AnimatedDialog } from './AnimatedModal';
 import type { PersonalTask } from '../../types';
 
 const REMINDER_OPTIONS = [
@@ -63,8 +64,9 @@ export default function TaskFormModal({ initialDate, task, onSaved, onClose }: P
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 backdrop-blur-sm">
-      <div className="bg-white rounded-xl shadow-2xl w-full max-w-md mx-4 overflow-hidden">
+    <>
+      <AnimatedBackdrop />
+      <AnimatedDialog className="bg-white rounded-xl shadow-2xl w-full max-w-md overflow-hidden">
         {/* Header */}
         <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
           <h2 className="text-[14px] font-bold text-gray-900">
@@ -179,7 +181,7 @@ export default function TaskFormModal({ initialDate, task, onSaved, onClose }: P
             </button>
           </div>
         </form>
-      </div>
-    </div>
+      </AnimatedDialog>
+    </>
   );
 }

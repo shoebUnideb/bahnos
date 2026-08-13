@@ -104,10 +104,10 @@ export function SubmissionsTab({
                       <p className="text-[13px] font-semibold text-gray-900">{name}</p>
                       <StatusPill s={sub.status} />
                       {sub.effective_late && (
-                        <span className="text-[10px] font-bold text-red-600 bg-red-50 px-1.5 py-0.5 rounded-full uppercase tracking-widest">Late</span>
+                        <span className="text-[10px] font-medium text-gray-500 bg-gray-100 border border-gray-200 px-1.5 py-0.5 rounded uppercase tracking-wide">Late</span>
                       )}
                       {sub.due_date_override && (
-                        <span className="text-[10.5px] text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded-full font-medium">
+                        <span className="text-[10.5px] text-gray-400 bg-gray-50 border border-gray-200 px-1.5 py-0.5 rounded font-medium">
                           Custom due date
                         </span>
                       )}
@@ -115,7 +115,7 @@ export function SubmissionsTab({
                     {sub.checks_total > 0 && (
                       <div className="flex items-center gap-2 mt-1.5">
                         <div className="flex-1 max-w-[120px] h-1 bg-gray-100 rounded-full overflow-hidden">
-                          <div className="h-full bg-green-500 rounded-full" style={{ width: `${pct}%` }} />
+                          <div className="h-full bg-gray-400 rounded-full" style={{ width: `${pct}%` }} />
                         </div>
                         <span className="text-[10.5px] text-gray-400">{sub.checks_done}/{sub.checks_total} deliverables</span>
                       </div>
@@ -145,13 +145,13 @@ export function SubmissionsTab({
           <button
             onClick={() => doBulkReview('completed')}
             disabled={bulkLoading || reviewableSelected.length === 0}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-green-500 hover:bg-green-600 disabled:opacity-50 text-white text-[12px] font-semibold rounded-lg transition-colors">
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-gray-800 hover:bg-gray-900 disabled:opacity-50 text-white text-[12px] font-semibold rounded-lg transition-colors">
             <ThumbsUp size={12} /> Mark Complete
           </button>
           <button
             onClick={() => doBulkReview('needs_revision')}
             disabled={bulkLoading || reviewableSelected.length === 0}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-orange-500 hover:bg-orange-600 disabled:opacity-50 text-white text-[12px] font-semibold rounded-lg transition-colors">
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-white border border-gray-300 hover:bg-gray-100 disabled:opacity-50 text-gray-700 text-[12px] font-semibold rounded-lg transition-colors">
             <AlertTriangle size={12} /> Needs Revision
           </button>
           <button onClick={() => setSelected(new Set())} className="text-gray-400 hover:text-white transition-colors">

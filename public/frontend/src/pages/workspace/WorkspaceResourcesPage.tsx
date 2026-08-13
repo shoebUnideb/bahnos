@@ -1,4 +1,5 @@
 import { useState, useMemo, useRef, useCallback, useEffect } from 'react';
+import { AnimatePresence } from 'framer-motion';
 import { createPortal } from 'react-dom';
 import {
   Search, ChevronDown, SlidersHorizontal, Plus, Upload,
@@ -123,8 +124,13 @@ function Dropdown({ trigger, children, align = 'left', closeOnClick = true }: {
         triggerRef.current && !triggerRef.current.contains(e.target as Node)
       ) setOpen(false);
     }
+    const closeOnScroll = () => setOpen(false);
     document.addEventListener('mousedown', close);
-    return () => document.removeEventListener('mousedown', close);
+    window.addEventListener('scroll', closeOnScroll, true);
+    return () => {
+      document.removeEventListener('mousedown', close);
+      window.removeEventListener('scroll', closeOnScroll, true);
+    };
   }, []);
 
   return (
@@ -359,11 +365,14 @@ function ResourceRowActions({ resource, canEdit, workspaceId, onRefetch }: {
           onClose={() => setEditOpen(false)} onSaved={() => { setEditOpen(false); onRefetch(); }} />
       )}
       {deleteOpen && (
-        <ConfirmDialog
-          title="Delete resource?"
-          message={`"${resource.title}" will be permanently removed. This cannot be undone.`}
-          loading={deleting} onConfirm={handleDelete} onCancel={() => setDeleteOpen(false)}
-        />
+        <AnimatePresence>
+          <ConfirmDialog
+            key="confirm-delete"
+            title="Delete resource?"
+            message={`"${resource.title}" will be permanently removed. This cannot be undone.`}
+            loading={deleting} onConfirm={handleDelete} onCancel={() => setDeleteOpen(false)}
+          />
+        </AnimatePresence>
       )}
     </>
   );
@@ -651,44 +660,44 @@ export default function WorkspaceResourcesPage() {
   const selectCls = 'flex items-center gap-1.5 px-3 py-2 text-[12.5px] font-medium text-gray-600 bg-white border border-gray-200 rounded-lg hover:border-gray-300 transition-colors cursor-pointer appearance-none';
 
   return (
-    <div className="flex flex-col lg:flex-row gap-6">
-      {/* ── Main ── */}
-      <div className="flex-1 min-w-0 space-y-4">
+    <div>
 
-        {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
-          <div>
-            <h1 className="text-[17px] font-bold text-gray-900">Resources</h1>
-            <p className="text-[12px] text-gray-400 mt-0.5">Store, organize and share important files, links and notes with your workspace.</p>
-          </div>
-          {canWrite && (
-            <div className="flex items-center gap-2 shrink-0">
-              {/* Add resource split button */}
-              <div className="flex h-9">
-                <button
-                  onClick={() => openAdd('file')}
-                  className="px-3.5 h-full text-[12.5px] font-semibold text-white bg-primary-600 hover:bg-primary-700 rounded-l-lg transition-colors border-r border-primary-700"
-                >
-                  Add resource
-                </button>
-                <Dropdown
-                  align="right"
-                  trigger={
-                    <button className="px-2.5 h-full flex items-center text-white bg-primary-600 hover:bg-primary-700 rounded-r-lg transition-colors">
-                      <ChevronDown size={14} />
-                    </button>
-                  }
-                >
-                  <DropItem onClick={() => openAdd('file')} icon={<Upload size={13} />} label="Upload file" />
-                  <DropItem onClick={() => openAdd('link')} icon={<LinkIcon size={13} />} label="Add link" />
-                  <DropItem onClick={() => openAdd('note')} icon={<FileText size={13} />} label="Add note" />
-                </Dropdown>
-              </div>
-            </div>
-          )}
+      {/* Header — full width, above the two-column split */}
+      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between mb-5 gap-3">
+        <div>
+          <h1 className="text-[17px] font-bold text-gray-900">Resources</h1>
+          <p className="text-[12px] text-gray-400 mt-0.5">Store, organize and share important files, links and notes with your workspace.</p>
         </div>
+        {canWrite && (
+          <div className="flex items-center gap-2 shrink-0">
+            <div className="flex h-[36px]">
+              <button
+                onClick={() => openAdd('file')}
+                className="px-3.5 h-full text-[12.5px] font-semibold text-white bg-primary-600 hover:bg-primary-700 rounded-l-lg transition-colors border-r border-primary-700"
+              >
+                Add resource
+              </button>
+              <Dropdown
+                align="right"
+                trigger={
+                  <button className="px-2.5 h-full flex items-center text-white bg-primary-600 hover:bg-primary-700 rounded-r-lg transition-colors">
+                    <ChevronDown size={14} />
+                  </button>
+                }
+              >
+                <DropItem onClick={() => openAdd('file')} icon={<Upload size={13} />} label="Upload file" />
+                <DropItem onClick={() => openAdd('link')} icon={<LinkIcon size={13} />} label="Add link" />
+                <DropItem onClick={() => openAdd('note')} icon={<FileText size={13} />} label="Add note" />
+              </Dropdown>
+            </div>
+          </div>
+        )}
+      </div>
 
-        {/* Filter toolbar */}
+      {/* Two-column layout */}
+      <div className="flex flex-col lg:flex-row gap-6">
+        {/* ── Main ── */}
+        <div className="flex-1 min-w-0 space-y-4">
         <div className="flex items-center gap-2 flex-wrap">
           <div className="relative flex-1 min-w-[160px]">
             <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
@@ -913,12 +922,16 @@ export default function WorkspaceResourcesPage() {
           </div>
         )}
       </div>
+      {/* ── end two-column layout ── */}
+      </div>
 
       {/* Add resource modal */}
-      {showAdd && (
-        <AddResourceModal workspaceId={workspaceId} onClose={() => setShowAdd(false)}
-          onAdded={() => { setShowAdd(false); refetch(); void addType; }} />
-      )}
+      <AnimatePresence>
+        {showAdd && (
+          <AddResourceModal key="add-resource" workspaceId={workspaceId} onClose={() => setShowAdd(false)}
+            onAdded={() => { setShowAdd(false); refetch(); void addType; }} />
+        )}
+      </AnimatePresence>
     </div>
   );
 }

@@ -1,5 +1,7 @@
 import { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
+import { motion } from 'framer-motion';
+import { listContainerVariants, tableRowVariants } from '../../lib/motionVariants';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   Download, Settings,
@@ -152,8 +154,6 @@ const CC = {
   check:   'w-7 shrink-0',
   member:  'flex-1 min-w-0',
   badge:   'w-28 shrink-0',
-  uni:     'w-32 shrink-0',
-  joined:  'w-[108px] shrink-0',
   status:  'w-[82px] shrink-0',
   active:  'w-[84px] shrink-0',
   actions: 'w-8 shrink-0 flex justify-end',
@@ -208,13 +208,6 @@ function MemberRow({ m, isOwner, checked, onCheck, onAction }: MemberRowProps) {
       <div className={CC.badge}>
         <span className="text-[12.5px] text-gray-600">Member</span>
       </div>
-      <div className={CC.uni}>
-        <p className="text-[12px] text-gray-700 truncate">{uni}</p>
-        {country && <p className="text-[11px] text-gray-400 truncate">{country}</p>}
-      </div>
-      <div className={CC.joined}>
-        <span className="text-[12px] text-gray-600">{joinDate}</span>
-      </div>
       <div className={CC.status}>
         <span className="text-[12px] text-gray-600">{active ? 'Active' : 'Inactive'}</span>
       </div>
@@ -267,8 +260,6 @@ function OwnerRow({ workspace, isYou, onNavigate }: {
         </div>
       </div>
       <div className={CC.badge}><span className="text-[12.5px] text-gray-600">Admin</span></div>
-      <div className={CC.uni}><span className="text-[12px] text-gray-300">—</span></div>
-      <div className={CC.joined}><span className="text-[12px] text-gray-300">—</span></div>
       <div className={CC.status}><span className="text-[12px] text-gray-600">Active</span></div>
       <div className={CC.active}><span className="text-[12px] text-gray-300">—</span></div>
       <div className={CC.actions}>
@@ -319,8 +310,6 @@ function PendingRow({ m, onApprove, onReject, approving, rejecting }: {
       <div className={CC.badge}>
         <span className="text-[12.5px] text-gray-500">Pending</span>
       </div>
-      <div className={CC.uni}><span className="text-[12px] text-gray-600">{m.student.university || '—'}</span></div>
-      <div className={CC.joined}><span className="text-[12px] text-gray-600">{reqDate}</span></div>
       <div className={CC.status}><span className="text-[12px] text-gray-300">—</span></div>
       <div className={CC.active}><span className="text-[12px] text-gray-300">—</span></div>
       <div className={CC.actions}>
@@ -876,29 +865,8 @@ export default function WorkspaceMembersPage() {
         {/* Left: table area */}
         <div className="flex-1 min-w-0">
 
-          {/* Tabs — owner or mentor */}
-          {(isOwner || isMentor) && (
-          <div className="overflow-x-auto scrollbar-none -mx-0.5 mb-4">
-          <div className="flex gap-0 border-b border-gray-200 min-w-max">
-            {tabs.map(t => (
-              <button key={t.key} onClick={() => { setTab(t.key); setPage(1); }}
-                className={`flex items-center gap-1.5 px-4 py-2.5 text-[12.5px] font-semibold border-b-2 transition-colors whitespace-nowrap ${
-                  tab === t.key
-                    ? 'border-primary-600 text-primary-700'
-                    : 'border-transparent text-gray-500 hover:text-gray-700'
-                }`}>
-                {t.label}
-                <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${
-                  tab === t.key ? 'bg-primary-100 text-primary-700' : 'bg-gray-100 text-gray-500'
-                }`}>{t.count}</span>
-              </button>
-            ))}
-          </div>
-          </div>
-          )}
-
           {/* Filter toolbar */}
-          <div className="flex items-center gap-2 flex-wrap mb-3">
+          <div className="flex items-center gap-2 flex-wrap mb-4">
             <div className="relative flex-1 min-w-[160px] h-8">
               <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
               <input value={search} onChange={e => { setSearch(e.target.value); setPage(1); }}
@@ -920,12 +888,7 @@ export default function WorkspaceMembersPage() {
                 <option value="member">Member</option>
               </select>
             )}
-            <select value={uniFilter} onChange={e => { setUni(e.target.value); setPage(1); }}
-              className="h-8 px-3 text-[12.5px] border border-gray-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-primary-400 cursor-pointer max-w-[160px] truncate">
-              {universities.map(u => (
-                <option key={u} value={u}>{u === 'all' ? 'All universities' : u}</option>
-              ))}
-            </select>
+
             <button onClick={() => setShowFilters(v => !v)}
               className={`h-8 flex items-center gap-1.5 px-3 text-[12.5px] font-semibold border rounded-lg transition-colors ${
                 showFilters || dateFrom || dateTo
@@ -964,6 +927,27 @@ export default function WorkspaceMembersPage() {
             </div>
           )}
 
+          {/* Tabs — owner or mentor */}
+          {(isOwner || isMentor) && (
+          <div className="overflow-x-auto scrollbar-none -mx-0.5 mb-3">
+          <div className="flex gap-0 border-b border-gray-200 min-w-max">
+            {tabs.map(t => (
+              <button key={t.key} onClick={() => { setTab(t.key); setPage(1); }}
+                className={`flex items-center gap-1.5 px-4 py-2.5 text-[12.5px] font-semibold border-b-2 transition-colors whitespace-nowrap ${
+                  tab === t.key
+                    ? 'border-primary-600 text-primary-700'
+                    : 'border-transparent text-gray-500 hover:text-gray-700'
+                }`}>
+                {t.label}
+                <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${
+                  tab === t.key ? 'bg-primary-100 text-primary-700' : 'bg-gray-100 text-gray-500'
+                }`}>{t.count}</span>
+              </button>
+            ))}
+          </div>
+          </div>
+          )}
+
           {/* Bulk action bar */}
           {isOwner && selected.size > 0 && (
             <div className="mb-3 px-4 py-2.5 bg-primary-50 border border-primary-200 rounded-xl flex items-center gap-3">
@@ -982,10 +966,6 @@ export default function WorkspaceMembersPage() {
               <div className={CC.check} />
               <div className={`${CC.member} text-[10.5px] font-semibold text-gray-400 uppercase tracking-widest`}>Member</div>
               <div className={`${CC.badge} text-[10.5px] font-semibold text-gray-400 uppercase tracking-widest`}>Type</div>
-              <div className={`${CC.uni} text-[10.5px] font-semibold text-gray-400 uppercase tracking-widest`}>University / Org</div>
-              <div className={`${CC.joined} text-[10.5px] font-semibold text-gray-400 uppercase tracking-widest`}>
-                {tab === 'pending' ? 'Requested on' : 'Joined on'}
-              </div>
               <div className={`${CC.status} text-[10.5px] font-semibold text-gray-400 uppercase tracking-widest`}>Status</div>
               <div className={`${CC.active} text-[10.5px] font-semibold text-gray-400 uppercase tracking-widest`}>Last active</div>
               <div className={CC.actions} />
@@ -1068,12 +1048,18 @@ export default function WorkspaceMembersPage() {
                   rejecting={actionLoading[m.id] === 'reject'} />
               ))
             ) : (
-              <>
+              <motion.div
+                variants={listContainerVariants}
+                initial="initial"
+                animate="animate"
+              >
                 {(pagedRows as WorkspaceMembership[]).map(m => (
-                  <MemberRow key={m.id} m={m} isOwner={isOwner}
-                    checked={selected.has(m.id)}
-                    onCheck={toggleSelect}
-                    onAction={handleRowAction} />
+                  <motion.div key={m.id} variants={tableRowVariants}>
+                    <MemberRow m={m} isOwner={isOwner}
+                      checked={selected.has(m.id)}
+                      onCheck={toggleSelect}
+                      onAction={handleRowAction} />
+                  </motion.div>
                 ))}
                 {tab === 'all' && (typeFilter === 'all' || typeFilter === 'mentor') && filteredMentors.map(g => (
                   <div key={`guest-${g.id}`} className={ROW}>
@@ -1090,18 +1076,12 @@ export default function WorkspaceMembersPage() {
                       </div>
                     </div>
                     <div className={CC.badge}><span className="text-[12.5px] text-gray-600">Mentor</span></div>
-                    <div className={CC.uni}><span className="text-[12px] text-gray-300">—</span></div>
-                    <div className={CC.joined}>
-                      {g.joined_at
-                        ? <span className="text-[12px] text-gray-600">{new Date(g.joined_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
-                        : <span className="text-[12px] text-gray-300">—</span>}
-                    </div>
                     <div className={CC.status}><span className="text-[12px] text-gray-600">Active</span></div>
                     <div className={CC.active}><span className="text-[12px] text-gray-300">—</span></div>
                     <div className={CC.actions} />
                   </div>
                 ))}
-              </>
+              </motion.div>
             )}
           </div>
           </div>

@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { AlertTriangle, Trash2, AlertCircle, CheckCircle } from 'lucide-react';
+import { AnimatedBackdrop, AnimatedDialog } from './AnimatedModal';
 
 export type ConfirmVariant = 'danger' | 'warning' | 'default';
 
@@ -61,20 +62,12 @@ export default function ConfirmDialog({
 
   return (
     <>
-      {/* Backdrop */}
-      <div
-        className="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm"
-        onClick={onCancel}
-      />
-
-      {/* Dialog */}
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-6 pointer-events-none">
+      <AnimatedBackdrop onClick={onCancel} />
+      <AnimatedDialog className="w-full max-w-sm bg-white rounded-2xl shadow-2xl border border-[#e0e0e0] p-6">
         <div
           role="dialog"
           aria-modal="true"
           aria-labelledby="confirm-title"
-          className="pointer-events-auto w-full max-w-sm bg-white rounded-2xl shadow-2xl border border-[#e0e0e0] p-6"
-          onClick={e => e.stopPropagation()}
         >
           {/* Icon + heading */}
           <div className="flex items-start gap-3.5 mb-4">
@@ -112,7 +105,7 @@ export default function ConfirmDialog({
             </button>
           </div>
         </div>
-      </div>
+      </AnimatedDialog>
     </>
   );
 }

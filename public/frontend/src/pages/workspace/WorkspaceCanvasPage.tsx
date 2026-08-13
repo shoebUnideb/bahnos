@@ -40,12 +40,27 @@ export default function WorkspaceCanvasPage() {
   const setView = (v: 'canvas' | 'kanban' | 'table' | 'gantt') =>
     setSearchParams(prev => { const p = new URLSearchParams(prev); p.set('view', v); return p; });
 
+  // Preserve node param across the canvas-switch reset
+  const pendingNodeId = useRef(searchParams.get('node') ? Number(searchParams.get('node')) : null);
+
   const [nodes,            setNodes]            = useState<WorkspaceNode[]>([]);
   const [members,          setMembers]          = useState<Member[]>([]);
   const [tasks,            setTasks]            = useState<WorkspaceTask[]>([]);
   const [presence,         setPresence]         = useState<CanvasPresenceUser[]>([]);
   const [canvasDetails,    setCanvasDetails]    = useState<Canvas | null>(null);
   const [selectedNode,     setSelectedNode]     = useState<WorkspaceNode | null>(null);
+  const [nodeOriginRect,   setNodeOriginRect]   = useState<DOMRect | null>(null);
+
+  const selectNode = useCallback((node: WorkspaceNode | null, originRect?: DOMRect | null) => {
+    setNodeOriginRect(originRect ?? null);
+    setSelectedNode(node);
+    setSearchParams(prev => {
+      const p = new URLSearchParams(prev);
+      if (node) p.set('node', String(node.id));
+      else p.delete('node');
+      return p;
+    }, { replace: true });
+  }, [setSearchParams]);
   const [createOpen,       setCreateOpen]       = useState(false);
   const [createPos,        setCreatePos]        = useState<{ x: number; y: number } | undefined>();
   const [createStatus,     setCreateStatus]     = useState<string | undefined>();
@@ -110,6 +125,7 @@ export default function WorkspaceCanvasPage() {
   useEffect(() => {
     setNodes([]);
     setSelectedNode(null);
+    setSearchParams(prev => { const p = new URLSearchParams(prev); p.delete('node'); return p; }, { replace: true });
     setPresence([]);
     setCanvasDetails(null);
     if (selectedCanvasId) setNodesLoading(true);
@@ -123,10 +139,13 @@ export default function WorkspaceCanvasPage() {
 
   // Auto-select node from URL param ?node=<id>
   useEffect(() => {
-    const nodeId = searchParams.get('node');
+    const nodeId = pendingNodeId.current ?? (searchParams.get('node') ? Number(searchParams.get('node')) : null);
     if (!nodeId || nodes.length === 0) return;
-    const found = nodes.find(n => n.id === Number(nodeId));
-    if (found) setSelectedNode(found);
+    const found = nodes.find(n => n.id === nodeId);
+    if (found) {
+      setSelectedNode(found);
+      pendingNodeId.current = null;
+    }
   }, [searchParams, nodes]);
 
   useEffect(() => {
@@ -148,9 +167,9 @@ export default function WorkspaceCanvasPage() {
     setNodes(prev => [...prev.filter(n => n.id !== node.id), node]);
     if (pendingAutoSelect.current && node.created_by?.id === user?.id) {
       pendingAutoSelect.current = false;
-      setSelectedNode(node);
+      selectNode(node);
     }
-  }, [user?.id]);
+  }, [user?.id, selectNode]);
 
   const onNodeUpdated = useCallback((node: WorkspaceNode) => {
     setNodes(prev => prev.map(n => n.id === node.id ? node : n));
@@ -160,7 +179,12 @@ export default function WorkspaceCanvasPage() {
   const onNodeDeleted = useCallback((nodeId: number) => {
     setNodes(prev => prev.filter(n => n.id !== nodeId));
     setSelectedNode(prev => prev?.id === nodeId ? null : prev);
-  }, []);
+    setSearchParams(prev => {
+      const p = new URLSearchParams(prev);
+      if (p.get('node') === String(nodeId)) p.delete('node');
+      return p;
+    }, { replace: true });
+  }, [setSearchParams]);
 
   const { sendCreate, sendUpdate, sendDelete } = useCanvasSocket({
     canvasId: selectedCanvasId ?? 0,
@@ -310,7 +334,7 @@ export default function WorkspaceCanvasPage() {
     enabled: !createOpen && !searchOpen && !templatesOpen && !importOpen,
     onNew:            () => { if (isMember && selectedCanvasId) handleQuickCreate(); },
     onDeleteSelected: () => { if (selectedNode && (isOwner || selectedNode.created_by?.id === user?.id)) handleDelete(); },
-    onEscape:         () => { setSelectedNode(null); setExportOpen(false); },
+    onEscape:         () => { selectNode(null); setExportOpen(false); },
     onSearch:         () => setSearchOpen(true),
   });
 
@@ -494,17 +518,14 @@ export default function WorkspaceCanvasPage() {
                   canManageStatuses={isOwner || isMentor}
                   onManageStatuses={() => setStatusManagerOpen(true)}
                   canAdd={isMember}
-                  onSelect={setSelectedNode}
-                  onUpdate={handleUpdateById}
-                  onDelete={handleDeleteById}
-                  onAddCard={(status) => { setCreateStatus(status); setCreatePos(undefined); setCreateOpen(true); }}
+                  onSelect={selectNode}
                 />
               ) : view === 'table' ? (
                 <TableView
                   nodes={filteredNodes}
                   statuses={statuses}
                   canEdit={isMember}
-                  onSelect={setSelectedNode}
+                  onSelect={selectNode}
                   onUpdate={handleUpdateById}
                   onBulkDelete={isOwner ? handleBulkDelete : undefined}
                 />
@@ -512,7 +533,7 @@ export default function WorkspaceCanvasPage() {
                 <GanttView
                   nodes={filteredNodes}
                   canEdit={isMember}
-                  onSelect={setSelectedNode}
+                  onSelect={selectNode}
                   onUpdate={handleUpdateById}
                 />
               ) : (
@@ -520,7 +541,7 @@ export default function WorkspaceCanvasPage() {
                   nodes={filteredNodes}
                   canCreate={isMember}
                   canManage={isOwner || isMentor}
-                  onNodeClick={setSelectedNode}
+                  onNodeClick={selectNode}
                   onNodeMoved={handleNodeMoved}
                   onEdgeConnect={isMember ? handleEdgeConnect : undefined}
                   onPaneDoubleClick={(pos) => {
@@ -544,6 +565,7 @@ export default function WorkspaceCanvasPage() {
                 return (
                   <NodeDetailPanel
                     node={selectedNode}
+                    originRect={nodeOriginRect}
                     nodes={nodes}
                     workspaceId={workspaceId}
                     members={members}
@@ -557,7 +579,7 @@ export default function WorkspaceCanvasPage() {
                     canAddChild={canEditFields}
                     canSetNodePermission={canSetNodePerm}
                     canvasPermissionMode={canvasDetails?.permission_mode ?? 'restricted'}
-                    onClose={() => setSelectedNode(null)}
+                    onClose={() => selectNode(null)}
                     onUpdate={handleUpdate}
                     onDelete={handleDelete}
                     onLinkTask={handleLinkTask}
@@ -565,7 +587,7 @@ export default function WorkspaceCanvasPage() {
                     onAddLabel={handleAddNodeLabel}
                     onRemoveLabel={handleRemoveNodeLabel}
                     onCreateLabel={handleCreateLabel}
-                    onSelectNode={setSelectedNode}
+                    onSelectNode={selectNode}
                     onCreateChild={handleCreateChild}
                   />
                 );
@@ -592,7 +614,7 @@ export default function WorkspaceCanvasPage() {
       {searchOpen && (
         <NodeSearchModal
           nodes={nodes}
-          onSelect={(node) => setSelectedNode(node)}
+          onSelect={(node) => selectNode(node)}
           onClose={() => setSearchOpen(false)}
         />
       )}

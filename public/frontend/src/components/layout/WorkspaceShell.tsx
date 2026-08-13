@@ -1,8 +1,11 @@
 import { useRef, useState, useCallback, useEffect } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { AnimatePresence, motion } from 'framer-motion';
+import { pageVariants, pageTransition } from '../../lib/motionVariants';
 import { WorkspaceProvider, useWorkspace } from '../../context/WorkspaceContext';
 import WorkspaceSidebar from '../workspace/WorkspaceSidebar';
 import WorkspaceLandingPage from '../../pages/workspace/WorkspaceLandingPage';
+import WorkspaceNotFoundPage from '../../pages/errors/WorkspaceNotFoundPage';
 import Topbar from './Topbar';
 import Footer from './Footer';
 import MobileBottomBar from './MobileBottomBar';
@@ -126,6 +129,11 @@ function WorkspaceShellInner() {
 
   const effectiveWidth = isMobile ? 0 : (collapsed ? COLLAPSED_WIDTH : sidebarWidth);
 
+  // Expose sidebar width as a CSS variable so fixed overlays (modals) can center in the content area
+  useEffect(() => {
+    document.documentElement.style.setProperty('--ws-sidebar-w', `${effectiveWidth}px`);
+  }, [effectiveWidth]);
+
   const answeredIds = new Set(wsAnswers.filter(a => a.answer_text.trim()).map(a => a.question));
   const hasUnanswered = wsOnboardingLoaded &&
     wsQuestions.length > 0 &&
@@ -144,14 +152,7 @@ function WorkspaceShellInner() {
   }
 
   if (error || !workspace) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-[#f8f8f8]">
-        <div className="text-center">
-          <p className="text-[16px] font-semibold text-gray-700 mb-1">Workspace not found</p>
-          <p className="text-[13px] text-gray-400">This workspace doesn't exist or has been removed.</p>
-        </div>
-      </div>
-    );
+    return <WorkspaceNotFoundPage />;
   }
 
   return (
@@ -171,7 +172,7 @@ function WorkspaceShellInner() {
       )}
 
       <div
-        className="md:mt-10 flex flex-col min-h-[var(--shell-h)] pb-14 md:pb-0 transition-all duration-200"
+        className="lg:mt-10 flex flex-col min-h-[var(--shell-h)] pb-14 lg:pb-0 transition-all duration-200"
         style={{ marginLeft: isMobile ? 0 : effectiveWidth }}
       >
         {showWsBanner && (
@@ -181,8 +182,19 @@ function WorkspaceShellInner() {
             onCta={() => setShowWsForm(true)}
           />
         )}
-        <main className={`flex-1 ${location.pathname.endsWith('/canvas') ? '' : 'p-6'}`}>
-          {!isMember ? <WorkspaceLandingPage /> : <Outlet />}
+        <main className={`flex-1 ${location.pathname.endsWith('/canvas') ? '' : 'p-3 sm:p-4 lg:p-6'}`}>
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={location.pathname}
+              variants={pageVariants}
+              initial="initial"
+              animate="animate"
+              exit="exit"
+              transition={pageTransition}
+            >
+              {!isMember ? <WorkspaceLandingPage /> : <Outlet />}
+            </motion.div>
+          </AnimatePresence>
         </main>
         <Footer />
       </div>
