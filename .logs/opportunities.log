@@ -15501,3 +15501,405 @@ Traceback (most recent call last):
         "%s has no %s." % (self.field.model.__name__, self.field.name)
     )
 core.models.Post.author.RelatedObjectDoesNotExist: Post has no author.. Did you mean: 'author_id'?
+2026-08-13 00:42:44,970 WARNING  Unauthorized: /api/notifications/
+2026-08-13 00:42:45,766 ERROR    Internal Server Error: /api/feed/
+Traceback (most recent call last):
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/asgiref/sync.py", line 557, in thread_handler
+    raise exc_info[1]
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/django/core/handlers/exception.py", line 42, in inner
+    response = await get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/asgiref/sync.py", line 557, in thread_handler
+    raise exc_info[1]
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/django/core/handlers/base.py", line 253, in _get_response_async
+    response = await wrapped_callback(
+               ^^^^^^^^^^^^^^^^^^^^^^^
+        request, *callback_args, **callback_kwargs
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/asgiref/sync.py", line 506, in __call__
+    ret = await asyncio.shield(exec_coro)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/asgiref/current_thread_executor.py", line 40, in run
+    result = self.fn(*self.args, **self.kwargs)
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/asgiref/sync.py", line 561, in thread_handler
+    return func(*args, **kwargs)
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/django/views/decorators/csrf.py", line 56, in wrapper_view
+    return view_func(*args, **kwargs)
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/django/views/generic/base.py", line 104, in view
+    return self.dispatch(request, *args, **kwargs)
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/rest_framework/views.py", line 509, in dispatch
+    response = self.handle_exception(exc)
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/rest_framework/views.py", line 469, in handle_exception
+    self.raise_uncaught_exception(exc)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/rest_framework/views.py", line 480, in raise_uncaught_exception
+    raise exc
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/rest_framework/views.py", line 506, in dispatch
+    response = handler(request, *args, **kwargs)
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/rest_framework/decorators.py", line 50, in handler
+    return func(*args, **kwargs)
+  File "/Users/I770121/Documents/GILE org/opportunities/backend/core/api_views.py", line 1061, in feed_list
+    return Response([_serialize_post(p, user) for p in posts])
+                     ~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/Users/I770121/Documents/GILE org/opportunities/backend/core/api_views.py", line 935, in _serialize_post
+    author_data = UserSerializer(post.author).data
+                                 ^^^^^^^^^^^
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/django/db/models/fields/related_descriptors.py", line 246, in __get__
+    raise self.RelatedObjectDoesNotExist(
+        "%s has no %s." % (self.field.model.__name__, self.field.name)
+    )
+core.models.Post.author.RelatedObjectDoesNotExist: Post has no author.. Did you mean: 'author_id'?
+2026-08-13 00:42:45,861 ERROR    Internal Server Error: /api/feed/
+Traceback (most recent call last):
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/asgiref/sync.py", line 557, in thread_handler
+    raise exc_info[1]
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/django/core/handlers/exception.py", line 42, in inner
+    response = await get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/asgiref/sync.py", line 557, in thread_handler
+    raise exc_info[1]
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/django/core/handlers/base.py", line 253, in _get_response_async
+    response = await wrapped_callback(
+               ^^^^^^^^^^^^^^^^^^^^^^^
+        request, *callback_args, **callback_kwargs
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/asgiref/sync.py", line 506, in __call__
+    ret = await asyncio.shield(exec_coro)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/asgiref/current_thread_executor.py", line 40, in run
+    result = self.fn(*self.args, **self.kwargs)
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/asgiref/sync.py", line 561, in thread_handler
+    return func(*args, **kwargs)
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/django/views/decorators/csrf.py", line 56, in wrapper_view
+    return view_func(*args, **kwargs)
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/django/views/generic/base.py", line 104, in view
+    return self.dispatch(request, *args, **kwargs)
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/rest_framework/views.py", line 509, in dispatch
+    response = self.handle_exception(exc)
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/rest_framework/views.py", line 469, in handle_exception
+    self.raise_uncaught_exception(exc)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/rest_framework/views.py", line 480, in raise_uncaught_exception
+    raise exc
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/rest_framework/views.py", line 506, in dispatch
+    response = handler(request, *args, **kwargs)
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/rest_framework/decorators.py", line 50, in handler
+    return func(*args, **kwargs)
+  File "/Users/I770121/Documents/GILE org/opportunities/backend/core/api_views.py", line 1061, in feed_list
+    return Response([_serialize_post(p, user) for p in posts])
+                     ~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/Users/I770121/Documents/GILE org/opportunities/backend/core/api_views.py", line 935, in _serialize_post
+    author_data = UserSerializer(post.author).data
+                                 ^^^^^^^^^^^
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/django/db/models/fields/related_descriptors.py", line 246, in __get__
+    raise self.RelatedObjectDoesNotExist(
+        "%s has no %s." % (self.field.model.__name__, self.field.name)
+    )
+core.models.Post.author.RelatedObjectDoesNotExist: Post has no author.. Did you mean: 'author_id'?
+2026-08-13 00:47:44,967 WARNING  Unauthorized: /api/notifications/
+2026-08-13 03:43:30,360 ERROR    Internal Server Error: /api/feed/
+Traceback (most recent call last):
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/asgiref/sync.py", line 557, in thread_handler
+    raise exc_info[1]
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/django/core/handlers/exception.py", line 42, in inner
+    response = await get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/asgiref/sync.py", line 557, in thread_handler
+    raise exc_info[1]
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/django/core/handlers/base.py", line 253, in _get_response_async
+    response = await wrapped_callback(
+               ^^^^^^^^^^^^^^^^^^^^^^^
+        request, *callback_args, **callback_kwargs
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/asgiref/sync.py", line 506, in __call__
+    ret = await asyncio.shield(exec_coro)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/asgiref/current_thread_executor.py", line 40, in run
+    result = self.fn(*self.args, **self.kwargs)
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/asgiref/sync.py", line 561, in thread_handler
+    return func(*args, **kwargs)
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/django/views/decorators/csrf.py", line 56, in wrapper_view
+    return view_func(*args, **kwargs)
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/django/views/generic/base.py", line 104, in view
+    return self.dispatch(request, *args, **kwargs)
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/rest_framework/views.py", line 509, in dispatch
+    response = self.handle_exception(exc)
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/rest_framework/views.py", line 469, in handle_exception
+    self.raise_uncaught_exception(exc)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/rest_framework/views.py", line 480, in raise_uncaught_exception
+    raise exc
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/rest_framework/views.py", line 506, in dispatch
+    response = handler(request, *args, **kwargs)
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/rest_framework/decorators.py", line 50, in handler
+    return func(*args, **kwargs)
+  File "/Users/I770121/Documents/GILE org/opportunities/backend/core/api_views.py", line 1061, in feed_list
+    return Response([_serialize_post(p, user) for p in posts])
+                     ~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/Users/I770121/Documents/GILE org/opportunities/backend/core/api_views.py", line 935, in _serialize_post
+    author_data = UserSerializer(post.author).data
+                                 ^^^^^^^^^^^
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/django/db/models/fields/related_descriptors.py", line 246, in __get__
+    raise self.RelatedObjectDoesNotExist(
+        "%s has no %s." % (self.field.model.__name__, self.field.name)
+    )
+core.models.Post.author.RelatedObjectDoesNotExist: Post has no author.. Did you mean: 'author_id'?
+2026-08-13 03:43:30,599 ERROR    Internal Server Error: /api/feed/
+Traceback (most recent call last):
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/asgiref/sync.py", line 557, in thread_handler
+    raise exc_info[1]
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/django/core/handlers/exception.py", line 42, in inner
+    response = await get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/asgiref/sync.py", line 557, in thread_handler
+    raise exc_info[1]
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/django/core/handlers/base.py", line 253, in _get_response_async
+    response = await wrapped_callback(
+               ^^^^^^^^^^^^^^^^^^^^^^^
+        request, *callback_args, **callback_kwargs
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/asgiref/sync.py", line 506, in __call__
+    ret = await asyncio.shield(exec_coro)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/asgiref/current_thread_executor.py", line 40, in run
+    result = self.fn(*self.args, **self.kwargs)
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/asgiref/sync.py", line 561, in thread_handler
+    return func(*args, **kwargs)
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/django/views/decorators/csrf.py", line 56, in wrapper_view
+    return view_func(*args, **kwargs)
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/django/views/generic/base.py", line 104, in view
+    return self.dispatch(request, *args, **kwargs)
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/rest_framework/views.py", line 509, in dispatch
+    response = self.handle_exception(exc)
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/rest_framework/views.py", line 469, in handle_exception
+    self.raise_uncaught_exception(exc)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/rest_framework/views.py", line 480, in raise_uncaught_exception
+    raise exc
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/rest_framework/views.py", line 506, in dispatch
+    response = handler(request, *args, **kwargs)
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/rest_framework/decorators.py", line 50, in handler
+    return func(*args, **kwargs)
+  File "/Users/I770121/Documents/GILE org/opportunities/backend/core/api_views.py", line 1061, in feed_list
+    return Response([_serialize_post(p, user) for p in posts])
+                     ~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/Users/I770121/Documents/GILE org/opportunities/backend/core/api_views.py", line 935, in _serialize_post
+    author_data = UserSerializer(post.author).data
+                                 ^^^^^^^^^^^
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/django/db/models/fields/related_descriptors.py", line 246, in __get__
+    raise self.RelatedObjectDoesNotExist(
+        "%s has no %s." % (self.field.model.__name__, self.field.name)
+    )
+core.models.Post.author.RelatedObjectDoesNotExist: Post has no author.. Did you mean: 'author_id'?
+2026-08-13 03:46:00,231 ERROR    Internal Server Error: /api/feed/
+Traceback (most recent call last):
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/asgiref/sync.py", line 557, in thread_handler
+    raise exc_info[1]
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/django/core/handlers/exception.py", line 42, in inner
+    response = await get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/asgiref/sync.py", line 557, in thread_handler
+    raise exc_info[1]
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/django/core/handlers/base.py", line 253, in _get_response_async
+    response = await wrapped_callback(
+               ^^^^^^^^^^^^^^^^^^^^^^^
+        request, *callback_args, **callback_kwargs
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/asgiref/sync.py", line 506, in __call__
+    ret = await asyncio.shield(exec_coro)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/asgiref/current_thread_executor.py", line 40, in run
+    result = self.fn(*self.args, **self.kwargs)
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/asgiref/sync.py", line 561, in thread_handler
+    return func(*args, **kwargs)
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/django/views/decorators/csrf.py", line 56, in wrapper_view
+    return view_func(*args, **kwargs)
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/django/views/generic/base.py", line 104, in view
+    return self.dispatch(request, *args, **kwargs)
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/rest_framework/views.py", line 509, in dispatch
+    response = self.handle_exception(exc)
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/rest_framework/views.py", line 469, in handle_exception
+    self.raise_uncaught_exception(exc)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/rest_framework/views.py", line 480, in raise_uncaught_exception
+    raise exc
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/rest_framework/views.py", line 506, in dispatch
+    response = handler(request, *args, **kwargs)
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/rest_framework/decorators.py", line 50, in handler
+    return func(*args, **kwargs)
+  File "/Users/I770121/Documents/GILE org/opportunities/backend/core/api_views.py", line 1061, in feed_list
+    return Response([_serialize_post(p, user) for p in posts])
+                     ~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/Users/I770121/Documents/GILE org/opportunities/backend/core/api_views.py", line 935, in _serialize_post
+    author_data = UserSerializer(post.author).data
+                                 ^^^^^^^^^^^
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/django/db/models/fields/related_descriptors.py", line 246, in __get__
+    raise self.RelatedObjectDoesNotExist(
+        "%s has no %s." % (self.field.model.__name__, self.field.name)
+    )
+core.models.Post.author.RelatedObjectDoesNotExist: Post has no author.. Did you mean: 'author_id'?
+2026-08-13 03:46:00,274 ERROR    Internal Server Error: /api/feed/
+Traceback (most recent call last):
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/asgiref/sync.py", line 557, in thread_handler
+    raise exc_info[1]
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/django/core/handlers/exception.py", line 42, in inner
+    response = await get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/asgiref/sync.py", line 557, in thread_handler
+    raise exc_info[1]
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/django/core/handlers/base.py", line 253, in _get_response_async
+    response = await wrapped_callback(
+               ^^^^^^^^^^^^^^^^^^^^^^^
+        request, *callback_args, **callback_kwargs
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/asgiref/sync.py", line 506, in __call__
+    ret = await asyncio.shield(exec_coro)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/asgiref/current_thread_executor.py", line 40, in run
+    result = self.fn(*self.args, **self.kwargs)
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/asgiref/sync.py", line 561, in thread_handler
+    return func(*args, **kwargs)
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/django/views/decorators/csrf.py", line 56, in wrapper_view
+    return view_func(*args, **kwargs)
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/django/views/generic/base.py", line 104, in view
+    return self.dispatch(request, *args, **kwargs)
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/rest_framework/views.py", line 509, in dispatch
+    response = self.handle_exception(exc)
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/rest_framework/views.py", line 469, in handle_exception
+    self.raise_uncaught_exception(exc)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/rest_framework/views.py", line 480, in raise_uncaught_exception
+    raise exc
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/rest_framework/views.py", line 506, in dispatch
+    response = handler(request, *args, **kwargs)
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/rest_framework/decorators.py", line 50, in handler
+    return func(*args, **kwargs)
+  File "/Users/I770121/Documents/GILE org/opportunities/backend/core/api_views.py", line 1061, in feed_list
+    return Response([_serialize_post(p, user) for p in posts])
+                     ~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/Users/I770121/Documents/GILE org/opportunities/backend/core/api_views.py", line 935, in _serialize_post
+    author_data = UserSerializer(post.author).data
+                                 ^^^^^^^^^^^
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/django/db/models/fields/related_descriptors.py", line 246, in __get__
+    raise self.RelatedObjectDoesNotExist(
+        "%s has no %s." % (self.field.model.__name__, self.field.name)
+    )
+core.models.Post.author.RelatedObjectDoesNotExist: Post has no author.. Did you mean: 'author_id'?
+2026-08-13 04:25:19,541 ERROR    Internal Server Error: /api/feed/
+Traceback (most recent call last):
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/asgiref/sync.py", line 557, in thread_handler
+    raise exc_info[1]
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/django/core/handlers/exception.py", line 42, in inner
+    response = await get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/asgiref/sync.py", line 557, in thread_handler
+    raise exc_info[1]
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/django/core/handlers/base.py", line 253, in _get_response_async
+    response = await wrapped_callback(
+               ^^^^^^^^^^^^^^^^^^^^^^^
+        request, *callback_args, **callback_kwargs
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/asgiref/sync.py", line 506, in __call__
+    ret = await asyncio.shield(exec_coro)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/asgiref/current_thread_executor.py", line 40, in run
+    result = self.fn(*self.args, **self.kwargs)
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/asgiref/sync.py", line 561, in thread_handler
+    return func(*args, **kwargs)
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/django/views/decorators/csrf.py", line 56, in wrapper_view
+    return view_func(*args, **kwargs)
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/django/views/generic/base.py", line 104, in view
+    return self.dispatch(request, *args, **kwargs)
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/rest_framework/views.py", line 509, in dispatch
+    response = self.handle_exception(exc)
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/rest_framework/views.py", line 469, in handle_exception
+    self.raise_uncaught_exception(exc)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/rest_framework/views.py", line 480, in raise_uncaught_exception
+    raise exc
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/rest_framework/views.py", line 506, in dispatch
+    response = handler(request, *args, **kwargs)
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/rest_framework/decorators.py", line 50, in handler
+    return func(*args, **kwargs)
+  File "/Users/I770121/Documents/GILE org/opportunities/backend/core/api_views.py", line 1061, in feed_list
+    return Response([_serialize_post(p, user) for p in posts])
+                     ~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/Users/I770121/Documents/GILE org/opportunities/backend/core/api_views.py", line 935, in _serialize_post
+    author_data = UserSerializer(post.author).data
+                                 ^^^^^^^^^^^
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/django/db/models/fields/related_descriptors.py", line 246, in __get__
+    raise self.RelatedObjectDoesNotExist(
+        "%s has no %s." % (self.field.model.__name__, self.field.name)
+    )
+core.models.Post.author.RelatedObjectDoesNotExist: Post has no author.. Did you mean: 'author_id'?
+2026-08-13 04:25:19,598 ERROR    Internal Server Error: /api/feed/
+Traceback (most recent call last):
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/asgiref/sync.py", line 557, in thread_handler
+    raise exc_info[1]
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/django/core/handlers/exception.py", line 42, in inner
+    response = await get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/asgiref/sync.py", line 557, in thread_handler
+    raise exc_info[1]
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/django/core/handlers/base.py", line 253, in _get_response_async
+    response = await wrapped_callback(
+               ^^^^^^^^^^^^^^^^^^^^^^^
+        request, *callback_args, **callback_kwargs
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/asgiref/sync.py", line 506, in __call__
+    ret = await asyncio.shield(exec_coro)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/asgiref/current_thread_executor.py", line 40, in run
+    result = self.fn(*self.args, **self.kwargs)
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/asgiref/sync.py", line 561, in thread_handler
+    return func(*args, **kwargs)
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/django/views/decorators/csrf.py", line 56, in wrapper_view
+    return view_func(*args, **kwargs)
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/django/views/generic/base.py", line 104, in view
+    return self.dispatch(request, *args, **kwargs)
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/rest_framework/views.py", line 509, in dispatch
+    response = self.handle_exception(exc)
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/rest_framework/views.py", line 469, in handle_exception
+    self.raise_uncaught_exception(exc)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/rest_framework/views.py", line 480, in raise_uncaught_exception
+    raise exc
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/rest_framework/views.py", line 506, in dispatch
+    response = handler(request, *args, **kwargs)
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/rest_framework/decorators.py", line 50, in handler
+    return func(*args, **kwargs)
+  File "/Users/I770121/Documents/GILE org/opportunities/backend/core/api_views.py", line 1061, in feed_list
+    return Response([_serialize_post(p, user) for p in posts])
+                     ~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/Users/I770121/Documents/GILE org/opportunities/backend/core/api_views.py", line 935, in _serialize_post
+    author_data = UserSerializer(post.author).data
+                                 ^^^^^^^^^^^
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/django/db/models/fields/related_descriptors.py", line 246, in __get__
+    raise self.RelatedObjectDoesNotExist(
+        "%s has no %s." % (self.field.model.__name__, self.field.name)
+    )
+core.models.Post.author.RelatedObjectDoesNotExist: Post has no author.. Did you mean: 'author_id'?
