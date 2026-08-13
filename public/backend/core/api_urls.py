@@ -181,10 +181,13 @@ urlpatterns = [
     # Canvas structure (projects / folders / canvases)
     path('workspaces/<int:workspace_id>/projects/',                                        api_views.workspace_projects,          name='api_workspace_projects'),
     path('workspaces/<int:workspace_id>/projects/<int:project_id>/',                       api_views.workspace_project_detail,    name='api_workspace_project_detail'),
+    path('workspaces/<int:workspace_id>/projects/<int:project_id>/permissions/',           api_views.project_permissions,         name='api_project_permissions'),
     path('workspaces/<int:workspace_id>/projects/<int:project_id>/folders/',               api_views.project_folders,             name='api_project_folders'),
     path('workspaces/<int:workspace_id>/projects/<int:project_id>/folders/<int:folder_id>/', api_views.project_folder_detail,     name='api_project_folder_detail'),
+    path('workspaces/<int:workspace_id>/projects/<int:project_id>/folders/<int:folder_id>/permissions/', api_views.folder_permissions, name='api_folder_permissions'),
     path('workspaces/<int:workspace_id>/projects/<int:project_id>/folders/<int:folder_id>/canvases/', api_views.folder_canvases,  name='api_folder_canvases'),
     path('canvas/<int:canvas_id>/',                                                        api_views.canvas_detail,               name='api_canvas_detail'),
+    path('canvas/<int:canvas_id>/permissions/',                                            api_views.canvas_permissions,          name='api_canvas_permissions'),
     # Canvas nodes (canvas-scoped)
     path('canvas/<int:canvas_id>/nodes/',                                                  api_views.canvas_nodes_list,                name='api_canvas_nodes_list'),
     path('canvas/<int:canvas_id>/nodes/<int:node_id>/',                                    api_views.canvas_node_detail,               name='api_canvas_node_detail'),

@@ -14,3 +14,389 @@
 2026-08-10 14:27:33,856 WARNING  Bad Request: /api/auth/login/
 2026-08-10 14:27:36,116 WARNING  Bad Request: /api/auth/login/
 2026-08-10 14:27:39,891 WARNING  Bad Request: /api/auth/login/
+2026-08-11 10:49:34,923 WARNING  Bad Request: /api/auth/register/
+2026-08-11 10:52:02,110 WARNING  Shadow sync failed for public_shadow user_id=9
+Traceback (most recent call last):
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/django/db/backends/utils.py", line 89, in _execute
+    return self.cursor.execute(sql, params)
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+psycopg2.errors.UniqueViolation: duplicate key value violates unique constraint "accounts_customuser_username_key"
+DETAIL:  Key (username)=(mentor1) already exists.
+
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/I770121/Documents/GILE org/auth/backend/accounts_api/signals.py", line 58, in sync_user_to_shadows
+    cur.execute(_UPSERT_SQL, row)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/django/db/backends/utils.py", line 67, in execute
+    return self._execute_with_wrappers(
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        sql, params, many=False, executor=self._execute
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/django/db/backends/utils.py", line 80, in _execute_with_wrappers
+    return executor(sql, params, many, context)
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/django/db/backends/utils.py", line 84, in _execute
+    with self.db.wrap_database_errors:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/django/db/utils.py", line 91, in __exit__
+    raise dj_exc_value.with_traceback(traceback) from exc_value
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/django/db/backends/utils.py", line 89, in _execute
+    return self.cursor.execute(sql, params)
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+django.db.utils.IntegrityError: duplicate key value violates unique constraint "accounts_customuser_username_key"
+DETAIL:  Key (username)=(mentor1) already exists.
+
+2026-08-11 10:52:02,127 WARNING  Shadow sync failed for internal_shadow user_id=9
+Traceback (most recent call last):
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/django/db/backends/utils.py", line 89, in _execute
+    return self.cursor.execute(sql, params)
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+psycopg2.errors.UndefinedColumn: column "onboarding_complete" of relation "accounts_customuser" does not exist
+LINE 6:          font_style, onboarding_complete, has_internal_acces...
+                             ^
+
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/I770121/Documents/GILE org/auth/backend/accounts_api/signals.py", line 58, in sync_user_to_shadows
+    cur.execute(_UPSERT_SQL, row)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/django/db/backends/utils.py", line 67, in execute
+    return self._execute_with_wrappers(
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        sql, params, many=False, executor=self._execute
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/django/db/backends/utils.py", line 80, in _execute_with_wrappers
+    return executor(sql, params, many, context)
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/django/db/backends/utils.py", line 84, in _execute
+    with self.db.wrap_database_errors:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/django/db/utils.py", line 91, in __exit__
+    raise dj_exc_value.with_traceback(traceback) from exc_value
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/django/db/backends/utils.py", line 89, in _execute
+    return self.cursor.execute(sql, params)
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+django.db.utils.ProgrammingError: column "onboarding_complete" of relation "accounts_customuser" does not exist
+LINE 6:          font_style, onboarding_complete, has_internal_acces...
+                             ^
+
+2026-08-11 10:52:44,169 WARNING  Shadow sync failed for public_shadow user_id=10
+Traceback (most recent call last):
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/django/db/backends/utils.py", line 89, in _execute
+    return self.cursor.execute(sql, params)
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+psycopg2.errors.UniqueViolation: duplicate key value violates unique constraint "accounts_customuser_username_key"
+DETAIL:  Key (username)=(mentor1) already exists.
+
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/I770121/Documents/GILE org/auth/backend/accounts_api/signals.py", line 58, in sync_user_to_shadows
+    cur.execute(_UPSERT_SQL, row)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/django/db/backends/utils.py", line 67, in execute
+    return self._execute_with_wrappers(
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        sql, params, many=False, executor=self._execute
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/django/db/backends/utils.py", line 80, in _execute_with_wrappers
+    return executor(sql, params, many, context)
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/django/db/backends/utils.py", line 84, in _execute
+    with self.db.wrap_database_errors:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/django/db/utils.py", line 91, in __exit__
+    raise dj_exc_value.with_traceback(traceback) from exc_value
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/django/db/backends/utils.py", line 89, in _execute
+    return self.cursor.execute(sql, params)
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+django.db.utils.IntegrityError: duplicate key value violates unique constraint "accounts_customuser_username_key"
+DETAIL:  Key (username)=(mentor1) already exists.
+
+2026-08-11 10:52:44,187 WARNING  Shadow sync failed for internal_shadow user_id=10
+Traceback (most recent call last):
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/django/db/backends/utils.py", line 89, in _execute
+    return self.cursor.execute(sql, params)
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+psycopg2.errors.UndefinedColumn: column "onboarding_complete" of relation "accounts_customuser" does not exist
+LINE 6:          font_style, onboarding_complete, has_internal_acces...
+                             ^
+
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/I770121/Documents/GILE org/auth/backend/accounts_api/signals.py", line 58, in sync_user_to_shadows
+    cur.execute(_UPSERT_SQL, row)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/django/db/backends/utils.py", line 67, in execute
+    return self._execute_with_wrappers(
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        sql, params, many=False, executor=self._execute
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/django/db/backends/utils.py", line 80, in _execute_with_wrappers
+    return executor(sql, params, many, context)
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/django/db/backends/utils.py", line 84, in _execute
+    with self.db.wrap_database_errors:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/django/db/utils.py", line 91, in __exit__
+    raise dj_exc_value.with_traceback(traceback) from exc_value
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/django/db/backends/utils.py", line 89, in _execute
+    return self.cursor.execute(sql, params)
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+django.db.utils.ProgrammingError: column "onboarding_complete" of relation "accounts_customuser" does not exist
+LINE 6:          font_style, onboarding_complete, has_internal_acces...
+                             ^
+
+2026-08-11 13:35:15,976 WARNING  Shadow sync failed for internal_shadow user_id=10
+Traceback (most recent call last):
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/django/db/backends/utils.py", line 89, in _execute
+    return self.cursor.execute(sql, params)
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+psycopg2.errors.UndefinedColumn: column "onboarding_complete" of relation "accounts_customuser" does not exist
+LINE 6:          font_style, onboarding_complete, has_internal_acces...
+                             ^
+
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/I770121/Documents/GILE org/auth/backend/accounts_api/signals.py", line 58, in sync_user_to_shadows
+    cur.execute(_UPSERT_SQL, row)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/django/db/backends/utils.py", line 67, in execute
+    return self._execute_with_wrappers(
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        sql, params, many=False, executor=self._execute
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/django/db/backends/utils.py", line 80, in _execute_with_wrappers
+    return executor(sql, params, many, context)
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/django/db/backends/utils.py", line 84, in _execute
+    with self.db.wrap_database_errors:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/django/db/utils.py", line 91, in __exit__
+    raise dj_exc_value.with_traceback(traceback) from exc_value
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/django/db/backends/utils.py", line 89, in _execute
+    return self.cursor.execute(sql, params)
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+django.db.utils.ProgrammingError: column "onboarding_complete" of relation "accounts_customuser" does not exist
+LINE 6:          font_style, onboarding_complete, has_internal_acces...
+                             ^
+
+2026-08-11 13:35:18,449 WARNING  Shadow sync failed for internal_shadow user_id=10
+Traceback (most recent call last):
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/django/db/backends/utils.py", line 89, in _execute
+    return self.cursor.execute(sql, params)
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+psycopg2.errors.UndefinedColumn: column "onboarding_complete" of relation "accounts_customuser" does not exist
+LINE 6:          font_style, onboarding_complete, has_internal_acces...
+                             ^
+
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/I770121/Documents/GILE org/auth/backend/accounts_api/signals.py", line 58, in sync_user_to_shadows
+    cur.execute(_UPSERT_SQL, row)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/django/db/backends/utils.py", line 67, in execute
+    return self._execute_with_wrappers(
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        sql, params, many=False, executor=self._execute
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/django/db/backends/utils.py", line 80, in _execute_with_wrappers
+    return executor(sql, params, many, context)
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/django/db/backends/utils.py", line 84, in _execute
+    with self.db.wrap_database_errors:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/django/db/utils.py", line 91, in __exit__
+    raise dj_exc_value.with_traceback(traceback) from exc_value
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/django/db/backends/utils.py", line 89, in _execute
+    return self.cursor.execute(sql, params)
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+django.db.utils.ProgrammingError: column "onboarding_complete" of relation "accounts_customuser" does not exist
+LINE 6:          font_style, onboarding_complete, has_internal_acces...
+                             ^
+
+2026-08-11 13:37:15,313 WARNING  Shadow sync failed for internal_shadow user_id=10
+Traceback (most recent call last):
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/django/db/backends/utils.py", line 89, in _execute
+    return self.cursor.execute(sql, params)
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+psycopg2.errors.UndefinedColumn: column "onboarding_complete" of relation "accounts_customuser" does not exist
+LINE 6:          font_style, onboarding_complete, has_internal_acces...
+                             ^
+
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/I770121/Documents/GILE org/auth/backend/accounts_api/signals.py", line 58, in sync_user_to_shadows
+    cur.execute(_UPSERT_SQL, row)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/django/db/backends/utils.py", line 67, in execute
+    return self._execute_with_wrappers(
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        sql, params, many=False, executor=self._execute
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/django/db/backends/utils.py", line 80, in _execute_with_wrappers
+    return executor(sql, params, many, context)
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/django/db/backends/utils.py", line 84, in _execute
+    with self.db.wrap_database_errors:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/django/db/utils.py", line 91, in __exit__
+    raise dj_exc_value.with_traceback(traceback) from exc_value
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/django/db/backends/utils.py", line 89, in _execute
+    return self.cursor.execute(sql, params)
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+django.db.utils.ProgrammingError: column "onboarding_complete" of relation "accounts_customuser" does not exist
+LINE 6:          font_style, onboarding_complete, has_internal_acces...
+                             ^
+
+2026-08-11 13:46:39,199 WARNING  Shadow sync failed for internal_shadow user_id=11
+Traceback (most recent call last):
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/django/db/backends/utils.py", line 89, in _execute
+    return self.cursor.execute(sql, params)
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+psycopg2.errors.UndefinedColumn: column "onboarding_complete" of relation "accounts_customuser" does not exist
+LINE 6:          font_style, onboarding_complete, has_internal_acces...
+                             ^
+
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/I770121/Documents/GILE org/auth/backend/accounts_api/signals.py", line 58, in sync_user_to_shadows
+    cur.execute(_UPSERT_SQL, row)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/django/db/backends/utils.py", line 67, in execute
+    return self._execute_with_wrappers(
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        sql, params, many=False, executor=self._execute
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/django/db/backends/utils.py", line 80, in _execute_with_wrappers
+    return executor(sql, params, many, context)
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/django/db/backends/utils.py", line 84, in _execute
+    with self.db.wrap_database_errors:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/django/db/utils.py", line 91, in __exit__
+    raise dj_exc_value.with_traceback(traceback) from exc_value
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/django/db/backends/utils.py", line 89, in _execute
+    return self.cursor.execute(sql, params)
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+django.db.utils.ProgrammingError: column "onboarding_complete" of relation "accounts_customuser" does not exist
+LINE 6:          font_style, onboarding_complete, has_internal_acces...
+                             ^
+
+2026-08-11 15:19:01,944 WARNING  Bad Request: /api/auth/login/
+2026-08-11 15:19:45,562 WARNING  Not Found: /api/auth/token/
+2026-08-11 15:19:57,184 WARNING  Not Found: /api/auth/token/
+2026-08-11 15:19:57,187 WARNING  Not Found: /api/token/
+2026-08-11 15:19:57,190 WARNING  Not Found: /auth/token/
+2026-08-11 15:19:57,192 WARNING  Not Found: /api/users/login/
+2026-08-11 15:21:39,802 WARNING  Bad Request: /api/auth/login/
+2026-08-11 15:22:05,675 WARNING  Bad Request: /api/auth/login/
+2026-08-11 15:22:05,787 WARNING  Bad Request: /api/auth/login/
+2026-08-11 15:22:05,902 WARNING  Bad Request: /api/auth/login/
+2026-08-11 15:22:06,015 WARNING  Bad Request: /api/auth/login/
+2026-08-11 15:22:06,127 WARNING  Bad Request: /api/auth/login/
+2026-08-11 15:22:06,272 WARNING  Bad Request: /api/auth/login/
+2026-08-11 15:22:06,385 WARNING  Bad Request: /api/auth/login/
+2026-08-12 08:37:50,055 WARNING  Unauthorized: /api/auth/token/refresh/
+2026-08-12 15:21:19,361 WARNING  Unauthorized: /api/auth/token/refresh/
+2026-08-12 17:22:27,971 WARNING  Unauthorized: /api/auth/token/refresh/
+2026-08-12 17:22:27,973 WARNING  Unauthorized: /api/auth/token/refresh/
+2026-08-12 20:22:28,295 WARNING  Shadow sync failed for internal_shadow user_id=11
+Traceback (most recent call last):
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/django/db/backends/utils.py", line 89, in _execute
+    return self.cursor.execute(sql, params)
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+psycopg2.errors.UndefinedColumn: column "onboarding_complete" of relation "accounts_customuser" does not exist
+LINE 6:          font_style, onboarding_complete, has_internal_acces...
+                             ^
+
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/I770121/Documents/GILE org/auth/backend/accounts_api/signals.py", line 58, in sync_user_to_shadows
+    cur.execute(_UPSERT_SQL, row)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/django/db/backends/utils.py", line 67, in execute
+    return self._execute_with_wrappers(
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        sql, params, many=False, executor=self._execute
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/django/db/backends/utils.py", line 80, in _execute_with_wrappers
+    return executor(sql, params, many, context)
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/django/db/backends/utils.py", line 84, in _execute
+    with self.db.wrap_database_errors:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/django/db/utils.py", line 91, in __exit__
+    raise dj_exc_value.with_traceback(traceback) from exc_value
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/django/db/backends/utils.py", line 89, in _execute
+    return self.cursor.execute(sql, params)
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+django.db.utils.ProgrammingError: column "onboarding_complete" of relation "accounts_customuser" does not exist
+LINE 6:          font_style, onboarding_complete, has_internal_acces...
+                             ^
+
+2026-08-12 20:22:29,947 WARNING  Shadow sync failed for internal_shadow user_id=11
+Traceback (most recent call last):
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/django/db/backends/utils.py", line 89, in _execute
+    return self.cursor.execute(sql, params)
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+psycopg2.errors.UndefinedColumn: column "onboarding_complete" of relation "accounts_customuser" does not exist
+LINE 6:          font_style, onboarding_complete, has_internal_acces...
+                             ^
+
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/I770121/Documents/GILE org/auth/backend/accounts_api/signals.py", line 58, in sync_user_to_shadows
+    cur.execute(_UPSERT_SQL, row)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/django/db/backends/utils.py", line 67, in execute
+    return self._execute_with_wrappers(
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        sql, params, many=False, executor=self._execute
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/django/db/backends/utils.py", line 80, in _execute_with_wrappers
+    return executor(sql, params, many, context)
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/django/db/backends/utils.py", line 84, in _execute
+    with self.db.wrap_database_errors:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/django/db/utils.py", line 91, in __exit__
+    raise dj_exc_value.with_traceback(traceback) from exc_value
+  File "/Users/I770121/Documents/GILE org/venv/lib/python3.13/site-packages/django/db/backends/utils.py", line 89, in _execute
+    return self.cursor.execute(sql, params)
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+django.db.utils.ProgrammingError: column "onboarding_complete" of relation "accounts_customuser" does not exist
+LINE 6:          font_style, onboarding_complete, has_internal_acces...
+                             ^
+
+2026-08-12 22:18:18,712 WARNING  Unauthorized: /api/auth/token/refresh/

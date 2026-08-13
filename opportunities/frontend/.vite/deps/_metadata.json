@@ -1,109 +1,79 @@
 {
-  "hash": "51b34248",
+  "hash": "fdaa7bdc",
   "configHash": "13456546",
-  "lockfileHash": "abb1ec7b",
-  "browserHash": "92564848",
+  "lockfileHash": "8f687a90",
+  "browserHash": "568da3fb",
   "optimized": {
     "react/jsx-dev-runtime": {
       "src": "../../node_modules/react/jsx-dev-runtime.js",
       "file": "react_jsx-dev-runtime.js",
-      "fileHash": "94050b22",
+      "fileHash": "1b19c51f",
       "needsInterop": true
     },
     "react": {
       "src": "../../node_modules/react/index.js",
       "file": "react.js",
-      "fileHash": "9bc7efd1",
+      "fileHash": "7bb7c1a0",
       "needsInterop": true
     },
     "react-dom/client": {
       "src": "../../node_modules/react-dom/client.js",
       "file": "react-dom_client.js",
-      "fileHash": "b3128e0b",
+      "fileHash": "af1c7062",
       "needsInterop": true
     },
     "lucide-react": {
       "src": "../../node_modules/lucide-react/dist/esm/lucide-react.js",
       "file": "lucide-react.js",
-      "fileHash": "13384bc9",
+      "fileHash": "d79c2a99",
       "needsInterop": false
     },
     "react-router-dom": {
       "src": "../../node_modules/react-router-dom/dist/index.js",
       "file": "react-router-dom.js",
-      "fileHash": "c560f72e",
+      "fileHash": "3fc34b4d",
+      "needsInterop": false
+    },
+    "recharts": {
+      "src": "../../node_modules/recharts/es6/index.js",
+      "file": "recharts.js",
+      "fileHash": "bf475082",
       "needsInterop": false
     },
     "react-dom": {
       "src": "../../node_modules/react-dom/index.js",
       "file": "react-dom.js",
-      "fileHash": "1adf9511",
+      "fileHash": "3ccd9784",
       "needsInterop": true
-    },
-    "recharts": {
-      "src": "../../node_modules/recharts/es6/index.js",
-      "file": "recharts.js",
-      "fileHash": "397fd375",
-      "needsInterop": false
     },
     "@tiptap/react": {
       "src": "../../node_modules/@tiptap/react/dist/index.js",
       "file": "@tiptap_react.js",
-      "fileHash": "0629ed83",
+      "fileHash": "7b754896",
       "needsInterop": false
     },
     "@tiptap/starter-kit": {
       "src": "../../node_modules/@tiptap/starter-kit/dist/index.js",
       "file": "@tiptap_starter-kit.js",
-      "fileHash": "961b291c",
+      "fileHash": "621e5261",
       "needsInterop": false
     },
     "@tiptap/extension-underline": {
       "src": "../../node_modules/@tiptap/extension-underline/dist/index.js",
       "file": "@tiptap_extension-underline.js",
-      "fileHash": "ea27ae43",
+      "fileHash": "87d84f7c",
       "needsInterop": false
     },
     "@tiptap/extension-link": {
       "src": "../../node_modules/@tiptap/extension-link/dist/index.js",
       "file": "@tiptap_extension-link.js",
-      "fileHash": "3e0e6fac",
+      "fileHash": "22a607fb",
       "needsInterop": false
     },
     "@tiptap/extension-placeholder": {
       "src": "../../node_modules/@tiptap/extension-placeholder/dist/index.js",
       "file": "@tiptap_extension-placeholder.js",
-      "fileHash": "776f8659",
-      "needsInterop": false
-    },
-    "@xyflow/react": {
-      "src": "../../node_modules/@xyflow/react/dist/esm/index.js",
-      "file": "@xyflow_react.js",
-      "fileHash": "78391a90",
-      "needsInterop": false
-    },
-    "@dagrejs/dagre": {
-      "src": "../../node_modules/@dagrejs/dagre/dist/dagre.esm.js",
-      "file": "@dagrejs_dagre.js",
-      "fileHash": "2dca68da",
-      "needsInterop": false
-    },
-    "@dnd-kit/core": {
-      "src": "../../node_modules/@dnd-kit/core/dist/core.esm.js",
-      "file": "@dnd-kit_core.js",
-      "fileHash": "30d0981e",
-      "needsInterop": false
-    },
-    "@dnd-kit/sortable": {
-      "src": "../../node_modules/@dnd-kit/sortable/dist/sortable.esm.js",
-      "file": "@dnd-kit_sortable.js",
-      "fileHash": "b707c3ef",
-      "needsInterop": false
-    },
-    "@dnd-kit/utilities": {
-      "src": "../../node_modules/@dnd-kit/utilities/dist/utilities.esm.js",
-      "file": "@dnd-kit_utilities.js",
-      "fileHash": "0f00c297",
+      "fileHash": "a1e18baa",
       "needsInterop": false
     }
   },
@@ -117,20 +87,8 @@
     "chunk-IE7ZI5DJ": {
       "file": "chunk-IE7ZI5DJ.js"
     },
-    "chunk-YMRAMG3F": {
-      "file": "chunk-YMRAMG3F.js"
-    },
-    "chunk-QXWATKJC": {
-      "file": "chunk-QXWATKJC.js"
-    },
-    "chunk-UBVFCTCH": {
-      "file": "chunk-UBVFCTCH.js"
-    },
     "chunk-HDBVT5CG": {
       "file": "chunk-HDBVT5CG.js"
-    },
-    "chunk-RZSASJON": {
-      "file": "chunk-RZSASJON.js"
     },
     "chunk-NKNSAQ5J": {
       "file": "chunk-NKNSAQ5J.js"

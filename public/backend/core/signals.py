@@ -111,6 +111,20 @@ def notify_new_feed_post(sender, instance, created, **kwargs):
     ])
 
 
+DEFAULT_NODE_STATUSES = [
+    {'slug': 'todo',        'name': 'To Do',        'color': '#6B7280', 'category': 'todo',        'order': 0, 'is_default': True},
+    {'slug': 'in_progress', 'name': 'In Progress',  'color': '#3B82F6', 'category': 'in_progress', 'order': 1, 'is_default': True},
+    {'slug': 'in_review',   'name': 'In Review',    'color': '#F59E0B', 'category': 'in_progress', 'order': 2, 'is_default': True},
+    {'slug': 'done',        'name': 'Done',          'color': '#10B981', 'category': 'done',        'order': 3, 'is_default': True},
+]
+
+
+def seed_default_node_statuses(workspace):
+    from .models import NodeStatus
+    for cfg in DEFAULT_NODE_STATUSES:
+        NodeStatus.objects.get_or_create(workspace=workspace, slug=cfg['slug'], defaults={**cfg})
+
+
 @receiver(post_save, sender=Workspace)
 def create_default_channels(sender, instance, created, **kwargs):
     if not created:
@@ -122,3 +136,4 @@ def create_default_channels(sender, instance, created, **kwargs):
         {'name': 'random',        'description': 'Fun & discussions',             'channel_type': 'random'},
     ]:
         WorkspaceChatChannel.objects.create(workspace=instance, **cfg)
+    seed_default_node_statuses(instance)

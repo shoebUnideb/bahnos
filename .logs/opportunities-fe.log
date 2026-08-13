@@ -166,3 +166,5 @@ Port 5174 is in use, trying another one...
   ➜  Network: use --host to expose
 11:13:28 AM [vite] (client) page reload index.html
 11:13:29 AM [vite] changed tsconfig file detected: /Users/I770121/Documents/GILE org/opportunities/frontend/tsconfig.json - Clearing cache and forcing full-reload to ensure TypeScript is compiled with updated config values.
+11:38:49 AM [vite] (client) ✨ new dependencies optimized: react/jsx-dev-runtime, react, react-dom/client, lucide-react, react-router-dom, recharts, react-dom, @tiptap/react, @tiptap/starter-kit, @tiptap/extension-underline, @tiptap/extension-link, @tiptap/extension-placeholder
+11:45:28 AM [vite] (client) hmr update /src/index.css

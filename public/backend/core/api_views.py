@@ -5098,6 +5098,24 @@ def _can_edit_node_fields(node, canvas, user, is_owner, is_mentor):
     )
 
 
+def _canvas_item_visible(item, user):
+    """Return True if `user` can see this Project / CanvasFolder / Canvas."""
+    if item.visibility == 'everyone':
+        return True
+    if item.visibility == 'owner_only':
+        return False
+    return user.id in (item.visibility_member_ids or [])
+
+
+def _canvas_item_writable(item, user):
+    """Return True if `user` (non-owner, non-mentor) can write to this item."""
+    if item.write_access == 'everyone':
+        return True
+    if item.write_access == 'owner_only':
+        return False
+    return user.id in (item.write_member_ids or [])
+
+
 # ── Canvas: Project / Folder / Canvas CRUD ────────────────────────────────────
 
 @api_view(['GET', 'POST'])
@@ -5111,7 +5129,10 @@ def workspace_projects(request, workspace_id):
         projects = Project.objects.filter(workspace=workspace).prefetch_related(
             'folders__canvases', 'folders__children__canvases',
         )
-        return Response(ProjectSerializer(projects, many=True).data)
+        ctx = {'user': request.user, 'is_owner': is_owner, 'is_mentor': is_mentor}
+        if not (is_owner or is_mentor):
+            projects = [p for p in projects if _canvas_item_visible(p, request.user)]
+        return Response(ProjectSerializer(projects, many=True, context=ctx).data)
 
     if not (is_owner or is_mentor):
         return Response({'detail': 'Only owners and mentors can create projects.'}, status=403)
@@ -5255,6 +5276,99 @@ def canvas_detail(request, canvas_id):
     canvas.save()
     return Response(CanvasSerializer(canvas).data)
 
+
+def _apply_canvas_permissions(item, data, workspace, request_user):
+    """
+    Update visibility/write_access/members on a Project, CanvasFolder, or Canvas.
+    Returns (True, Response) on error, or (False, None) on success.
+    """
+    VALID = {'everyone', 'owner_only', 'specific'}
+    for field in ('visibility', 'write_access'):
+        val = data.get(field)
+        if val is not None:
+            if val not in VALID:
+                return True, Response({'detail': f'Invalid {field} value.'}, status=400)
+            setattr(item, field, val)
+    item.save()
+
+    # Collect all valid workspace user IDs (approved students + mentors + owner)
+    student_user_ids = WorkspaceMembership.objects.filter(
+        workspace=workspace, status='approved'
+    ).values_list('student__user_id', flat=True)
+    mentor_user_ids = WorkspaceMentor.objects.filter(
+        workspace=workspace
+    ).values_list('mentor__user_id', flat=True)
+    valid_ids = set(list(student_user_ids) + list(mentor_user_ids) + [workspace.mentor.user_id])
+
+    if 'visibility_members' in data:
+        ids = [i for i in (data['visibility_members'] or []) if i in valid_ids]
+        item.visibility_member_ids = ids
+        item.save(update_fields=['visibility_member_ids'])
+
+    if 'write_members' in data:
+        ids = [i for i in (data['write_members'] or []) if i in valid_ids]
+        item.write_member_ids = ids
+        item.save(update_fields=['write_member_ids'])
+
+    return False, None
+
+
+@api_view(['GET', 'PATCH'])
+@permission_classes([IsAuthenticated])
+def project_permissions(request, workspace_id, project_id):
+    workspace, is_owner, is_mentor = _get_canvas_workspace(request, workspace_id)
+    if workspace is None:
+        return Response({'detail': 'Not a member of this workspace.'}, status=403)
+    if not (is_owner or is_mentor):
+        return Response({'detail': 'Only owners and mentors can manage permissions.'}, status=403)
+    project = get_object_or_404(Project, pk=project_id, workspace=workspace)
+
+    if request.method == 'GET':
+        return Response(ProjectSerializer(project, context={'user': request.user, 'is_owner': is_owner, 'is_mentor': is_mentor}).data)
+
+    err, resp = _apply_canvas_permissions(project, request.data, workspace, request.user)
+    if err:
+        return resp
+    return Response(ProjectSerializer(project, context={'user': request.user, 'is_owner': is_owner, 'is_mentor': is_mentor}).data)
+
+
+@api_view(['GET', 'PATCH'])
+@permission_classes([IsAuthenticated])
+def folder_permissions(request, workspace_id, project_id, folder_id):
+    workspace, is_owner, is_mentor = _get_canvas_workspace(request, workspace_id)
+    if workspace is None:
+        return Response({'detail': 'Not a member of this workspace.'}, status=403)
+    if not (is_owner or is_mentor):
+        return Response({'detail': 'Only owners and mentors can manage permissions.'}, status=403)
+    project = get_object_or_404(Project, pk=project_id, workspace=workspace)
+    folder  = get_object_or_404(CanvasFolder, pk=folder_id, project=project)
+
+    if request.method == 'GET':
+        return Response(CanvasFolderSerializer(folder, context={'user': request.user, 'is_owner': is_owner, 'is_mentor': is_mentor}).data)
+
+    err, resp = _apply_canvas_permissions(folder, request.data, workspace, request.user)
+    if err:
+        return resp
+    return Response(CanvasFolderSerializer(folder, context={'user': request.user, 'is_owner': is_owner, 'is_mentor': is_mentor}).data)
+
+
+@api_view(['GET', 'PATCH'])
+@permission_classes([IsAuthenticated])
+def canvas_permissions(request, canvas_id):
+    canvas = get_object_or_404(Canvas.objects.select_related('folder__project__workspace'), pk=canvas_id)
+    workspace, is_owner, is_mentor = _get_canvas_workspace(request, canvas.folder.project.workspace_id)
+    if workspace is None:
+        return Response({'detail': 'Not a member of this workspace.'}, status=403)
+    if not (is_owner or is_mentor):
+        return Response({'detail': 'Only owners and mentors can manage permissions.'}, status=403)
+
+    if request.method == 'GET':
+        return Response(CanvasSerializer(canvas).data)
+
+    err, resp = _apply_canvas_permissions(canvas, request.data, workspace, request.user)
+    if err:
+        return resp
+    return Response(CanvasSerializer(canvas).data)
 
 
 @api_view(['GET', 'POST'])
@@ -5748,6 +5862,11 @@ def workspace_node_statuses(request, pk):
     if request.method == 'GET':
         canvas_id = request.query_params.get('canvas_id')
         qs = NodeStatus.objects.filter(workspace=workspace, canvas__isnull=True)
+        # Lazily seed defaults for workspaces created before this feature
+        if not qs.exists():
+            from .signals import seed_default_node_statuses
+            seed_default_node_statuses(workspace)
+            qs = NodeStatus.objects.filter(workspace=workspace, canvas__isnull=True)
         if canvas_id:
             canvas_specific = NodeStatus.objects.filter(workspace=workspace, canvas_id=canvas_id)
             qs = (qs | canvas_specific).order_by('order', 'id')
@@ -5757,18 +5876,27 @@ def workspace_node_statuses(request, pk):
     if not (is_owner or is_mentor):
         return Response({'detail': 'Only owner/mentors can manage statuses.'}, status=403)
     canvas_id = request.data.get('canvas_id')
+    name = request.data.get('name', '').strip()
     slug = request.data.get('slug', '').strip().lower().replace(' ', '_')
     if not slug:
-        return Response({'detail': 'slug is required.'}, status=400)
-    if NodeStatus.objects.filter(workspace=workspace, slug=slug).exists():
-        return Response({'detail': 'A status with this slug already exists.'}, status=400)
+        # Auto-derive slug from name
+        import re
+        slug = re.sub(r'[^a-z0-9]+', '_', name.lower()).strip('_')
+    if not slug:
+        return Response({'detail': 'name is required.'}, status=400)
+    # Make slug unique if it already exists
+    base_slug = slug
+    counter = 1
+    while NodeStatus.objects.filter(workspace=workspace, slug=slug).exists():
+        slug = f'{base_slug}_{counter}'
+        counter += 1
     from django.db.models import Max
     max_order = NodeStatus.objects.filter(workspace=workspace).aggregate(m=Max('order'))['m'] or 0
     status_obj = NodeStatus.objects.create(
         workspace=workspace,
         canvas_id=canvas_id,
         slug=slug,
-        name=request.data.get('name', slug),
+        name=name or slug,
         color=request.data.get('color', '#6B7280'),
         category=request.data.get('category', 'todo'),
         order=max_order + 1,

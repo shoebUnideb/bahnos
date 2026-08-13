@@ -1267,15 +1267,26 @@ class WorkspaceTaskSelfAssessResponse(models.Model):
 
 # ── Canvas: Project / CanvasFolder / Canvas / WorkspaceNode ──────────────────
 
+CANVAS_PERM_CHOICES = [
+    ('everyone',    'Everyone'),
+    ('owner_only',  'Owner only'),
+    ('specific',    'Specific members'),
+]
+
+
 class Project(models.Model):
-    workspace   = models.ForeignKey('Workspace', on_delete=models.CASCADE, related_name='projects')
-    name        = models.CharField(max_length=200)
-    description = models.TextField(blank=True, default='')
-    color       = models.CharField(max_length=30, default='gray')
-    created_by  = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name='created_projects')
-    created_at  = models.DateTimeField(auto_now_add=True)
-    updated_at  = models.DateTimeField(auto_now=True)
-    order       = models.IntegerField(default=0)
+    workspace          = models.ForeignKey('Workspace', on_delete=models.CASCADE, related_name='projects')
+    name               = models.CharField(max_length=200)
+    description        = models.TextField(blank=True, default='')
+    color              = models.CharField(max_length=30, default='gray')
+    created_by         = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name='created_projects')
+    created_at         = models.DateTimeField(auto_now_add=True)
+    updated_at         = models.DateTimeField(auto_now=True)
+    order              = models.IntegerField(default=0)
+    visibility         = models.CharField(max_length=15, choices=CANVAS_PERM_CHOICES, default='everyone')
+    write_access       = models.CharField(max_length=15, choices=CANVAS_PERM_CHOICES, default='everyone')
+    visibility_member_ids = models.JSONField(default=list)
+    write_member_ids      = models.JSONField(default=list)
 
     class Meta:
         ordering = ['order', 'created_at']
@@ -1285,12 +1296,16 @@ class Project(models.Model):
 
 
 class CanvasFolder(models.Model):
-    project    = models.ForeignKey('Project', on_delete=models.CASCADE, related_name='folders')
-    parent     = models.ForeignKey('self', null=True, blank=True, on_delete=models.CASCADE, related_name='children')
-    name       = models.CharField(max_length=200)
-    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name='created_folders')
-    created_at = models.DateTimeField(auto_now_add=True)
-    order      = models.IntegerField(default=0)
+    project            = models.ForeignKey('Project', on_delete=models.CASCADE, related_name='folders')
+    parent             = models.ForeignKey('self', null=True, blank=True, on_delete=models.CASCADE, related_name='children')
+    name               = models.CharField(max_length=200)
+    created_by         = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name='created_folders')
+    created_at         = models.DateTimeField(auto_now_add=True)
+    order              = models.IntegerField(default=0)
+    visibility         = models.CharField(max_length=15, choices=CANVAS_PERM_CHOICES, default='everyone')
+    write_access       = models.CharField(max_length=15, choices=CANVAS_PERM_CHOICES, default='everyone')
+    visibility_member_ids = models.JSONField(default=list)
+    write_member_ids      = models.JSONField(default=list)
 
     class Meta:
         ordering = ['order', 'created_at']
@@ -1302,14 +1317,18 @@ class CanvasFolder(models.Model):
 class Canvas(models.Model):
     PERMISSION_CHOICES = [('open', 'Open'), ('restricted', 'Restricted')]
 
-    folder          = models.ForeignKey('CanvasFolder', on_delete=models.CASCADE, related_name='canvases')
-    name            = models.CharField(max_length=200)
-    description     = models.TextField(blank=True, default='')
-    permission_mode = models.CharField(max_length=10, choices=PERMISSION_CHOICES, default='restricted')
-    created_by      = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name='created_canvases')
-    created_at      = models.DateTimeField(auto_now_add=True)
-    updated_at      = models.DateTimeField(auto_now=True)
-    order           = models.IntegerField(default=0)
+    folder             = models.ForeignKey('CanvasFolder', on_delete=models.CASCADE, related_name='canvases')
+    name               = models.CharField(max_length=200)
+    description        = models.TextField(blank=True, default='')
+    permission_mode    = models.CharField(max_length=10, choices=PERMISSION_CHOICES, default='restricted')
+    created_by         = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name='created_canvases')
+    created_at         = models.DateTimeField(auto_now_add=True)
+    updated_at         = models.DateTimeField(auto_now=True)
+    order              = models.IntegerField(default=0)
+    visibility         = models.CharField(max_length=15, choices=CANVAS_PERM_CHOICES, default='everyone')
+    write_access       = models.CharField(max_length=15, choices=CANVAS_PERM_CHOICES, default='everyone')
+    visibility_member_ids = models.JSONField(default=list)
+    write_member_ids      = models.JSONField(default=list)
 
     class Meta:
         ordering = ['order', 'created_at']

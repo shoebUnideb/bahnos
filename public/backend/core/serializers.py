@@ -897,19 +897,59 @@ class NodeChecklistItemSerializer(serializers.ModelSerializer):
 class CanvasSerializer(serializers.ModelSerializer):
     class Meta:
         model  = Canvas
-        fields = ['id', 'name', 'description', 'permission_mode', 'order', 'created_at', 'updated_at']
+        fields = [
+            'id', 'name', 'description', 'permission_mode', 'order', 'created_at', 'updated_at',
+            'visibility', 'write_access', 'visibility_member_ids', 'write_member_ids',
+        ]
 
 
 class CanvasFolderSerializer(serializers.ModelSerializer):
-    canvases = CanvasSerializer(many=True, read_only=True)
+    canvases = serializers.SerializerMethodField()
     children = serializers.SerializerMethodField()
 
     class Meta:
         model  = CanvasFolder
-        fields = ['id', 'name', 'parent', 'order', 'created_at', 'canvases', 'children']
+        fields = [
+            'id', 'name', 'parent', 'order', 'created_at', 'canvases', 'children',
+            'visibility', 'write_access', 'visibility_member_ids', 'write_member_ids',
+        ]
+
+    def get_canvases(self, obj):
+        user      = self.context.get('user')
+        is_owner  = self.context.get('is_owner', False)
+        is_mentor = self.context.get('is_mentor', False)
+        qs = obj.canvases.all()
+        if user and not (is_owner or is_mentor):
+            qs = [c for c in qs if _canvas_item_visible(c, user)]
+        return CanvasSerializer(qs, many=True).data
 
     def get_children(self, obj):
-        return CanvasFolderSerializer(obj.children.all(), many=True).data
+        user      = self.context.get('user')
+        is_owner  = self.context.get('is_owner', False)
+        is_mentor = self.context.get('is_mentor', False)
+        qs = obj.children.all()
+        if user and not (is_owner or is_mentor):
+            qs = [f for f in qs if _canvas_item_visible(f, user)]
+        return CanvasFolderSerializer(qs, many=True, context=self.context).data
+
+
+def _canvas_item_visible(item, user):
+    """Return True if `user` can see this Project / CanvasFolder / Canvas."""
+    if item.visibility == 'everyone':
+        return True
+    if item.visibility == 'owner_only':
+        return False
+    # 'specific' — visibility_member_ids is a plain list of user PKs
+    return user.id in (item.visibility_member_ids or [])
+
+
+def _canvas_item_writable(item, user):
+    """Return True if `user` (non-owner, non-mentor) can write to this item."""
+    if item.write_access == 'everyone':
+        return True
+    if item.write_access == 'owner_only':
+        return False
+    return user.id in (item.write_member_ids or [])
 
 
 class ProjectSerializer(serializers.ModelSerializer):
@@ -917,8 +957,16 @@ class ProjectSerializer(serializers.ModelSerializer):
 
     class Meta:
         model  = Project
-        fields = ['id', 'name', 'description', 'color', 'order', 'created_at', 'updated_at', 'folders']
+        fields = [
+            'id', 'name', 'description', 'color', 'order', 'created_at', 'updated_at', 'folders',
+            'visibility', 'write_access', 'visibility_member_ids', 'write_member_ids',
+        ]
 
     def get_folders(self, obj):
+        user      = self.context.get('user')
+        is_owner  = self.context.get('is_owner', False)
+        is_mentor = self.context.get('is_mentor', False)
         roots = obj.folders.filter(parent=None)
-        return CanvasFolderSerializer(roots, many=True).data
+        if user and not (is_owner or is_mentor):
+            roots = [f for f in roots if _canvas_item_visible(f, user)]
+        return CanvasFolderSerializer(roots, many=True, context=self.context).data
