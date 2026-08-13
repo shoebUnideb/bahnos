@@ -365,14 +365,11 @@ function ResourceRowActions({ resource, canEdit, workspaceId, onRefetch }: {
           onClose={() => setEditOpen(false)} onSaved={() => { setEditOpen(false); onRefetch(); }} />
       )}
       {deleteOpen && (
-        <AnimatePresence>
-          <ConfirmDialog
-            key="confirm-delete"
-            title="Delete resource?"
-            message={`"${resource.title}" will be permanently removed. This cannot be undone.`}
-            loading={deleting} onConfirm={handleDelete} onCancel={() => setDeleteOpen(false)}
-          />
-        </AnimatePresence>
+        <ConfirmDialog
+          title="Delete resource?"
+          message={`"${resource.title}" will be permanently removed. This cannot be undone.`}
+          loading={deleting} onConfirm={handleDelete} onCancel={() => setDeleteOpen(false)}
+        />
       )}
     </>
   );

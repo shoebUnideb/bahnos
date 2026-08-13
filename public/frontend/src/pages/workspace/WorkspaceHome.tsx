@@ -1,5 +1,4 @@
 import { useState, useMemo, useCallback } from 'react';
-import { AnimatePresence } from 'framer-motion';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   Users, BookOpen, Clock3, FileText, Link as LinkIcon,
@@ -294,20 +293,17 @@ export default function WorkspaceHome() {
   return (
     <div className="flex flex-col lg:flex-row gap-6 items-start">
 
-      <AnimatePresence>
-        {confirmDeleteEventId !== null && (
-          <ConfirmDialog
-            key="confirm-delete-event"
-            title="Delete event?"
-            message="This event will be permanently removed from the workspace."
-            confirmLabel="Delete"
-            variant="danger"
-            loading={deletingEvent}
-            onConfirm={() => deleteEvent(confirmDeleteEventId)}
-            onCancel={() => setConfirmDeleteEventId(null)}
-          />
-        )}
-      </AnimatePresence>
+      {confirmDeleteEventId !== null && (
+        <ConfirmDialog
+          title="Delete event?"
+          message="This event will be permanently removed from the workspace."
+          confirmLabel="Delete"
+          variant="danger"
+          loading={deletingEvent}
+          onConfirm={() => deleteEvent(confirmDeleteEventId)}
+          onCancel={() => setConfirmDeleteEventId(null)}
+        />
+      )}
 
       {/* ── LEFT COLUMN ─────────────────────────────────────────────────── */}
       <div className="flex-1 min-w-0 space-y-5">

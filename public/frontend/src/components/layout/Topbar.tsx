@@ -1,5 +1,4 @@
 import { useState, useEffect, useRef } from 'react';
-import { AnimatePresence } from 'framer-motion';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import {
   Bell, ChevronDown, ChevronLeft, ChevronRight, LogOut, User, Search,
@@ -396,9 +395,7 @@ export default function Topbar() {
 
       {drawerOpen && <MobileNavDrawer onClose={() => setDrawerOpen(false)} />}
 
-      <AnimatePresence>
-        {searchOpen && <GlobalSearchModal key="search" onClose={() => setSearchOpen(false)} />}
-      </AnimatePresence>
+      {searchOpen && <GlobalSearchModal onClose={() => setSearchOpen(false)} />}
 
       {logoutConfirm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">

@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { listContainerVariants, listItemVariants, tableRowVariants } from '../../lib/motionVariants';
 import { Link } from 'react-router-dom';
 import {
@@ -369,38 +369,35 @@ export default function WorkspaceTasksPage() {
         />
       )}
 
-      <AnimatePresence>
-        {confirmAction && (
-          <ConfirmDialog
-            key="confirm-action"
-            title={
-              confirmAction.type === 'delete'    ? 'Delete task?' :
-              confirmAction.type === 'archive'   ? 'Archive task?' :
-              confirmAction.type === 'unarchive' ? 'Unarchive task?' :
-              'Publish task?'
-            }
-            message={
-              confirmAction.type === 'delete'
-                ? `"${confirmAction.task.title}" and all its submissions will be permanently deleted. This cannot be undone.`
-                : confirmAction.type === 'archive'
-                ? `"${confirmAction.task.title}" will be archived and hidden from students.`
-                : confirmAction.type === 'unarchive'
-                ? `"${confirmAction.task.title}" will be moved back to draft.`
-                : `"${confirmAction.task.title}" will be published and assigned to all workspace members.`
-            }
-            confirmLabel={
-              confirmAction.type === 'delete'    ? 'Delete' :
-              confirmAction.type === 'archive'   ? 'Archive' :
-              confirmAction.type === 'unarchive' ? 'Unarchive' :
-              'Publish'
-            }
-            variant={confirmAction.type === 'delete' ? 'danger' : 'warning'}
-            loading={actionLoading}
-            onConfirm={handleConfirm}
-            onCancel={() => { setConfirmAction(null); setActionError(''); }}
-          />
-        )}
-      </AnimatePresence>
+      {confirmAction && (
+        <ConfirmDialog
+          title={
+            confirmAction.type === 'delete'    ? 'Delete task?' :
+            confirmAction.type === 'archive'   ? 'Archive task?' :
+            confirmAction.type === 'unarchive' ? 'Unarchive task?' :
+            'Publish task?'
+          }
+          message={
+            confirmAction.type === 'delete'
+              ? `"${confirmAction.task.title}" and all its submissions will be permanently deleted. This cannot be undone.`
+              : confirmAction.type === 'archive'
+              ? `"${confirmAction.task.title}" will be archived and hidden from students.`
+              : confirmAction.type === 'unarchive'
+              ? `"${confirmAction.task.title}" will be moved back to draft.`
+              : `"${confirmAction.task.title}" will be published and assigned to all workspace members.`
+          }
+          confirmLabel={
+            confirmAction.type === 'delete'    ? 'Delete' :
+            confirmAction.type === 'archive'   ? 'Archive' :
+            confirmAction.type === 'unarchive' ? 'Unarchive' :
+            'Publish'
+          }
+          variant={confirmAction.type === 'delete' ? 'danger' : 'warning'}
+          loading={actionLoading}
+          onConfirm={handleConfirm}
+          onCancel={() => { setConfirmAction(null); setActionError(''); }}
+        />
+      )}
 
       {actionError && (
         <div className="fixed bottom-4 right-4 z-[80] bg-red-50 border border-red-200 text-red-700 text-[12.5px] font-medium px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2">

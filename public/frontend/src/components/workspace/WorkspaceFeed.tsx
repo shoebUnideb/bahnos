@@ -475,20 +475,17 @@ export default function WorkspaceFeed({ workspaceId, children, onPostsChange }: 
         ))
       )}
 
-      <AnimatePresence>
-        {confirmDeletePostId !== null && (
-          <ConfirmDialog
-            key="confirm-delete"
-            title="Delete post?"
-            message="This post will be permanently deleted and cannot be recovered."
-            confirmLabel="Delete"
-            variant="danger"
-            loading={deletingPost}
-            onConfirm={() => handleDelete(confirmDeletePostId)}
-            onCancel={() => setConfirmDeletePostId(null)}
-          />
-        )}
-      </AnimatePresence>
+      {confirmDeletePostId !== null && (
+        <ConfirmDialog
+          title="Delete post?"
+          message="This post will be permanently deleted and cannot be recovered."
+          confirmLabel="Delete"
+          variant="danger"
+          loading={deletingPost}
+          onConfirm={() => handleDelete(confirmDeletePostId)}
+          onCancel={() => setConfirmDeletePostId(null)}
+        />
+      )}
     </div>
   );
 }

@@ -1,5 +1,4 @@
 import { useState, useEffect, useRef } from 'react';
-import { AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, Search, Bell, Menu, User, LogOut } from 'lucide-react';
 import { useNavHistory } from '../../context/NavHistoryContext';
@@ -152,9 +151,7 @@ export default function MobileBottomBar() {
       <MobileNavDrawer open={drawerOpen} onClose={() => setDrawerOpen(false)} />
 
       {/* Search modal */}
-      <AnimatePresence>
-        {searchOpen && <GlobalSearchModal key="search" onClose={() => setSearchOpen(false)} />}
-      </AnimatePresence>
+      {searchOpen && <GlobalSearchModal onClose={() => setSearchOpen(false)} />}
     </>
   );
 }

@@ -1,7 +1,5 @@
 import { useRef, useState, useCallback, useEffect } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { AnimatePresence, motion } from 'framer-motion';
-import { pageVariants, pageTransition } from '../../lib/motionVariants';
 import { WorkspaceProvider, useWorkspace } from '../../context/WorkspaceContext';
 import WorkspaceSidebar from '../workspace/WorkspaceSidebar';
 import WorkspaceLandingPage from '../../pages/workspace/WorkspaceLandingPage';
@@ -183,18 +181,7 @@ function WorkspaceShellInner() {
           />
         )}
         <main className={`flex-1 ${location.pathname.endsWith('/canvas') ? '' : 'p-3 sm:p-4 lg:p-6'}`}>
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.div
-              key={location.pathname}
-              variants={pageVariants}
-              initial="initial"
-              animate="animate"
-              exit="exit"
-              transition={pageTransition}
-            >
-              {!isMember ? <WorkspaceLandingPage /> : <Outlet />}
-            </motion.div>
-          </AnimatePresence>
+          {!isMember ? <WorkspaceLandingPage /> : <Outlet />}
         </main>
         <Footer />
       </div>

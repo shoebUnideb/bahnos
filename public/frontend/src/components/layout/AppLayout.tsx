@@ -1,7 +1,5 @@
 import { useRef, useState, useCallback } from 'react';
-import { Outlet, useLocation } from 'react-router-dom';
-import { AnimatePresence, motion } from 'framer-motion';
-import { pageVariants, pageTransition } from '../../lib/motionVariants';
+import { Outlet } from 'react-router-dom';
 import Sidebar from './Sidebar';
 import Topbar from './Topbar';
 import Footer from './Footer';
@@ -19,7 +17,6 @@ const COLLAPSED_WIDTH = 56;
 export default function AppLayout() {
   const { user, refreshUser } = useAuth();
   const isMobile = useMobile();
-  const location = useLocation();
   const [sidebarWidth, setSidebarWidth] = useState(DEFAULT_WIDTH);
   const [collapsed, setCollapsed] = useState(() => localStorage.getItem('sidebar_collapsed') === 'true');
   const [showOnboarding, setShowOnboarding] = useState(false);
@@ -91,18 +88,7 @@ export default function AppLayout() {
           />
         )}
         <main className="flex-1 p-3 sm:p-4 lg:p-5">
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.div
-              key={location.pathname}
-              variants={pageVariants}
-              initial="initial"
-              animate="animate"
-              exit="exit"
-              transition={pageTransition}
-            >
-              <Outlet />
-            </motion.div>
-          </AnimatePresence>
+          <Outlet />
         </main>
         <Footer />
       </div>
