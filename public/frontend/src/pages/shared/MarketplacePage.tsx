@@ -584,7 +584,7 @@ export default function MarketplacePage() {
               </div>
 
               {loadingUsers ? (
-                <div className="grid grid-cols-3 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                   {[1, 2, 3, 4, 5, 6].map(i => (
                     <div key={i} className="bg-white border border-[#e0e0e0] rounded-xl overflow-hidden">
                       <div className="skeleton-shimmer h-20 w-full" />
@@ -609,7 +609,7 @@ export default function MarketplacePage() {
                   )}
                 </div>
               ) : (
-                <div className="grid grid-cols-3 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                   {pagedUsers.map((u, i) => (
                     <UserCard
                       key={u.id}

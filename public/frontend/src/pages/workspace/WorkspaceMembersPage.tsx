@@ -2,10 +2,10 @@ import { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
-  Users, Shield, Clock, Download, Settings,
-  UserPlus, Search, SlidersHorizontal, X, Check, ChevronDown,
-  MoreHorizontal, UserMinus, MessageSquare, UserCog, Copy,
-  CheckCircle2, XCircle, ChevronLeft, ChevronRight, Mail, Eye,
+  Download, Settings,
+  UserPlus, Search, SlidersHorizontal, X, Check,
+  MoreHorizontal, UserMinus, MessageSquare, UserCog,
+  XCircle, ChevronLeft, ChevronRight, Mail, Eye,
 } from 'lucide-react';
 import { useWorkspace } from '../../context/WorkspaceContext';
 import { useAuth } from '../../context/AuthContext';
@@ -146,36 +146,6 @@ function ActivityBarChart({ memberships }: { memberships: WorkspaceMembership[] 
   );
 }
 
-// ── Admin Badge ───────────────────────────────────────────────────────────────
-
-function AdminBadge() {
-  return (
-    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-primary-100 text-primary-700">
-      <Shield size={10} /> Admin
-    </span>
-  );
-}
-
-// ── Member Badge ──────────────────────────────────────────────────────────────
-
-function MemberBadge() {
-  return (
-    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-gray-100 text-gray-600">
-      <Users size={10} /> Member
-    </span>
-  );
-}
-
-// ── Mentor Badge ──────────────────────────────────────────────────────────────
-
-function MentorBadge() {
-  return (
-    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-primary-100 text-primary-700">
-      <UserCog size={10} /> Mentor
-    </span>
-  );
-}
-
 // ── Shared column widths ──────────────────────────────────────────────────────
 
 const CC = {
@@ -188,6 +158,8 @@ const CC = {
   active:  'w-[84px] shrink-0',
   actions: 'w-8 shrink-0 flex justify-end',
 };
+
+const ROW = 'flex items-center gap-2 px-5 py-3 border-b border-gray-100 hover:bg-gray-50/60 transition-colors bg-white';
 
 // ── Status Dot ───────────────────────────────────────────────────────────────
 
@@ -218,7 +190,7 @@ function MemberRow({ m, isOwner, checked, onCheck, onAction }: MemberRowProps) {
   const lastSeen = m.last_active ? relativeTime(m.last_active) : 'Never';
 
   return (
-    <div className="bg-white border border-gray-200 rounded-xl px-4 py-2.5 flex items-center gap-2 hover:shadow-sm hover:border-gray-300 transition-all">
+    <div className={ROW}>
       <div className={CC.check}>
         {isOwner && (
           <input type="checkbox" checked={checked}
@@ -229,12 +201,12 @@ function MemberRow({ m, isOwner, checked, onCheck, onAction }: MemberRowProps) {
       <div className={`${CC.member} flex items-center gap-3`}>
         <Avatar src={m.student.profile_picture} name={fullName} size="sm" />
         <div className="min-w-0">
-          <p className="text-[13px] font-semibold text-gray-900 truncate">{fullName}</p>
+          <p className="text-[13px] font-medium text-gray-900 truncate">{fullName}</p>
           <p className="text-[11.5px] text-gray-400 truncate">{u.email}</p>
         </div>
       </div>
       <div className={CC.badge}>
-        <MemberBadge />
+        <span className="text-[12.5px] text-gray-600">Member</span>
       </div>
       <div className={CC.uni}>
         <p className="text-[12px] text-gray-700 truncate">{uni}</p>
@@ -244,10 +216,7 @@ function MemberRow({ m, isOwner, checked, onCheck, onAction }: MemberRowProps) {
         <span className="text-[12px] text-gray-600">{joinDate}</span>
       </div>
       <div className={CC.status}>
-        <div className="flex items-center gap-1.5">
-          <div className={`w-2 h-2 rounded-full ${active ? 'bg-green-500' : 'bg-gray-300'}`} />
-          <span className="text-[12px] text-gray-600">{active ? 'Active' : 'Inactive'}</span>
-        </div>
+        <span className="text-[12px] text-gray-600">{active ? 'Active' : 'Inactive'}</span>
       </div>
       <div className={CC.active}>
         <span className="text-[12px] text-gray-500">{lastSeen}</span>
@@ -261,7 +230,7 @@ function MemberRow({ m, isOwner, checked, onCheck, onAction }: MemberRowProps) {
             </button>
           }
         >
-          <DropdownItem onClick={() => onAction('profile', m)} icon={<Users size={13} />} label="View profile" />
+          <DropdownItem onClick={() => onAction('profile', m)} icon={<UserCog size={13} />} label="View profile" />
           <DropdownItem onClick={() => onAction('message', m)} icon={<MessageSquare size={13} />} label="Send message" />
           {isOwner && (
             <>
@@ -283,7 +252,7 @@ function OwnerRow({ workspace, isYou, onNavigate }: {
   onNavigate: (path: string) => void;
 }) {
   return (
-    <div className="bg-primary-50/60 border border-primary-100 rounded-xl px-4 py-2.5 flex items-center gap-2">
+    <div className={ROW}>
       <div className={CC.check}>
         <input type="checkbox" disabled className="opacity-30 w-3.5 h-3.5" />
       </div>
@@ -291,32 +260,27 @@ function OwnerRow({ workspace, isYou, onNavigate }: {
         <Avatar src={workspace.mentor_picture} name={workspace.mentor_name} size="sm" />
         <div>
           <div className="flex items-center gap-1.5">
-            <p className="text-[13px] font-semibold text-gray-900">{workspace.mentor_name}</p>
+            <p className="text-[13px] font-medium text-gray-900">{workspace.mentor_name}</p>
             {isYou && <span className="px-1.5 py-0.5 bg-primary-100 text-primary-700 text-[10px] font-bold rounded-full">You</span>}
           </div>
           <p className="text-[11.5px] text-gray-400">Workspace owner</p>
         </div>
       </div>
-      <div className={CC.badge}><AdminBadge /></div>
-      <div className={CC.uni}><span className="text-[12px] text-gray-400">—</span></div>
-      <div className={CC.joined}><span className="text-[12px] text-gray-400">—</span></div>
-      <div className={CC.status}>
-        <div className="flex items-center gap-1.5">
-          <div className="w-2 h-2 rounded-full bg-green-500" />
-          <span className="text-[12px] text-gray-600">Active</span>
-        </div>
-      </div>
-      <div className={CC.active}><span className="text-[12px] text-gray-400">—</span></div>
+      <div className={CC.badge}><span className="text-[12.5px] text-gray-600">Admin</span></div>
+      <div className={CC.uni}><span className="text-[12px] text-gray-300">—</span></div>
+      <div className={CC.joined}><span className="text-[12px] text-gray-300">—</span></div>
+      <div className={CC.status}><span className="text-[12px] text-gray-600">Active</span></div>
+      <div className={CC.active}><span className="text-[12px] text-gray-300">—</span></div>
       <div className={CC.actions}>
         <Dropdown
           align="right"
           trigger={
-            <button className="p-1 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-white/70 transition-colors">
+            <button className="p-1 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors">
               <MoreHorizontal size={15} />
             </button>
           }
         >
-          <DropdownItem onClick={() => onNavigate(`/profiles/${workspace.mentor_user_id}`)} icon={<Users size={13} />} label="View profile" />
+          <DropdownItem onClick={() => onNavigate(`/profiles/${workspace.mentor_user_id}`)} icon={<UserCog size={13} />} label="View profile" />
           {!isYou && (
             <DropdownItem onClick={() => onNavigate(`/messages/${workspace.mentor_user_id}`)} icon={<MessageSquare size={13} />} label="Send message" />
           )}
@@ -341,35 +305,33 @@ function PendingRow({ m, onApprove, onReject, approving, rejecting }: {
     ? new Date(m.requested_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
     : '—';
   return (
-    <div className="bg-white border border-gray-200 rounded-xl px-4 py-2.5 flex items-center gap-2 hover:shadow-sm hover:border-gray-300 transition-all">
+    <div className={ROW}>
       <div className={CC.check}>
         <input type="checkbox" className="accent-primary-600 w-3.5 h-3.5 cursor-pointer" />
       </div>
       <div className={`${CC.member} flex items-center gap-3`}>
         <Avatar src={m.student.profile_picture} name={fullName} size="sm" />
         <div>
-          <p className="text-[13px] font-semibold text-gray-900">{fullName}</p>
+          <p className="text-[13px] font-medium text-gray-900">{fullName}</p>
           <p className="text-[11.5px] text-gray-400">{u.email}</p>
         </div>
       </div>
       <div className={CC.badge}>
-        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-700">
-          <Clock size={10} /> Pending
-        </span>
+        <span className="text-[12.5px] text-gray-500">Pending</span>
       </div>
       <div className={CC.uni}><span className="text-[12px] text-gray-600">{m.student.university || '—'}</span></div>
       <div className={CC.joined}><span className="text-[12px] text-gray-600">{reqDate}</span></div>
-      <div className={CC.status}><span className="text-[12px] text-gray-400">—</span></div>
-      <div className={CC.active}><span className="text-[12px] text-gray-400">—</span></div>
+      <div className={CC.status}><span className="text-[12px] text-gray-300">—</span></div>
+      <div className={CC.active}><span className="text-[12px] text-gray-300">—</span></div>
       <div className={CC.actions}>
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-1.5">
           <button onClick={onApprove} disabled={approving || rejecting}
-            className="p-1.5 rounded-lg bg-green-100 text-green-600 hover:bg-green-200 disabled:opacity-50 transition-colors" title="Approve">
-            {approving ? <Clock size={12} /> : <Check size={12} />}
+            className="px-2.5 py-1 text-[11.5px] font-semibold text-green-700 hover:bg-green-50 border border-green-200 rounded-lg disabled:opacity-50 transition-colors">
+            {approving ? '…' : 'Approve'}
           </button>
           <button onClick={onReject} disabled={approving || rejecting}
-            className="p-1.5 rounded-lg bg-red-100 text-red-600 hover:bg-red-200 disabled:opacity-50 transition-colors" title="Reject">
-            {rejecting ? <Clock size={12} /> : <X size={12} />}
+            className="px-2.5 py-1 text-[11.5px] font-semibold text-red-600 hover:bg-red-50 border border-red-200 rounded-lg disabled:opacity-50 transition-colors">
+            {rejecting ? '…' : 'Reject'}
           </button>
         </div>
       </div>
@@ -767,10 +729,7 @@ export default function WorkspaceMembersPage() {
       )}
       <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between mb-5 gap-3">
         <div>
-          <div className="flex items-center gap-2.5 mb-1">
-            <Users size={20} className="text-primary-600" />
-            <h1 className="text-[20px] font-bold text-gray-900">Members</h1>
-          </div>
+          <h1 className="text-[20px] font-bold text-gray-900 mb-1">Members</h1>
           <p className="text-[12.5px] text-gray-500">
             Manage workspace members and their access.
           </p>
@@ -919,7 +878,8 @@ export default function WorkspaceMembersPage() {
 
           {/* Tabs — owner or mentor */}
           {(isOwner || isMentor) && (
-          <div className="flex gap-0 border-b border-gray-200 mb-4">
+          <div className="overflow-x-auto scrollbar-none -mx-0.5 mb-4">
+          <div className="flex gap-0 border-b border-gray-200 min-w-max">
             {tabs.map(t => (
               <button key={t.key} onClick={() => { setTab(t.key); setPage(1); }}
                 className={`flex items-center gap-1.5 px-4 py-2.5 text-[12.5px] font-semibold border-b-2 transition-colors whitespace-nowrap ${
@@ -934,11 +894,12 @@ export default function WorkspaceMembersPage() {
               </button>
             ))}
           </div>
+          </div>
           )}
 
           {/* Filter toolbar */}
           <div className="flex items-center gap-2 flex-wrap mb-3">
-            <div className="relative flex-1 min-w-[160px] max-w-[220px] h-8">
+            <div className="relative flex-1 min-w-[160px] h-8">
               <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
               <input value={search} onChange={e => { setSearch(e.target.value); setPage(1); }}
                 placeholder="Search members..."
@@ -1015,18 +976,18 @@ export default function WorkspaceMembersPage() {
 
           {/* Table */}
           <div className="overflow-x-auto">
-          <div className="space-y-1.5 min-w-[640px]">
+          <div className="bg-white border border-gray-200 rounded-xl overflow-hidden min-w-[800px]">
             {/* Header */}
-            <div className="flex items-center gap-2 px-4 pb-2 border-b border-gray-200">
+            <div className="flex items-center gap-2 px-5 py-2.5 border-b border-gray-200 bg-gray-50">
               <div className={CC.check} />
-              <div className={`${CC.member} text-[11px] font-bold text-gray-400 uppercase tracking-wide`}>Member</div>
-              <div className={`${CC.badge} text-[11px] font-bold text-gray-400 uppercase tracking-wide`}>Type</div>
-              <div className={`${CC.uni} text-[11px] font-bold text-gray-400 uppercase tracking-wide`}>University / Org</div>
-              <div className={`${CC.joined} text-[11px] font-bold text-gray-400 uppercase tracking-wide`}>
-                {tab === 'pending' ? 'Requested on' : 'Joined on'} ↓
+              <div className={`${CC.member} text-[10.5px] font-semibold text-gray-400 uppercase tracking-widest`}>Member</div>
+              <div className={`${CC.badge} text-[10.5px] font-semibold text-gray-400 uppercase tracking-widest`}>Type</div>
+              <div className={`${CC.uni} text-[10.5px] font-semibold text-gray-400 uppercase tracking-widest`}>University / Org</div>
+              <div className={`${CC.joined} text-[10.5px] font-semibold text-gray-400 uppercase tracking-widest`}>
+                {tab === 'pending' ? 'Requested on' : 'Joined on'}
               </div>
-              <div className={`${CC.status} text-[11px] font-bold text-gray-400 uppercase tracking-wide`}>Status</div>
-              <div className={`${CC.active} text-[11px] font-bold text-gray-400 uppercase tracking-wide`}>Last active</div>
+              <div className={`${CC.status} text-[10.5px] font-semibold text-gray-400 uppercase tracking-widest`}>Status</div>
+              <div className={`${CC.active} text-[10.5px] font-semibold text-gray-400 uppercase tracking-widest`}>Last active</div>
               <div className={CC.actions} />
             </div>
 
@@ -1036,7 +997,7 @@ export default function WorkspaceMembersPage() {
             )}
             {tab === 'invited' ? (
               invited.length === 0 ? (
-                <div className="bg-white border border-gray-200 rounded-xl px-4 py-12 text-center text-[13px] text-gray-400">
+                <div className="px-5 py-12 text-center text-[13px] text-gray-400">
                   No pending invitations
                 </div>
               ) : (
@@ -1044,19 +1005,19 @@ export default function WorkspaceMembersPage() {
                   const u = m.student.user;
                   const fullName = [u.first_name, u.last_name].filter(Boolean).join(' ') || u.username;
                   return (
-                    <div key={m.id} className="bg-white border border-indigo-100 rounded-xl px-4 py-3 flex items-center gap-3">
-                      <Avatar src={m.student.profile_picture} name={fullName} size="sm" />
-                      <div className="flex-1 min-w-0">
-                        <p className="text-[13px] font-semibold text-gray-800 truncate">{fullName}</p>
-                        <p className="text-[11.5px] text-gray-400 truncate">{u.email}</p>
-                        <p className="text-[11px] text-indigo-500">Invitation sent · awaiting acceptance</p>
+                    <div key={m.id} className={ROW}>
+                      <div className={`${CC.member} flex items-center gap-3`}>
+                        <Avatar src={m.student.profile_picture} name={fullName} size="sm" />
+                        <div className="flex-1 min-w-0">
+                          <p className="text-[13px] font-medium text-gray-800 truncate">{fullName}</p>
+                          <p className="text-[11.5px] text-gray-400 truncate">{u.email}</p>
+                        </div>
                       </div>
-                      <span className="text-[11px] text-gray-400 shrink-0">{relativeTime(m.requested_at)}</span>
+                      <span className="text-[11px] text-gray-400 shrink-0">{relativeTime(m.requested_at)} · Awaiting acceptance</span>
                       <button
                         onClick={() => handleMemberAction(m.id, 'remove')}
                         disabled={actionLoading[m.id] === 'remove'}
-                        className="shrink-0 px-2.5 py-1.5 text-[11.5px] font-semibold text-red-500 hover:text-red-700 border border-red-200 hover:border-red-300 rounded-lg transition-colors disabled:opacity-50"
-                        title="Cancel invitation"
+                        className="shrink-0 ml-3 px-2.5 py-1.5 text-[11.5px] font-semibold text-red-500 hover:text-red-700 border border-red-200 hover:border-red-300 rounded-lg transition-colors disabled:opacity-50"
                       >
                         {actionLoading[m.id] === 'remove' ? '…' : 'Cancel invite'}
                       </button>
@@ -1066,29 +1027,27 @@ export default function WorkspaceMembersPage() {
               )
             ) : tab === 'mentors' ? (
               mentors.length === 0 ? (
-                <div className="bg-white border border-gray-200 rounded-xl px-4 py-12 text-center text-[13px] text-gray-400">
+                <div className="px-5 py-12 text-center text-[13px] text-gray-400">
                   No mentors yet
                 </div>
               ) : (
                 mentors.map(g => (
-                  <div key={g.id} className="bg-white border border-primary-100 rounded-xl px-4 py-3 flex items-center gap-3">
-                    <Avatar src={g.mentor_picture} name={g.mentor_name} size="sm" />
-                    <div className="flex-1 min-w-0">
-                      <p className="text-[13px] font-semibold text-gray-800 truncate">{g.mentor_name}</p>
-                      <div className="flex items-center gap-1.5 mt-0.5">
-                        <span className="text-[10.5px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full bg-primary-100 text-primary-700">
+                  <div key={g.id} className={ROW}>
+                    <div className={`${CC.member} flex items-center gap-3`}>
+                      <Avatar src={g.mentor_picture} name={g.mentor_name} size="sm" />
+                      <div className="flex-1 min-w-0">
+                        <p className="text-[13px] font-medium text-gray-800 truncate">{g.mentor_name}</p>
+                        <p className="text-[11.5px] text-gray-400">
                           {g.status === 'invited' ? 'Pending acceptance' : 'Mentor'}
-                        </span>
-                        {g.joined_at && (
-                          <span className="text-[11px] text-gray-400">Joined {relativeTime(g.joined_at)}</span>
-                        )}
+                          {g.joined_at && ` · Joined ${relativeTime(g.joined_at)}`}
+                        </p>
                       </div>
                     </div>
                     {isOwner && (
                       <button
                         onClick={() => setConfirmRemoveGuest({ id: g.id, name: g.mentor_name, isCancel: g.status === 'invited' })}
                         disabled={removingGuestId === g.id}
-                        className="shrink-0 px-2.5 py-1.5 text-[11.5px] font-semibold text-red-500 hover:text-red-700 border border-red-200 hover:border-red-300 rounded-lg transition-colors disabled:opacity-50"
+                        className="shrink-0 ml-auto px-2.5 py-1.5 text-[11.5px] font-semibold text-red-500 hover:text-red-700 border border-red-200 hover:border-red-300 rounded-lg transition-colors disabled:opacity-50"
                       >
                         {removingGuestId === g.id ? '…' : g.status === 'invited' ? 'Cancel invite' : 'Remove'}
                       </button>
@@ -1097,7 +1056,7 @@ export default function WorkspaceMembersPage() {
                 ))
               )
             ) : pagedRows.length === 0 && !pagedOwnerRow ? (
-              <div className="bg-white border border-gray-200 rounded-xl px-4 py-12 text-center text-[13px] text-gray-400">
+              <div className="px-5 py-12 text-center text-[13px] text-gray-400">
                 {tab === 'pending' ? 'No pending requests' : 'No members found'}
               </div>
             ) : tab === 'pending' ? (
@@ -1117,33 +1076,28 @@ export default function WorkspaceMembersPage() {
                     onAction={handleRowAction} />
                 ))}
                 {tab === 'all' && (typeFilter === 'all' || typeFilter === 'mentor') && filteredMentors.map(g => (
-                  <div key={`guest-${g.id}`} className="bg-white border border-gray-200 rounded-xl px-4 py-2.5 flex items-center gap-2 hover:shadow-sm hover:border-gray-300 transition-all">
+                  <div key={`guest-${g.id}`} className={ROW}>
                     <div className={CC.check} />
                     <div className={`${CC.member} flex items-center gap-3`}>
                       <Avatar src={g.mentor_picture} name={g.mentor_name} size="sm" />
                       <div className="min-w-0">
                         <div className="flex items-center gap-1.5">
-                          <p className="text-[13px] font-semibold text-gray-900 truncate">{g.mentor_name}</p>
+                          <p className="text-[13px] font-medium text-gray-900 truncate">{g.mentor_name}</p>
                           {g.mentor_id === user?.id && (
                             <span className="px-1.5 py-0.5 bg-primary-100 text-primary-700 text-[10px] font-bold rounded-full">You</span>
                           )}
                         </div>
                       </div>
                     </div>
-                    <div className={CC.badge}><MentorBadge /></div>
-                    <div className={CC.uni}><span className="text-[12px] text-gray-400">—</span></div>
+                    <div className={CC.badge}><span className="text-[12.5px] text-gray-600">Mentor</span></div>
+                    <div className={CC.uni}><span className="text-[12px] text-gray-300">—</span></div>
                     <div className={CC.joined}>
                       {g.joined_at
                         ? <span className="text-[12px] text-gray-600">{new Date(g.joined_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
-                        : <span className="text-[12px] text-gray-400">—</span>}
+                        : <span className="text-[12px] text-gray-300">—</span>}
                     </div>
-                    <div className={CC.status}>
-                      <div className="flex items-center gap-1.5">
-                        <div className="w-2 h-2 rounded-full bg-green-500" />
-                        <span className="text-[12px] text-gray-600">Active</span>
-                      </div>
-                    </div>
-                    <div className={CC.active}><span className="text-[12px] text-gray-400">—</span></div>
+                    <div className={CC.status}><span className="text-[12px] text-gray-600">Active</span></div>
+                    <div className={CC.active}><span className="text-[12px] text-gray-300">—</span></div>
                     <div className={CC.actions} />
                   </div>
                 ))}

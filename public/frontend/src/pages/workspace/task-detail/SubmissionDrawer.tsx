@@ -221,7 +221,7 @@ export function SubmissionDrawer({
               )}
 
               {(sub.status === 'completed' || sub.status === 'needs_revision' || !['not_started', 'in_progress'].includes(sub.status)) && (
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {(sub.status === 'completed' || sub.status === 'needs_revision') && (
                     <div className="p-4 bg-gray-50 rounded-2xl border border-gray-200 flex flex-col gap-2">
                       <p className="text-[13px] font-semibold text-gray-700">Undo Review</p>

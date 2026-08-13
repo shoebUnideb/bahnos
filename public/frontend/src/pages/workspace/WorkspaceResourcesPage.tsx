@@ -1,10 +1,10 @@
 import { useState, useMemo, useRef, useCallback, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import {
-  BookOpen, Search, ChevronDown, SlidersHorizontal, Plus, Upload,
+  Search, ChevronDown, SlidersHorizontal, Plus, Upload,
   Link as LinkIcon, FileText, Trash2, Pencil, EyeOff, Eye,
   Star, StarOff, X, AlertTriangle, ChevronLeft, ChevronRight,
-  Lightbulb, ExternalLink, Download, Layers,
+  Lightbulb, ExternalLink, Download,
   File as FileIcon, Database,
 } from 'lucide-react';
 import { useWorkspace } from '../../context/WorkspaceContext';
@@ -26,10 +26,6 @@ function formatBytes(bytes: number | null | undefined): string {
 
 function formatDate(iso: string): string {
   return new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-}
-
-function isNew(iso: string): boolean {
-  return Date.now() - new Date(iso).getTime() < 7 * 24 * 60 * 60 * 1000;
 }
 
 function getExtension(url?: string): string {
@@ -291,30 +287,6 @@ function EditResourceModal({ resource, workspaceId, onClose, onSaved }: {
   );
 }
 
-// ── UserAvatar ────────────────────────────────────────────────────────────────
-
-function UserAvatar({ user }: { user: WorkspaceResource['posted_by'] }) {
-  const initials = (user.first_name || user.last_name)
-    ? `${user.first_name?.[0] ?? ''}${user.last_name?.[0] ?? ''}`.toUpperCase()
-    : user.username[0].toUpperCase();
-  const colors = ['bg-primary-500', 'bg-purple-500', 'bg-teal-500', 'bg-orange-500', 'bg-pink-500'];
-  const color = colors[user.username.charCodeAt(0) % colors.length];
-  if (user.profile_picture) {
-    return (
-      <img
-        src={user.profile_picture}
-        alt={initials}
-        className="w-6 h-6 rounded-md object-cover shrink-0"
-      />
-    );
-  }
-  return (
-    <div className={`w-6 h-6 rounded-md ${color} flex items-center justify-center text-white text-[10px] font-bold shrink-0`}>
-      {initials}
-    </div>
-  );
-}
-
 // ── Shared resource actions hook ──────────────────────────────────────────────
 
 function useResourceActions(workspaceId: number, onRefetch: () => void) {
@@ -413,39 +385,19 @@ function ResourceRow({ resource, canEdit, workspaceId, onRefetch, visibleColumns
   return (
     <tr className={`border-b border-gray-100 hover:bg-gray-50/60 transition-colors ${resource.is_hidden ? 'opacity-50' : ''}`}>
       <td className="py-3 px-4">
-        <div className="flex items-center gap-3 min-w-0">
-          <FileTypeIcon resource={resource} />
-          <div className="min-w-0">
-            <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-[13px] font-semibold text-gray-900 truncate max-w-[200px]">{resource.title}</span>
-              {resource.is_featured && <span className="text-[10px] font-semibold px-1.5 py-0.5 bg-primary-100 text-primary-600 rounded-full shrink-0">Featured</span>}
-              {isNew(resource.created_at) && <span className="text-[10px] font-semibold px-1.5 py-0.5 bg-green-100 text-green-600 rounded-full shrink-0">New</span>}
-              {resource.is_template && (
-                <span className="text-[10px] font-semibold px-1.5 py-0.5 bg-amber-100 text-amber-600 rounded-full shrink-0 flex items-center gap-0.5">
-                  <Layers size={9} />Template
-                </span>
-              )}
-              {canEdit && resource.is_hidden && (
-                <span className="text-[10px] font-semibold px-1.5 py-0.5 bg-gray-100 text-gray-500 rounded-full shrink-0 flex items-center gap-0.5">
-                  <EyeOff size={9} />Hidden
-                </span>
-              )}
-            </div>
-            {resource.description && <p className="text-[11.5px] text-gray-400 truncate max-w-[240px] mt-0.5">{resource.description}</p>}
-          </div>
+        <div className="min-w-0">
+          <span className="text-[13px] font-medium text-gray-900 truncate max-w-[240px] block">{resource.title}</span>
+          {resource.description && <p className="text-[12px] text-gray-400 truncate max-w-[240px] mt-0.5">{resource.description}</p>}
         </div>
       </td>
-      <td className="py-3 px-4"><span className="text-[11.5px] font-medium text-gray-500">{typeLabel}</span></td>
-      {visibleColumns.has('size') && <td className="py-3 px-4"><span className="text-[11.5px] text-gray-500">{formatBytes(resource.file_size)}</span></td>}
+      <td className="py-3 px-4"><span className="text-[12.5px] text-gray-500">{typeLabel}</span></td>
+      {visibleColumns.has('size') && <td className="py-3 px-4"><span className="text-[12.5px] text-gray-500">{formatBytes(resource.file_size)}</span></td>}
       {visibleColumns.has('addedBy') && (
         <td className="py-3 px-4">
-          <div className="flex items-center gap-2">
-            <UserAvatar user={resource.posted_by} />
-            <span className="text-[11.5px] text-gray-600">{displayName}</span>
-          </div>
+          <span className="text-[12.5px] text-gray-600">{displayName}</span>
         </td>
       )}
-      {visibleColumns.has('addedOn') && <td className="py-3 px-4"><span className="text-[11.5px] text-gray-500">{formatDate(resource.created_at)}</span></td>}
+      {visibleColumns.has('addedOn') && <td className="py-3 px-4"><span className="text-[12.5px] text-gray-500">{formatDate(resource.created_at)}</span></td>}
       <td className="py-3 px-4">
         <ResourceRowActions resource={resource} canEdit={canEdit} workspaceId={workspaceId} onRefetch={onRefetch} />
       </td>
@@ -463,22 +415,15 @@ function ResourceGridCard({ resource, canEdit, workspaceId, onRefetch }: {
     ? (EXT_CONFIG[ext]?.label ?? 'File') : resource.resource_type === 'link' ? 'Link' : 'Note';
 
   return (
-    <div className={`bg-white border border-gray-200 rounded-xl p-4 flex flex-col gap-3 hover:shadow-sm transition-shadow ${resource.is_hidden ? 'opacity-50' : ''}`}>
+    <div className={`bg-white border border-gray-200 rounded-xl p-4 flex flex-col gap-2 hover:shadow-sm transition-shadow ${resource.is_hidden ? 'opacity-50' : ''}`}>
       <div className="flex items-start justify-between">
-        <FileTypeIcon resource={resource} size="lg" />
+        <p className="text-[13px] font-medium text-gray-900 truncate flex-1 pr-2">{resource.title}</p>
         <ResourceRowActions resource={resource} canEdit={canEdit} workspaceId={workspaceId} onRefetch={onRefetch} />
       </div>
-      <div className="flex-1 min-w-0">
-        <div className="flex items-center gap-1.5 flex-wrap mb-1">
-          <p className="text-[13px] font-semibold text-gray-900 truncate">{resource.title}</p>
-          {resource.is_featured && <span className="text-[9px] font-semibold px-1.5 py-0.5 bg-primary-100 text-primary-600 rounded-full shrink-0">Featured</span>}
-          {isNew(resource.created_at) && <span className="text-[9px] font-semibold px-1.5 py-0.5 bg-green-100 text-green-600 rounded-full shrink-0">New</span>}
-        </div>
-        {resource.description && <p className="text-[11.5px] text-gray-400 line-clamp-2">{resource.description}</p>}
-      </div>
-      <div className="flex items-center justify-between pt-1 border-t border-gray-100">
-        <span className="text-[11px] font-medium text-gray-400">{typeLabel} · {formatBytes(resource.file_size)}</span>
-        <span className="text-[11px] text-gray-400">{formatDate(resource.created_at)}</span>
+      {resource.description && <p className="text-[12px] text-gray-400 line-clamp-2">{resource.description}</p>}
+      <div className="flex items-center justify-between pt-1 border-t border-gray-100 mt-auto">
+        <span className="text-[11.5px] text-gray-400">{typeLabel}{resource.resource_type === 'file' ? ` · ${formatBytes(resource.file_size)}` : ''}</span>
+        <span className="text-[11.5px] text-gray-400">{formatDate(resource.created_at)}</span>
       </div>
     </div>
   );
@@ -712,14 +657,9 @@ export default function WorkspaceResourcesPage() {
 
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-primary-50 rounded-xl flex items-center justify-center shrink-0">
-              <BookOpen size={18} className="text-primary-600" />
-            </div>
-            <div>
-              <h1 className="text-[17px] font-bold text-gray-900">Resources</h1>
-              <p className="text-[12px] text-gray-400 mt-0.5">Store, organize and share important files, links and notes with your workspace.</p>
-            </div>
+          <div>
+            <h1 className="text-[17px] font-bold text-gray-900">Resources</h1>
+            <p className="text-[12px] text-gray-400 mt-0.5">Store, organize and share important files, links and notes with your workspace.</p>
           </div>
           {canWrite && (
             <div className="flex items-center gap-2 shrink-0">
@@ -852,10 +792,7 @@ export default function WorkspaceResourcesPage() {
         <div className="bg-white border border-gray-200 rounded-xl overflow-hidden overflow-x-auto">
             {resources.length === 0 ? (
               <div className="py-14 text-center">
-                <div className="w-12 h-12 bg-gray-50 rounded-xl flex items-center justify-center mx-auto mb-3">
-                  <BookOpen size={20} className="text-gray-300" />
-                </div>
-                <p className="text-[13px] font-medium text-gray-400">
+                <p className="text-[13px] text-gray-400">
                   {canWrite ? 'No resources yet. Upload files or add links.' : 'No resources available yet.'}
                 </p>
               </div>
@@ -938,18 +875,11 @@ export default function WorkspaceResourcesPage() {
           <div className="space-y-1">
             {CATEGORIES.map(cat => {
               const count = categoryCounts[cat.value] ?? 0;
-              const icons: Record<string, React.ReactNode> = {
-                documents:     <FileIcon size={14} className="text-gray-400" />,
-                presentations: <FileIcon size={14} className="text-gray-400" />,
-                guides:        <FileIcon size={14} className="text-gray-400" />,
-                links:         <LinkIcon size={14} className="text-gray-400" />,
-                other:         <FileIcon size={14} className="text-gray-400" />,
-              };
               return (
                 <button key={cat.value} onClick={() => { setCat(cat.value); setPage(1); }}
                   className={`flex items-center justify-between w-full px-2 py-1.5 rounded-lg transition-colors ${catFilter === cat.value ? 'bg-primary-50' : 'hover:bg-gray-50'}`}>
-                  <div className="flex items-center gap-2">{icons[cat.value]}<span className="text-[12px] font-medium text-gray-700">{cat.label}</span></div>
-                  <span className="text-[12px] font-semibold text-gray-500">{count}</span>
+                  <span className="text-[12px] font-medium text-gray-700">{cat.label}</span>
+                  <span className="text-[12px] text-gray-400">{count}</span>
                 </button>
               );
             })}
@@ -966,18 +896,19 @@ export default function WorkspaceResourcesPage() {
               </button>
             </div>
             <div className="space-y-2.5">
-              {recentUploads.map(r => (
-                <div key={r.id} className="flex items-center gap-2.5">
-                  <FileTypeIcon resource={r} size="sm" />
-                  <div className="flex-1 min-w-0">
-                    <p className="text-[12px] font-semibold text-gray-800 truncate">{r.title}</p>
-                    <p className="text-[10.5px] text-gray-400">
-                      {r.resource_type === 'file' ? formatBytes(r.file_size) : r.resource_type === 'link' ? 'Link' : 'Note'}
+              {recentUploads.map(r => {
+                const ext2 = getExtension(r.file_url ?? r.file);
+                const typeLabel2 = r.resource_type === 'file' ? (EXT_CONFIG[ext2]?.label ?? 'File') : r.resource_type === 'link' ? 'Link' : 'Note';
+                return (
+                  <div key={r.id} className="min-w-0">
+                    <p className="text-[12px] font-medium text-gray-800 truncate">{r.title}</p>
+                    <p className="text-[11px] text-gray-400 mt-0.5">
+                      {typeLabel2}{r.resource_type === 'file' ? ` · ${formatBytes(r.file_size)}` : ''}
                       {' · '}{formatDate(r.created_at)}
                     </p>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         )}

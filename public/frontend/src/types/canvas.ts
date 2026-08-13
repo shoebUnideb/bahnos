@@ -2,6 +2,7 @@ export type NodeStatus     = string;
 export type NodePriority   = 'low' | 'medium' | 'high' | 'critical';
 export type NodeType       = 'experiment' | 'milestone' | 'deliverable' | 'meeting' | 'note' | 'task';
 export type PermissionMode = 'open' | 'restricted';
+export type CanvasVisibility = 'everyone' | 'owner_only' | 'specific';
 
 export interface NodeStatusDef {
   id: number;
@@ -158,6 +159,10 @@ export interface Canvas {
   order: number;
   created_at: string;
   updated_at: string;
+  visibility: CanvasVisibility;
+  write_access: CanvasVisibility;
+  visibility_member_ids: number[];
+  write_member_ids: number[];
 }
 
 export interface CanvasFolder {
@@ -168,6 +173,10 @@ export interface CanvasFolder {
   created_at: string;
   canvases: Canvas[];
   children: CanvasFolder[];
+  visibility: CanvasVisibility;
+  write_access: CanvasVisibility;
+  visibility_member_ids: number[];
+  write_member_ids: number[];
 }
 
 export interface Project {
@@ -179,4 +188,8 @@ export interface Project {
   created_at: string;
   updated_at: string;
   folders: CanvasFolder[];
+  visibility: CanvasVisibility;
+  write_access: CanvasVisibility;
+  visibility_member_ids: number[];
+  write_member_ids: number[];
 }

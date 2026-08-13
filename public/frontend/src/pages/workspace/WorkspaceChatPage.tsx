@@ -606,42 +606,42 @@ export default function WorkspaceChatPage() {
           ? mobileChatView === 'messages' ? 'hidden' : 'flex w-full'
           : 'w-56 shrink-0 flex'
       }`}>
-        <div className="flex items-center justify-between px-3 h-[48px] border-b border-gray-100">
-          <h2 className="text-[13px] font-bold text-gray-700">Chat</h2>
+        <div className="flex items-center justify-between px-4 md:px-3 h-14 md:h-[48px] border-b border-gray-100">
+          <h2 className="text-[18px] md:text-[13px] font-bold text-gray-900 md:text-gray-700">Chat</h2>
           <button onClick={() => setShowNewDM(true)}
-                  className="w-7 h-7 flex items-center justify-center rounded-lg hover:bg-gray-100 text-gray-500 transition-colors"
+                  className="w-8 h-8 md:w-7 md:h-7 flex items-center justify-center rounded-lg hover:bg-gray-100 text-gray-500 transition-colors"
                   title="New direct message">
             <PenSquare size={14} />
           </button>
         </div>
 
-        <div className="px-2.5 py-2 border-b border-gray-100">
-          <div className="flex items-center gap-2 bg-white rounded-lg px-2.5 py-1.5 border border-gray-100">
-            <Search size={12} className="text-gray-400 shrink-0" />
+        <div className="px-4 md:px-2.5 py-3 md:py-2 border-b border-gray-100">
+          <div className="flex items-center gap-2 bg-white rounded-xl md:rounded-lg px-3 md:px-2.5 py-2 md:py-1.5 border border-gray-200 md:border-gray-100">
+            <Search size={13} className="text-gray-400 shrink-0" />
             <input value={sidebarSearch} onChange={e => setSidebarSearch(e.target.value)}
                    placeholder="Search in chats…"
-                   className="flex-1 bg-transparent text-[12.5px] focus:outline-none text-gray-700 placeholder-gray-400" />
+                   className="flex-1 bg-transparent text-[14px] md:text-[12.5px] focus:outline-none text-gray-700 placeholder-gray-400" />
           </div>
         </div>
 
         <div className="flex-1 overflow-y-auto">
           {/* Channels */}
-          <div className="px-1.5 pt-2.5 pb-1">
-            <div className="flex items-center justify-between px-1.5 mb-1">
-              <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Channels</span>
+          <div className="px-3 md:px-1.5 pt-4 md:pt-2.5 pb-1">
+            <div className="flex items-center justify-between px-1 md:px-1.5 mb-2 md:mb-1">
+              <span className="text-[11px] md:text-[10px] font-bold text-gray-400 uppercase tracking-wider">Channels</span>
               {isOwner && (
                 <button onClick={() => setShowCreateChannel(true)}
-                        className="w-5 h-5 flex items-center justify-center rounded hover:bg-gray-100 text-gray-400">
-                  <Plus size={12} />
+                        className="w-6 h-6 md:w-5 md:h-5 flex items-center justify-center rounded hover:bg-gray-100 text-gray-400">
+                  <Plus size={13} />
                 </button>
               )}
             </div>
             {channelsLoading ? (
               <div className="space-y-1 px-1.5">
                 {[1,2,3,4].map(i => (
-                  <div key={i} className="flex items-center gap-2 px-2 py-1">
-                    <div className="skeleton-shimmer w-3.5 h-3.5 rounded shrink-0" />
-                    <div className="skeleton-shimmer h-3 rounded flex-1" />
+                  <div key={i} className="flex items-center gap-2 px-2 py-2 md:py-1">
+                    <div className="skeleton-shimmer w-4 h-4 rounded shrink-0" />
+                    <div className="skeleton-shimmer h-3.5 rounded flex-1" />
                   </div>
                 ))}
               </div>
@@ -649,13 +649,13 @@ export default function WorkspaceChatPage() {
               <div key={ch.id} className="group relative mb-0.5">
                 <button
                   onClick={() => { setActiveChannelId(ch.id); if (isMobile) setMobileChatView('messages'); }}
-                  className={`w-full flex items-center gap-2 px-2 py-1 rounded-lg text-[12.5px] transition-colors ${
+                  className={`w-full flex items-center gap-2.5 md:gap-2 px-3 md:px-2 py-2.5 md:py-1 rounded-xl md:rounded-lg text-[14px] md:text-[12.5px] transition-colors ${
                     activeChannelId === ch.id
                       ? 'bg-primary-50 text-primary-700 font-semibold'
-                      : 'text-gray-500 hover:bg-white hover:text-gray-700'
+                      : 'text-gray-600 md:text-gray-500 hover:bg-white hover:text-gray-700'
                   }`}
                 >
-                  <span className="shrink-0 opacity-70">{channelIcon(ch.channel_type, 13)}</span>
+                  <span className="shrink-0 opacity-70">{channelIcon(ch.channel_type, isMobile ? 16 : 13)}</span>
                   <span className="truncate flex-1 text-left">{ch.name}</span>
                 </button>
                 {isOwner && (
@@ -677,38 +677,38 @@ export default function WorkspaceChatPage() {
           </div>
 
           {/* DMs */}
-          <div className="px-1.5 pt-2.5 pb-2">
-            <div className="flex items-center justify-between px-1.5 mb-1">
-              <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Direct Messages</span>
+          <div className="px-3 md:px-1.5 pt-4 md:pt-2.5 pb-2">
+            <div className="flex items-center justify-between px-1 md:px-1.5 mb-2 md:mb-1">
+              <span className="text-[11px] md:text-[10px] font-bold text-gray-400 uppercase tracking-wider">Direct Messages</span>
               <button onClick={() => setShowNewDM(true)}
-                      className="w-5 h-5 flex items-center justify-center rounded hover:bg-gray-100 text-gray-400">
-                <Plus size={12} />
+                      className="w-6 h-6 md:w-5 md:h-5 flex items-center justify-center rounded hover:bg-gray-100 text-gray-400">
+                <Plus size={13} />
               </button>
             </div>
             {filteredDMs.slice(0, 6).map(conv => {
               const name = senderName(conv.user);
               return (
                 <button key={conv.user.id} onClick={() => selectDM(conv.user)}
-                        className={`w-full flex items-center gap-2 px-1.5 py-1 rounded-lg transition-colors mb-0.5 ${
+                        className={`w-full flex items-center gap-3 md:gap-2 px-2 py-2.5 md:px-1.5 md:py-1 rounded-xl md:rounded-lg transition-colors mb-0.5 ${
                           activeDMUserId === conv.user.id ? 'bg-primary-50' : 'hover:bg-white'
                         }`}>
                   <div className="relative shrink-0">
-                    <Avatar src={conv.user.profile_picture ?? undefined} name={name} size="sm" />
+                    <Avatar src={conv.user.profile_picture ?? undefined} name={name} size={isMobile ? 'md' : 'sm'} />
                     {conv.unread > 0 && (
-                      <span className="absolute -top-0.5 -right-0.5 w-3.5 h-3.5 bg-primary-600 rounded-full flex items-center justify-center text-[9px] text-white font-bold">
+                      <span className="absolute -top-0.5 -right-0.5 w-4 h-4 md:w-3.5 md:h-3.5 bg-primary-600 rounded-full flex items-center justify-center text-[9px] text-white font-bold">
                         {conv.unread > 9 ? '9+' : conv.unread}
                       </span>
                     )}
                   </div>
                   <div className="flex-1 min-w-0 text-left">
-                    <p className={`text-[12.5px] truncate ${activeDMUserId === conv.user.id ? 'text-primary-700 font-semibold' : 'text-gray-700 font-medium'}`}>{name}</p>
-                    <p className="text-[11px] text-gray-400 truncate">{conv.last_message}</p>
+                    <p className={`text-[14px] md:text-[12.5px] truncate ${activeDMUserId === conv.user.id ? 'text-primary-700 font-semibold' : 'text-gray-700 font-medium'}`}>{name}</p>
+                    <p className="text-[12px] md:text-[11px] text-gray-400 truncate">{conv.last_message}</p>
                   </div>
                 </button>
               );
             })}
             {filteredDMs.length === 0 && (
-              <p className="text-[12px] text-gray-400 px-2 py-2">No direct messages yet</p>
+              <p className="text-[13px] md:text-[12px] text-gray-400 px-2 py-3 md:py-2">No direct messages yet</p>
             )}
           </div>
         </div>

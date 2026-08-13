@@ -908,17 +908,17 @@ export function NodeDetailPanel({
     <>
     {/* Backdrop */}
     <div
-      className="fixed inset-0 z-50 bg-black/40 flex items-start justify-center px-4 py-[8vh] overflow-y-auto"
+      className="fixed inset-0 z-50 bg-black/40 flex items-start justify-center px-2 py-[4vh] sm:px-4 sm:py-[8vh] overflow-y-auto"
       onClick={handleClose}
     >
       {/* Modal */}
       <div
         className="bg-white rounded-lg shadow-2xl w-full max-w-[1240px] flex flex-col"
-        style={{ maxHeight: '80vh' }}
+        style={{ maxHeight: '92vh' }}
         onClick={e => e.stopPropagation()}
       >
         {/* ── Header ── */}
-        <div className="flex items-center justify-between px-6 py-2.5 shrink-0">
+        <div className="flex items-center justify-between px-4 sm:px-6 py-2.5 shrink-0">
           <div className="flex items-center gap-2 min-w-0 overflow-hidden text-[12.5px]">
             {parentNode ? (
               <>
@@ -967,10 +967,10 @@ export function NodeDetailPanel({
         </div>
 
         {/* ── Body ── */}
-        <div className="flex flex-1 min-h-0 overflow-hidden">
+        <div className="flex flex-col md:flex-row flex-1 min-h-0 overflow-hidden">
 
           {/* ── LEFT COLUMN ── */}
-          <div className="flex-[4] overflow-y-auto px-8 py-6 min-w-0">
+          <div className="flex-[4] overflow-y-auto px-4 py-5 sm:px-8 sm:py-6 min-w-0">
 
             {/* Title — click to edit, explicit save/cancel */}
             <div className="mb-5">
@@ -1759,7 +1759,7 @@ export function NodeDetailPanel({
           </div>
 
           {/* ── RIGHT COLUMN ── */}
-          <div className="flex-[2] min-w-0 border-l border-gray-100 bg-white overflow-y-auto px-5 py-5 flex flex-col">
+          <div className="flex-[2] min-w-0 border-t md:border-t-0 md:border-l border-gray-100 bg-white overflow-y-auto px-4 py-4 sm:px-5 sm:py-5 flex flex-col">
 
             {/* Status picker */}
             <div className="relative" ref={statusMenuRef}>

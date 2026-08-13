@@ -35,6 +35,10 @@ export default function WorkspaceCanvasPage() {
   const navigate = useNavigate();
 
   const selectedCanvasId = searchParams.get('canvas') ? Number(searchParams.get('canvas')) : null;
+  const view = (searchParams.get('view') as 'canvas' | 'kanban' | 'table' | 'gantt') || 'canvas';
+
+  const setView = (v: 'canvas' | 'kanban' | 'table' | 'gantt') =>
+    setSearchParams(prev => { const p = new URLSearchParams(prev); p.set('view', v); return p; });
 
   const [nodes,            setNodes]            = useState<WorkspaceNode[]>([]);
   const [members,          setMembers]          = useState<Member[]>([]);
@@ -42,7 +46,6 @@ export default function WorkspaceCanvasPage() {
   const [presence,         setPresence]         = useState<CanvasPresenceUser[]>([]);
   const [canvasDetails,    setCanvasDetails]    = useState<Canvas | null>(null);
   const [selectedNode,     setSelectedNode]     = useState<WorkspaceNode | null>(null);
-  const [view,             setView]             = useState<'canvas' | 'kanban' | 'table' | 'gantt'>('canvas');
   const [createOpen,       setCreateOpen]       = useState(false);
   const [createPos,        setCreatePos]        = useState<{ x: number; y: number } | undefined>();
   const [createStatus,     setCreateStatus]     = useState<string | undefined>();
@@ -329,7 +332,8 @@ export default function WorkspaceCanvasPage() {
         <div className="flex-1 flex flex-col overflow-hidden">
           <>
             {/* Toolbar */}
-            <div className="flex items-center gap-3 px-4 py-0.5 border-b border-gray-100 bg-white shrink-0">
+            <div className="overflow-x-auto scrollbar-none shrink-0 border-b border-gray-100 bg-white">
+            <div className="flex items-center gap-3 px-4 py-0.5 min-w-max">
               {/* Back to projects */}
               <button
                 onClick={() => navigate(-1)}
@@ -339,11 +343,11 @@ export default function WorkspaceCanvasPage() {
                 <ArrowLeft size={15} />
               </button>
               {/* Search + view toggles side by side */}
-              <div className="flex items-center gap-2 flex-1 min-w-0">
+              <div className="flex items-center gap-2">
                 <button
                   onClick={() => setSearchOpen(true)}
                   title="Search nodes (⌘K)"
-                  className="flex items-center gap-2 h-7 px-2.5 border border-gray-300 rounded-md text-[12px] text-gray-400 hover:border-gray-400 bg-white transition-colors w-full sm:w-[320px] max-w-[320px]"
+                  className="flex items-center gap-2 h-7 px-2.5 border border-gray-300 rounded-md text-[12px] text-gray-400 hover:border-gray-400 bg-white transition-colors w-[200px] sm:w-[280px]"
                 >
                   <Search size={13} className="shrink-0" />
                   <span className="flex-1 text-left">Search</span>
@@ -351,13 +355,13 @@ export default function WorkspaceCanvasPage() {
                 </button>
 
                 <div className="flex items-center gap-0.5 bg-gray-100 rounded-lg p-0.5">
-                  {([['canvas', GitBranch, 'Canvas view'], ['kanban', LayoutGrid, 'Kanban view'], ['list', List, 'Table view'], ['gantt', GanttChartSquare, 'Gantt view']] as const).map(([id, Icon, title]) => (
+                  {([['canvas', GitBranch, 'Canvas view'], ['kanban', LayoutGrid, 'Kanban view'], ['table', List, 'Table view'], ['gantt', GanttChartSquare, 'Gantt view']] as const).map(([id, Icon, title]) => (
                     <button
                       key={id}
-                      onClick={() => setView(id === 'list' ? 'table' : id as 'canvas' | 'kanban' | 'gantt')}
+                      onClick={() => setView(id)}
                       title={title}
                       className={['flex items-center justify-center w-7 h-7 rounded-md transition-colors',
-                        (id === 'list' ? view === 'table' : view === id) ? 'bg-white text-gray-800 shadow-sm' : 'text-gray-400 hover:text-gray-600'].join(' ')}
+                        view === id ? 'bg-white text-gray-800 shadow-sm' : 'text-gray-400 hover:text-gray-600'].join(' ')}
                     >
                       <Icon size={13} />
                     </button>
@@ -375,7 +379,7 @@ export default function WorkspaceCanvasPage() {
               </div>
 
               {/* Right: filters + other controls */}
-              <div className="flex items-center gap-2 ml-auto">
+              <div className="flex items-center gap-2">
                 <CanvasFilterBar
                   members={members}
                   labels={workspaceLabels}
@@ -449,12 +453,13 @@ export default function WorkspaceCanvasPage() {
 
               </div>
             </div>
+            </div>
 
             {/* Canvas content */}
             <div className="flex-1 relative overflow-hidden">
               {nodesLoading ? (
                 <div className="absolute inset-0 bg-white p-6">
-                  <div className="grid grid-cols-3 gap-4 max-w-2xl mx-auto pt-10">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 max-w-2xl mx-auto pt-10">
                     {[1,2,3,4,5,6].map(i => (
                       <div key={i} className="space-y-2 p-3 border border-gray-100 rounded-xl">
                         <div className="skeleton-shimmer h-4 w-3/4 rounded" />

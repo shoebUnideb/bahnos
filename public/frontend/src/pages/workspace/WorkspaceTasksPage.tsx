@@ -167,7 +167,7 @@ export default function WorkspaceTasksPage() {
 
       {/* Filter bar */}
       <div className="flex items-center gap-2 mb-4 flex-wrap">
-        <div className="relative flex-1 min-w-[160px] max-w-xs h-8">
+        <div className="relative flex-1 min-w-[160px] h-8">
           <Search size={12} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
           <input
             value={search}
@@ -244,7 +244,8 @@ export default function WorkspaceTasksPage() {
           )}
 
           {view === 'list' && filtered.length > 0 && (
-            <div className="bg-white border border-gray-100 rounded-xl shadow-sm">
+            <div className="overflow-x-auto">
+            <div className="bg-white border border-gray-100 rounded-xl shadow-sm min-w-[756px]">
               <TableHeader isOwner={isOwner || isMentor} />
               {hasSections ? (
                 sectionGroups.map(g => (
@@ -277,6 +278,7 @@ export default function WorkspaceTasksPage() {
                     : <StudentTableRow key={task.id} task={task} slug={workspace.slug} index={i + 1} />
                 )
               )}
+            </div>
             </div>
           )}
 

@@ -1034,11 +1034,11 @@ export default function MentorDashboard() {
           ) : loading ? (
             <div className="space-y-4">
               <div className="skeleton-shimmer h-28 w-full rounded-xl" />
-              <div className="grid grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 {[1, 2, 3].map(i => <div key={i} className="skeleton-shimmer h-24 rounded-xl" />)}
               </div>
               <div className="skeleton-shimmer h-52 w-full rounded-xl" />
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {[1, 2].map(i => <div key={i} className="skeleton-shimmer h-32 rounded-xl" />)}
               </div>
             </div>

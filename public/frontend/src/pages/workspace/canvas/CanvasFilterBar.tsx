@@ -128,7 +128,7 @@ export function CanvasFilterBar({
   const labelItems: DropdownItem[] = labels.map(l => ({ value: String(l.id), label: l.name }));
 
   return (
-    <div className="flex items-center gap-2 flex-wrap">
+    <div className="flex items-center gap-2">
       {/* Member avatar bubbles — overlapping */}
       {members.length > 0 && (
         <div className="flex items-center">

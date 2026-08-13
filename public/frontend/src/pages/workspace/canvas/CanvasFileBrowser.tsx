@@ -2,11 +2,12 @@ import { useState, useEffect, useCallback, useRef, useId } from 'react';
 import { useSearchParams, useNavigationType } from 'react-router-dom';
 import {
   MoreHorizontal,
-  Pencil, Trash2, FolderPlus, FilePlus, ChevronRight,
+  Pencil, Trash2, FolderPlus, FilePlus, ChevronRight, Lock, ShieldCheck,
 } from 'lucide-react';
 import { canvasApi } from '../../../api/canvas';
-import type { Project, CanvasFolder } from '../../../types/canvas';
+import type { Project, CanvasFolder, CanvasVisibility } from '../../../types/canvas';
 import ConfirmDialog from '../../../components/ui/ConfirmDialog';
+import CanvasPermissionsModal from '../../../components/workspace/CanvasPermissionsModal';
 
 // ── macOS-style folder icon ───────────────────────────────────────────────────
 
@@ -89,6 +90,11 @@ type MenuTarget =
   | { type: 'folder';  id: number; name: string; projectId: number }
   | { type: 'canvas';  id: number; name: string };
 
+type PermissionsTarget =
+  | { type: 'project'; id: number; name: string; visibility: CanvasVisibility; write_access: CanvasVisibility; visibility_member_ids: number[]; write_member_ids: number[] }
+  | { type: 'folder';  id: number; name: string; projectId: number; visibility: CanvasVisibility; write_access: CanvasVisibility; visibility_member_ids: number[]; write_member_ids: number[] }
+  | { type: 'canvas';  id: number; name: string; visibility: CanvasVisibility; write_access: CanvasVisibility; visibility_member_ids: number[]; write_member_ids: number[] };
+
 interface DisplayItem {
   key: string;
   type: 'project' | 'folder' | 'canvas';
@@ -96,8 +102,10 @@ interface DisplayItem {
   name: string;
   colorKey?: string;
   subtitle: string;
+  isRestricted: boolean;
   onOpen: () => void;
   menuTarget: MenuTarget;
+  permissionsTarget: PermissionsTarget;
 }
 
 function findFolder(folders: CanvasFolder[], id: number): CanvasFolder | null {
@@ -107,6 +115,20 @@ function findFolder(folders: CanvasFolder[], id: number): CanvasFolder | null {
     if (found) return found;
   }
   return null;
+}
+
+type PermUpdate = { visibility: CanvasVisibility; write_access: CanvasVisibility; visibility_member_ids: number[]; write_member_ids: number[] };
+
+function updateFolderPerms(folders: CanvasFolder[], target: PermissionsTarget, upd: PermUpdate): CanvasFolder[] {
+  return folders.map(f => {
+    const updatedCanvases = f.canvases.map(c =>
+      target.type === 'canvas' && c.id === target.id ? { ...c, ...upd } : c
+    );
+    const updatedFolder: CanvasFolder = target.type === 'folder' && f.id === target.id
+      ? { ...f, canvases: updatedCanvases, ...upd }
+      : { ...f, canvases: updatedCanvases, children: updateFolderPerms(f.children, target, upd) };
+    return updatedFolder;
+  });
 }
 
 function countItems(f: CanvasFolder) {
@@ -141,6 +163,9 @@ export function CanvasFileBrowser({ workspaceId, onSelectCanvas, canEdit, canDel
 
   // Delete confirmation
   const [pendingDelete, setPendingDelete] = useState<MenuTarget | null>(null);
+
+  // Permissions modal
+  const [permissionsTarget, setPermissionsTarget] = useState<PermissionsTarget | null>(null);
 
   // Context menu
   const [menu,    setMenu]    = useState<{ target: MenuTarget; x: number; y: number } | null>(null);
@@ -255,8 +280,10 @@ export function CanvasFileBrowser({ workspaceId, onSelectCanvas, canEdit, canDel
         name:     p.name,
         colorKey: p.color,
         subtitle: `${p.folders.length} folder${p.folders.length !== 1 ? 's' : ''}`,
+        isRestricted: p.visibility !== 'everyone' || p.write_access !== 'everyone',
         onOpen:   () => goTo({ kind: 'project', id: p.id, name: p.name, color: p.color }),
         menuTarget: { type: 'project', id: p.id, name: p.name },
+        permissionsTarget: { type: 'project', id: p.id, name: p.name, visibility: p.visibility, write_access: p.write_access, visibility_member_ids: p.visibility_member_ids, write_member_ids: p.write_member_ids },
       }));
     }
 
@@ -269,8 +296,10 @@ export function CanvasFileBrowser({ workspaceId, onSelectCanvas, canEdit, canDel
         id:       f.id,
         name:     f.name,
         subtitle: `${countItems(f)} item${countItems(f) !== 1 ? 's' : ''}`,
+        isRestricted: f.visibility !== 'everyone' || f.write_access !== 'everyone',
         onOpen:   () => goTo({ kind: 'folder', id: f.id, name: f.name, projectId: current.id, projectName: current.name, projectColor: current.color }),
         menuTarget: { type: 'folder', id: f.id, name: f.name, projectId: current.id },
+        permissionsTarget: { type: 'folder', id: f.id, name: f.name, projectId: current.id, visibility: f.visibility, write_access: f.write_access, visibility_member_ids: f.visibility_member_ids, write_member_ids: f.write_member_ids },
       }));
     }
 
@@ -286,8 +315,10 @@ export function CanvasFileBrowser({ workspaceId, onSelectCanvas, canEdit, canDel
         id:       f.id,
         name:     f.name,
         subtitle:  `${countItems(f)} item${countItems(f) !== 1 ? 's' : ''}`,
+        isRestricted: f.visibility !== 'everyone' || f.write_access !== 'everyone',
         onOpen:    () => goTo({ kind: 'folder', id: f.id, name: f.name, projectId: current.projectId, projectName: current.projectName, projectColor: current.projectColor }),
         menuTarget: { type: 'folder', id: f.id, name: f.name, projectId: current.projectId },
+        permissionsTarget: { type: 'folder', id: f.id, name: f.name, projectId: current.projectId, visibility: f.visibility, write_access: f.write_access, visibility_member_ids: f.visibility_member_ids, write_member_ids: f.write_member_ids },
       }));
 
       const canvasItems: DisplayItem[] = folder.canvases.map(c => ({
@@ -296,8 +327,10 @@ export function CanvasFileBrowser({ workspaceId, onSelectCanvas, canEdit, canDel
         id:       c.id,
         name:     c.name,
         subtitle: 'Canvas',
+        isRestricted: c.visibility !== 'everyone' || c.write_access !== 'everyone',
         onOpen:   () => onSelectCanvas(c.id),
         menuTarget: { type: 'canvas', id: c.id, name: c.name },
+        permissionsTarget: { type: 'canvas', id: c.id, name: c.name, visibility: c.visibility, write_access: c.write_access, visibility_member_ids: c.visibility_member_ids, write_member_ids: c.write_member_ids },
       }));
 
       return [...folderItems, ...canvasItems];
@@ -480,6 +513,11 @@ export function CanvasFileBrowser({ workspaceId, onSelectCanvas, canEdit, canDel
             <MoreHorizontal size={12} />
           </button>
         )}
+        {item.isRestricted && (
+          <div className="absolute top-1 left-1">
+            <Lock size={10} className="text-amber-500" />
+          </div>
+        )}
       </button>
     );
   };
@@ -621,6 +659,18 @@ export function CanvasFileBrowser({ workspaceId, onSelectCanvas, canEdit, canDel
           >
             <Pencil size={12} /> Rename
           </button>
+          {canEdit && (
+            <button
+              onClick={() => {
+                const item = items.find(i => i.menuTarget.type === menu.target.type && i.menuTarget.id === menu.target.id);
+                if (item) setPermissionsTarget(item.permissionsTarget);
+                setMenu(null);
+              }}
+              className="w-full flex items-center gap-2 px-3 py-1.5 text-[12.5px] text-gray-700 hover:bg-gray-50"
+            >
+              <ShieldCheck size={12} /> Permissions
+            </button>
+          )}
           {menu.target.type === 'project' && canEdit && (
             <button
               onClick={() => { setCreateCtx({ type: 'folder', projectId: menu.target.id, parentFolderId: null }); setCreateName(''); setMenu(null); }}
@@ -769,6 +819,27 @@ export function CanvasFileBrowser({ workspaceId, onSelectCanvas, canEdit, canDel
           variant="danger"
           onConfirm={handleDelete}
           onCancel={() => setPendingDelete(null)}
+        />
+      )}
+
+      {/* Permissions modal */}
+      {permissionsTarget && (
+        <CanvasPermissionsModal
+          workspaceId={workspaceId}
+          item={permissionsTarget}
+          onClose={() => setPermissionsTarget(null)}
+          onSaved={updated => {
+            setPermissionsTarget(null);
+            setProjects(prev => prev.map(p => {
+              if (permissionsTarget.type === 'project' && p.id === permissionsTarget.id) {
+                return { ...p, ...updated };
+              }
+              return {
+                ...p,
+                folders: updateFolderPerms(p.folders, permissionsTarget, updated),
+              };
+            }));
+          }}
         />
       )}
     </div>

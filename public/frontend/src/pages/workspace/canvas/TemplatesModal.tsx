@@ -105,7 +105,7 @@ export function TemplatesModal({ onClose, onApply }: Props) {
           <button onClick={onClose} className="text-gray-400 hover:text-gray-600"><X size={16} /></button>
         </div>
 
-        <div className="p-4 grid grid-cols-2 gap-3">
+        <div className="p-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
           {TEMPLATES.map(t => (
             <button
               key={t.id}

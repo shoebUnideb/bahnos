@@ -1,7 +1,14 @@
 import apiClient from './apiClient';
-import type { Project, CanvasFolder, Canvas, CanvasLabel, WorkspaceNode } from '../types/canvas';
+import type { Project, CanvasFolder, Canvas, CanvasLabel, WorkspaceNode, CanvasVisibility } from '../types/canvas';
 
 const ws = (workspaceId: number) => `/api/workspaces/${workspaceId}`;
+
+export interface CanvasPermissionsPayload {
+  visibility?: CanvasVisibility;
+  write_access?: CanvasVisibility;
+  visibility_members?: number[];
+  write_members?: number[];
+}
 
 export const canvasApi = {
   listProjects: (workspaceId: number) =>
@@ -16,6 +23,9 @@ export const canvasApi = {
   deleteProject: (workspaceId: number, projectId: number) =>
     apiClient.delete(`${ws(workspaceId)}/projects/${projectId}/`),
 
+  setProjectPermissions: (workspaceId: number, projectId: number, data: CanvasPermissionsPayload) =>
+    apiClient.patch<Project>(`${ws(workspaceId)}/projects/${projectId}/permissions/`, data),
+
   createFolder: (workspaceId: number, projectId: number, data: { name: string; parent?: number | null }) =>
     apiClient.post<CanvasFolder>(`${ws(workspaceId)}/projects/${projectId}/folders/`, data),
 
@@ -24,6 +34,9 @@ export const canvasApi = {
 
   deleteFolder: (workspaceId: number, projectId: number, folderId: number) =>
     apiClient.delete(`${ws(workspaceId)}/projects/${projectId}/folders/${folderId}/`),
+
+  setFolderPermissions: (workspaceId: number, projectId: number, folderId: number, data: CanvasPermissionsPayload) =>
+    apiClient.patch<CanvasFolder>(`${ws(workspaceId)}/projects/${projectId}/folders/${folderId}/permissions/`, data),
 
   createCanvas: (workspaceId: number, projectId: number, folderId: number, data: { name: string; description?: string }) =>
     apiClient.post<Canvas>(`${ws(workspaceId)}/projects/${projectId}/folders/${folderId}/canvases/`, data),
@@ -36,6 +49,9 @@ export const canvasApi = {
 
   deleteCanvas: (canvasId: number) =>
     apiClient.delete(`/api/canvas/${canvasId}/`),
+
+  setCanvasPermissions: (canvasId: number, data: CanvasPermissionsPayload) =>
+    apiClient.patch<Canvas>(`/api/canvas/${canvasId}/permissions/`, data),
 
   // Labels
   listLabels: (workspaceId: number) =>

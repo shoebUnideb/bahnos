@@ -742,7 +742,7 @@ function SettingsForm({ workspace, refetch, navigate }: {
 
           {/* STATUS */}
           <SectionCard title="Status" desc="Current state of this workspace.">
-            <div className="grid grid-cols-3 gap-1.5">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-1.5">
               {([
                 { id: 'active',       label: 'Active',       desc: 'Open' },
                 { id: 'winding_down', label: 'Winding Down', desc: 'Finishing' },

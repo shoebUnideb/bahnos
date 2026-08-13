@@ -377,7 +377,7 @@ export default function WorkspaceHome() {
         {/* 2 — Feed (compose box + announcement/welcome slot + posts) */}
         <WorkspaceFeed workspaceId={workspace.id} onPostsChange={handlePostsChange}>
         {/* 3 — Announcement + Welcome */}
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {/* Announcement */}
           {(workspace.announcement || canWrite) && (
             <div className="rounded-xl border border-orange-200 bg-orange-50 p-4">
